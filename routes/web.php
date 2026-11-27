@@ -27,6 +27,7 @@ Route::permanentRedirect('/apply-admission', '/admissions');
 Route::permanentRedirect('/undergraduate-program', '/admissions');
 Route::permanentRedirect('/graduate-program', '/admissions');
 Route::permanentRedirect('/location', '/contact');
+Route::permanentRedirect('/gallery', '/galleries');
 
 // Academics
 Route::get('/academics', [DepartmentController::class, 'index'])->name('academics.index');

@@ -22,7 +22,7 @@
                         $file = $download->getFirstMedia('file');
                         $kind = \App\Support\FileKind::label($file?->file_name);
                     @endphp
-                    <a href="{{ $file?->getUrl() ?? '#' }}" @if ($file) target="_blank" rel="noopener" @endif class="dl-row">
+                    <a @if ($file) href="{{ $file->getUrl() }}" target="_blank" rel="noopener" @endif class="dl-row">
                         {{-- The extension in type, not an outline of a page: it is
                              the one thing that tells two rows apart at a glance.
                              Read aloud rather than hidden, because it is now the
@@ -42,7 +42,7 @@
                             </span>
                         </span>
                         <span class="dl-go">
-                            <span class="dl-go-word">Download</span>
+                            <span class="dl-go-word">{{ $file ? 'Download' : 'File unavailable' }}</span>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>
                         </span>
                     </a>

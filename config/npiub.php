@@ -9,7 +9,7 @@ return [
     'admin' => [
         'name' => env('ADMIN_NAME', 'Site Administrator'),
         'email' => env('ADMIN_EMAIL', 'admin@npiub.edu.bd'),
-        'password' => env('ADMIN_PASSWORD', 'password'),
+        'password' => env('ADMIN_PASSWORD'),
     ],
 
 ];

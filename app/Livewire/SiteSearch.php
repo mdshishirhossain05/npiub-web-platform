@@ -2,11 +2,14 @@
 
 namespace App\Livewire;
 
+use App\Models\Department;
+use App\Models\Event;
 use App\Models\News;
 use App\Models\Notice;
 use App\Models\Page;
 use App\Models\Person;
 use App\Models\Program;
+use App\Models\Research;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -45,8 +48,8 @@ class SiteSearch extends Component
         $pages = Page::published()->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like))->limit(8)->get()
             ->map(fn ($p) => ['type' => 'Page', 'title' => $p->title, 'url' => url('/'.$p->slug), 'date' => null]);
 
-        $people = Person::where('is_active', true)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('designation', 'like', $like))->limit(8)->get()
-            ->map(fn ($p) => ['type' => 'Faculty', 'title' => $p->name.' — '.($p->designation ?: $p->position), 'url' => url('/faculties/'.$p->slug), 'date' => null]);
+        $people = Person::where('is_active', true)->with('samePerson')->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('designation', 'like', $like))->limit(8)->get()
+            ->map(fn ($p) => ['type' => 'Faculty', 'title' => $p->name.' — '.($p->designation ?: $p->position), 'url' => $p->profileUrl(), 'date' => null]);
 
         // Programmes have pages of their own. Sending a search for one to its
         // department instead answered a question nobody asked — and when a
@@ -55,7 +58,18 @@ class SiteSearch extends Component
         $programs = Program::where('is_active', true)->where('name', 'like', $like)->limit(8)->get()
             ->map(fn ($p) => ['type' => 'Programme', 'title' => $p->name, 'url' => url('/programmes/'.$p->slug), 'date' => null]);
 
-        return $notices->concat($news)->concat($pages)->concat($people)->concat($programs)->values();
+        $departments = Department::where('is_active', true)
+            ->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('short_name', 'like', $like))
+            ->limit(8)->get()->map(fn ($d) => ['type' => 'Department', 'title' => $d->name, 'url' => route('departments.show', $d), 'date' => null]);
+
+        $events = Event::published()->where('title', 'like', $like)->latest('starts_at')->limit(8)->get()
+            ->map(fn ($e) => ['type' => 'Event', 'title' => $e->title, 'url' => route('events.show', $e), 'date' => $e->starts_at]);
+
+        $research = Research::where('status', 'published')->where('title', 'like', $like)->latest('published_at')->limit(8)->get()
+            ->map(fn ($r) => ['type' => 'Research', 'title' => $r->title, 'url' => route('research.show', $r), 'date' => $r->published_at]);
+
+        return $notices->concat($news)->concat($pages)->concat($people)->concat($programs)
+            ->concat($departments)->concat($events)->concat($research)->unique('url')->values();
     }
 
     public function render()

@@ -26,7 +26,7 @@
             $pinnedHeading = false;
         @endphp
         @forelse ($notices as $notice)
-            @if ($notice->is_important)
+            @if ($notice->isPinned())
                 @unless ($pinnedHeading)
                     @php $pinnedHeading = true; @endphp
                     <div class="nyear nyear--pin">Important</div>
@@ -38,7 +38,7 @@
                     <div class="nyear">{{ $year }}</div>
                 @endif
             @endif
-            <x-cards.notice-item :notice="$notice" :show-year="$notice->is_important" />
+            <x-cards.notice-item :notice="$notice" :show-year="$notice->isPinned()" />
         @empty
             <x-site.empty
                 title="No notices found"

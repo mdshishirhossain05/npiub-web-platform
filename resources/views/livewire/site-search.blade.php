@@ -7,7 +7,7 @@
         <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
         <input type="search" wire:model.live.debounce.350ms="q" autofocus
                aria-label="Search the site"
-               placeholder="Search notices, news, faculty, programmes…"
+               placeholder="Search programmes, people, notices and research…"
                class="w-full border py-3.5 pl-12 pr-11 text-base"
                style="border-color:var(--line);border-radius:2px;background:var(--surface);color:var(--ink)">
         <div wire:loading wire:target="q" class="absolute right-4 top-1/2 -translate-y-1/2">
@@ -28,18 +28,18 @@
         @elseif ($results->isEmpty())
             <x-site.empty compact
                 :title="'Nothing found for “'.$term.'”'"
-                note="Try a shorter word, or a different spelling. This searches notices, news, pages, faculty and programmes."
+                note="Try a department abbreviation, a shorter title or another spelling."
                 :action="url('/notices')"
                 action-label="Browse notices" />
         @else
-            <p class="mb-6 text-sm" style="color:var(--muted)">{{ $results->count() }} {{ \Illuminate\Support\Str::plural('result', $results->count()) }} for “<span class="font-medium" style="color:var(--ink)">{{ $term }}</span>”</p>
+            <p role="status" class="mb-6 text-sm" style="color:var(--muted)">{{ $results->count() }} {{ \Illuminate\Support\Str::plural('result', $results->count()) }} for “<span class="font-medium" style="color:var(--ink)">{{ $term }}</span>”</p>
             <div class="border-y" style="border-color:var(--line)">
                 @foreach ($results as $r)
                     <a href="{{ $r['url'] }}" wire:key="{{ $r['type'].'-'.$loop->index }}"
                        class="group flex items-center justify-between gap-4 border-t py-4 first:border-t-0" style="border-color:var(--line)">
                         <div class="min-w-0">
                             <span class="text-xs uppercase tracking-wider" style="color:var(--gold)">{{ $r['type'] }}</span>
-                            <h3 class="mt-0.5 truncate font-serif font-medium transition group-hover:opacity-80" style="color:var(--ink)">{{ $r['title'] }}</h3>
+                            <h3 class="mt-0.5 break-words font-serif font-medium transition group-hover:opacity-80" style="color:var(--ink)">{{ $r['title'] }}</h3>
                         </div>
                         @if (! empty($r['date']))
                             <span class="flex-none text-sm" style="color:var(--muted)">{{ \Illuminate\Support\Carbon::parse($r['date'])->format('M Y') }}</span>

@@ -6,6 +6,25 @@
         intro="The university teaches through its faculties and their departments. Every programme it offers is listed here, with the degree it leads to, its length and the credits it carries." />
 
     <section class="wrap page">
+        <form class="programme-finder" method="get" action="{{ route('academics.index') }}">
+            <label>Find a programme<input type="search" name="q" maxlength="200" value="{{ $term }}" placeholder="Degree, subject or department"></label>
+            <label>Degree level<select name="level"><option value="">All levels</option>
+                @foreach (['undergraduate', 'graduate', 'postgraduate', 'diploma', 'certificate'] as $option)
+                    <option value="{{ $option }}" @selected($level === $option)>{{ ucfirst($option) }}</option>
+                @endforeach
+            </select></label>
+            <button class="btn-primary" type="submit">Find programmes</button>
+        </form>
+        @if ($term !== '' || $level !== '')
+            <p class="finder-count">{{ $programs->count() }} matching {{ \Illuminate\Support\Str::plural('programme', $programs->count()) }} · <a href="{{ route('academics.index') }}">Clear filters</a></p>
+            @forelse ($programs as $program)
+                <a class="degree-result" href="{{ route('programs.show', $program->slug) }}">
+                    <span><small>{{ $program->levelLabel() }} · {{ $program->department?->name }}</small>{{ $program->name }}</span><span aria-hidden="true">→</span>
+                </a>
+            @empty
+                <p>Try the department abbreviation, such as CSE, or choose another degree level.</p>
+            @endforelse
+        @else
         @foreach ($faculties as $faculty)
             @php $deptCount = $faculty->departments->count(); @endphp
             <div class="acad-fac" data-reveal>
@@ -68,5 +87,6 @@
                 @endforeach
             </div>
         @endforeach
+        @endif
     </section>
 </x-layouts.app>

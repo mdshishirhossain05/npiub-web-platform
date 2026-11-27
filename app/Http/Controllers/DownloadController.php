@@ -13,11 +13,13 @@ class DownloadController extends Controller
         $q = $request->filled('q') ? $request->string('q')->toString() : null;
         $cat = $request->filled('category') ? $request->string('category')->toString() : null;
 
-        $categories = Download::query()->where('is_active', true)
+        $public = Download::query()->where('is_active', true)->where('title', 'not like', '%(Sample)');
+
+        $categories = (clone $public)
             ->whereNotNull('category')->where('category', '!=', '')
             ->distinct()->orderBy('category')->pluck('category');
 
-        $downloads = Download::query()->where('is_active', true)
+        $downloads = $public->with('media')
             ->when($q, fn ($query) => $query->where(fn ($w) => $w
                 ->where('title', 'like', '%'.$q.'%')
                 ->orWhere('description', 'like', '%'.$q.'%')))

@@ -16,7 +16,7 @@
              takes the page with it. --}}
         <div class="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs uppercase tracking-wider" style="color:var(--muted)">
             <span>{{ \App\Support\CategoryLabel::for($notice->category) }}</span>
-            @if ($notice->is_important)
+            @if ($notice->isPinned())
                 <span class="font-semibold" style="color:var(--crimson)">• Important</span>
             @endif
             @php $attachment = $notice->getFirstMedia('attachment'); @endphp

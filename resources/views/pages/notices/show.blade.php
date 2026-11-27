@@ -6,7 +6,7 @@
             <span class="font-semibold" style="color:var(--gold)">{{ \App\Support\CategoryLabel::for($notice->category) }}</span>
             <span class="h-1 w-1 rounded-full" style="background:var(--line)"></span>
             <span>{{ $notice->notice_date?->format('F d, Y') }}</span>
-            @if ($notice->is_important)
+            @if ($notice->isPinned())
                 <span class="h-1 w-1 rounded-full" style="background:var(--line)"></span>
                 <span class="font-semibold" style="color:var(--crimson)">Important</span>
             @endif

@@ -64,7 +64,7 @@
             {{-- Right: inquiry form + office card --}}
             <div class="lg:col-span-5">
                 <div class="space-y-8 lg:sticky lg:top-28">
-                    <livewire:admission-inquiry-form />
+                    <div id="inquiry" tabindex="-1"><livewire:admission-inquiry-form /></div>
 
                     <div class="rounded border p-6" style="border-color:var(--line);background:var(--surface)">
                         <div class="glabel">Admissions Office</div>

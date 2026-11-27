@@ -184,6 +184,10 @@ class DepartmentForm
                             ->fileAttachmentsDisk(MediaDisk::name())
                             ->label('Eligibility requirements')
                             ->helperText('Use a bulleted list for the requirements.'),
+                        TextInput::make('fee_intake')
+                            ->label('Approved fee schedule intake')
+                            ->maxLength(100)
+                            ->helperText('After Finance confirms the amounts, enter their effective intake to publish. Clear this field to withdraw the schedule.'),
                         Repeater::make('fee_items')
                             ->label('Cost breakdown')
                             ->helperText('Add each fee as a row — the cost table is built for you.')

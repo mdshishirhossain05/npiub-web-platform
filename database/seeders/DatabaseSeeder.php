@@ -43,26 +43,27 @@ class DatabaseSeeder extends Seeder
         $this->call(FeatureSeeder::class);
         // Fills demo values into any still-empty fields (alumni, programmes,
         // people) so the complete design is visible. Strictly fill-if-empty.
-        $this->call(DemoContentSeeder::class);
+        if (app()->environment(['local', 'testing'])) {
+            $this->call(DemoContentSeeder::class);
+        }
 
-        // Default super administrator. Override via env for real deployments;
-        // the password MUST be changed after first login.
-        $admin = User::updateOrCreate(
-            ['email' => config('npiub.admin.email')],
-            [
+        $password = config('npiub.admin.password');
+        if (! filled($password) || User::where('is_owner', true)->exists()) {
+            return;
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($password): void {
+            $admin = User::firstOrCreate(['email' => config('npiub.admin.email')], [
                 'name' => config('npiub.admin.name'),
-                'password' => Hash::make(config('npiub.admin.password')),
+                'password' => Hash::make($password),
                 'is_active' => true,
                 'email_verified_at' => now(),
-            ]
-        );
+            ]);
 
-        $admin->syncRoles(['super_admin']);
-
-        // This account is the owner: protected from deletion and deactivation,
-        // and the status is never grantable from the panel. Only ever one.
-        if (! User::where('is_owner', true)->whereKeyNot($admin->getKey())->exists()) {
-            $admin->forceFill(['is_owner' => true])->save();
-        }
+            if ($admin->wasRecentlyCreated) {
+                $admin->assignRole('super_admin');
+                $admin->forceFill(['is_owner' => true])->save();
+            }
+        });
     }
 }

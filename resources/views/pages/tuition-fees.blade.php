@@ -18,7 +18,7 @@
         @php $anyFees = false; @endphp
         @foreach ($faculties as $faculty)
             @php
-                $depts = $faculty->departments->filter(fn ($d) => ! empty($d->fee_items) || filled($d->fee_structure));
+                $depts = $faculty->departments->filter(fn ($d) => filled($d->fee_intake) && (! empty($d->fee_items) || filled($d->fee_structure)));
             @endphp
             @continue($depts->isEmpty())
             @php $anyFees = true; @endphp
@@ -33,6 +33,7 @@
                             <div class="adm-dept-id">
                                 <span class="adm-dept-code">{{ $dept->short_name }}</span>
                                 <h3 class="adm-dept-name">{{ $dept->name }}</h3>
+                                <p>Effective intake · {{ $dept->fee_intake }}</p>
                             </div>
                             <a class="adm-dept-link" href="{{ url('/departments/'.$dept->slug.'#admission') }}">
                                 Department admission

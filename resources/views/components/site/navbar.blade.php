@@ -84,7 +84,7 @@
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
                     <input id="head-q" type="search" name="q" placeholder="Programmes, people, notices" autocomplete="off">
                 </form>
-                <a class="btn-primary" href="{{ url('/admissions') }}">Apply</a>
+                <a class="btn-primary" href="{{ url('/admissions') }}">Admissions</a>
                 <button type="button" class="burger" @click="open = ! open" :class="{ 'is-open': open }" :aria-expanded="open" aria-controls="mobile-nav" aria-label="Menu">
                     <span class="burger-box"><span class="burger-line"></span><span class="burger-line"></span><span class="burger-line"></span></span>
                 </button>
@@ -183,7 +183,7 @@
         </div>
 
         <div class="mnav-foot">
-            <a href="{{ url('/admissions') }}" class="btn-primary mnav-apply">Apply for Admission</a>
+            <a href="{{ url('/admissions') }}" class="btn-primary mnav-apply">Admissions guide</a>
             <div class="mnav-utils">
                 <a href="{{ url('/academic-calendar') }}">Academic Calendar</a>
                 <a href="{{ url('/downloads') }}">Forms &amp; Downloads</a>

@@ -7,17 +7,28 @@ use App\Models\Faculty;
 use App\Models\GalleryImage;
 use App\Models\Person;
 use App\Models\Program;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DepartmentController extends Controller
 {
     /** Academics landing: faculties, their departments and all programmes. */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $term = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 200) : '';
+        $level = is_string($request->query('level')) ? $request->query('level') : '';
+
         return view('pages.academics', [
+            'term' => $term,
+            'level' => $level,
             'faculties' => Faculty::activeNav(),
             'programs' => Program::query()->where('is_active', true)->with('department')
+                ->when($term !== '', fn ($q) => $q->where(fn ($match) => $match
+                    ->where('name', 'like', '%'.$term.'%')
+                    ->orWhere('degree', 'like', '%'.$term.'%')
+                    ->orWhereHas('department', fn ($dept) => $dept->where('short_name', 'like', '%'.$term.'%'))))
+                ->when($level !== '', fn ($q) => $q->where('level', $level))
                 ->orderByRaw("CASE level WHEN 'undergraduate' THEN 1 WHEN 'graduate' THEN 2 WHEN 'postgraduate' THEN 3 ELSE 4 END")
                 ->orderBy('name')->get(),
         ]);
@@ -126,6 +137,8 @@ class DepartmentController extends Controller
     {
         if (! empty($department->extra_stats)) {
             return collect($department->extra_stats)
+                ->reject(fn ($row) => $department->established_year && in_array(strtolower(trim($row['label'] ?? '')), ['founded', 'established'], true))
+                ->values()
                 ->map(fn ($s) => ['value' => $s['value'] ?? '', 'suffix' => $s['suffix'] ?? '', 'label' => $s['label'] ?? '', 'count' => $s['count'] ?? true])
                 ->all();
         }

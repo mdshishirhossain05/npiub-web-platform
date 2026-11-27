@@ -23,6 +23,7 @@ class Notice extends Model implements HasMedia
 
     protected $casts = [
         'notice_date' => 'date',
+        'pin_until' => 'date',
         'is_important' => 'boolean',
         'views' => 'integer',
     ];
@@ -40,6 +41,16 @@ class Notice extends Model implements HasMedia
     public function scopePublished($query)
     {
         return $query->where('status', 'published');
+    }
+
+    public function isPinned(): bool
+    {
+        return $this->is_important && (! $this->pin_until || $this->pin_until->gte(today()));
+    }
+
+    public function scopePinnedFirst($query)
+    {
+        return $query->orderByRaw('CASE WHEN is_important = 1 AND (pin_until IS NULL OR pin_until >= ?) THEN 0 ELSE 1 END', [today()->toDateString()]);
     }
 
     public function getRouteKeyName(): string

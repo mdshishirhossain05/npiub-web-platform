@@ -390,7 +390,7 @@
                                 <span class="dept-notice-date">
                                     <b>{{ $notice->notice_date?->format('d') }}</b>{{ $notice->notice_date?->format('M') }}
                                 </span>
-                                <span class="dept-notice-title">{{ $notice->title }}@if ($notice->is_important)<span class="dept-notice-flag">Important</span>@endif</span>
+                                <span class="dept-notice-title">{{ $notice->title }}@if ($notice->isPinned())<span class="dept-notice-flag">Important</span>@endif</span>
                                 <svg class="dept-notice-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
                             </a>
                         @endforeach
@@ -473,7 +473,7 @@
             $feeItems = collect($department->fee_items ?? [])->filter(fn ($r) => filled($r['description'] ?? null));
             $schGroups = collect($department->scholarship_groups ?? [])->filter(fn ($g) => filled($g['title'] ?? null) || ! empty($g['rows'] ?? []));
             $admContacts = collect($department->admission_contacts ?? [])->filter(fn ($c) => filled($c['name'] ?? null));
-            $hasFees = $feeItems->isNotEmpty() || filled($department->fee_structure);
+            $hasFees = filled($department->fee_intake) && ($feeItems->isNotEmpty() || filled($department->fee_structure));
             $hasSch = $schGroups->isNotEmpty() || filled($department->scholarship_info);
             $showAdm = filled($department->admission_info) || filled($department->eligibility) || $hasFees || $hasSch || $admContacts->isNotEmpty();
         @endphp
@@ -493,7 +493,7 @@
                         @endif
                         @if ($hasFees)
                             <div class="dadm-block">
-                                <h3 class="fprof-h">Cost Breakdown</h3>
+                                <h3 class="fprof-h">Cost Breakdown · {{ $department->fee_intake }}</h3>
                                 @if ($feeItems->isNotEmpty())
                                     <div class="dadm-rich">
                                         <table>

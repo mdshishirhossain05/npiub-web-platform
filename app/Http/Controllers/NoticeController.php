@@ -17,7 +17,7 @@ class NoticeController extends Controller
             ->where('status', 'published')
             ->when($request->filled('category'), fn ($q) => $q->where('category', $request->string('category')))
             ->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.$request->string('q').'%'))
-            ->orderByDesc('is_important')
+            ->pinnedFirst()
             ->orderByDesc('notice_date')
             ->paginate(12)
             ->withQueryString();

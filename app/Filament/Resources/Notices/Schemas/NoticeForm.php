@@ -76,6 +76,7 @@ class NoticeForm
                             ->options(['draft' => 'Draft', 'published' => 'Published'])
                             ->default('published')
                             ->required(),
+                        DatePicker::make('pin_until')->label('Last day to highlight this notice'),
                         Toggle::make('is_important')
                             ->label('Mark as important')
                             ->helperText('Important notices are highlighted and shown first.'),

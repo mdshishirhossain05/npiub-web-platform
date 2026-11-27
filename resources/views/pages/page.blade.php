@@ -117,6 +117,13 @@
                     </div>
                 @endif
 
+                @if ($page->slug === 'online-admission')
+                    <section class="entry-routes"><h2>University portal</h2>
+                        <p>Continue to i-EMS for application services, or ask the admissions office for help with your intake.</p>
+                        <a class="btn-primary" href="https://npiub.pipilikasoft.com/">Open i-EMS portal</a>
+                    </section>
+                @endif
+
                 {{-- Shared next-steps block for admission sub-pages so no page is a
                      dead end. Consistent across every admission page, no editing. --}}
                 @if ($page->menu_group === \App\Models\Page::GROUP_ADMISSIONS)
@@ -124,7 +131,7 @@
                         <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Next steps</h2>
                         <div class="mt-5 grid gap-3 sm:grid-cols-2">
                             @foreach ([
-                                ['Apply now', 'Submit an inquiry and start your application.', url('/admissions')],
+                                ['Ask Admissions', 'Send a question to the admissions team.', url('/admissions#inquiry')],
                                 ['Explore programmes', 'Browse departments and degrees on offer.', url('/academics')],
                                 ['Tuition fees', 'See per-credit costs for every department.', url('/tuition-fees')],
                                 ['Financial aid', 'Scholarships and tuition waivers.', url('/financial-aid')],

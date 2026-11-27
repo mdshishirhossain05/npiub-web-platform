@@ -46,7 +46,7 @@ class HomeController extends Controller
             // board is not left short by what the strip took. Important first,
             // so the strip opens on what the university most wants read.
             'notices' => Notice::query()->where('status', 'published')->with('media')
-                ->orderByDesc('is_important')->orderByDesc('notice_date')->take(9)->get(),
+                ->pinnedFirst()->orderByDesc('notice_date')->take(9)->get(),
             // Featured article first (admin-pinned), then newest, so the large
             // home tile shows the pinned one and falls back to the latest.
             'news' => News::query()->where('status', 'published')

@@ -91,7 +91,18 @@
          bar of every page and again on the plate further down, and the numbers
          are in the plinth immediately below. A hero repeating the page it sits
          on is a hero taking room from the photograph for nothing. --}}
-    <x-hero :slides="$slides->all()" />
+    <div class="wrap prospectus">
+        <div class="prospectus-copy">
+            <span class="place">Singair, Manikganj</span>
+            <h1>Study at <em>NPIUB.</em></h1>
+            <p>Explore degrees in engineering, business and English at NPI University of Bangladesh.</p>
+            <div class="prospectus-actions">
+                <a class="btn-primary" href="{{ route('academics.index') }}">Find a programme <span aria-hidden="true">→</span></a>
+                <a href="{{ route('admissions') }}">Admissions guide</a>
+            </div>
+        </div>
+        <div class="prospectus-image"><x-hero heading="h2" :slides="$slides->all()" /></div>
+    </div>
 
     {{-- ===== LATEST NOTICES =====
          Three notices taking turns, one at a time.
@@ -127,7 +138,7 @@
             $first = $stripNotices->first();
             $turns = $stripNotices->count() > 1;
         @endphp
-        <div class="ticker{{ $first->is_important ? ' is-important' : '' }}"
+        <div class="ticker{{ $first->isPinned() ? ' is-important' : '' }}"
             @if ($turns)
                 x-data="{
                     i: 0,
@@ -135,7 +146,7 @@
                     playing: true,
                     held: false,
                     t: null,
-                    imp: {{ \Illuminate\Support\Js::from($stripNotices->map(fn ($n) => (bool) $n->is_important)->all()) }},
+                    imp: {{ \Illuminate\Support\Js::from($stripNotices->map(fn ($n) => (bool) $n->isPinned())->all()) }},
                     url: {{ \Illuminate\Support\Js::from($stripNotices->map(fn ($n) => url('/notices/'.$n->slug))->all()) }},
                     init() {
                         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -163,11 +174,11 @@
                          is the width of the longer one and the title beside
                          it does not shift when the label changes. --}}
                     <span class="tk-words">
-                        <span class="tk-word{{ $first->is_important ? ' is-current' : '' }}" x-bind:class="{ 'is-current': imp[i] }">Important</span>
-                        <span class="tk-word{{ $first->is_important ? '' : ' is-current' }}" x-bind:class="{ 'is-current': ! imp[i] }">Latest</span>
+                        <span class="tk-word{{ $first->isPinned() ? ' is-current' : '' }}" x-bind:class="{ 'is-current': imp[i] }">Important</span>
+                        <span class="tk-word{{ $first->isPinned() ? '' : ' is-current' }}" x-bind:class="{ 'is-current': ! imp[i] }">Latest</span>
                     </span>
                 @else
-                    {{ $first->is_important ? 'Important' : 'Latest' }}
+                    {{ $first->isPinned() ? 'Important' : 'Latest' }}
                 @endif
             </span>
             <a class="ticker-now" href="{{ url('/notices/'.$first->slug) }}" @if ($turns) x-bind:href="url[i]" @endif>
@@ -199,6 +210,117 @@
             @endif
             <a class="ticker-all" href="{{ url('/notices') }}">All notices</a>
         </div>
+    @endif
+
+    {{-- ===== ACADEMICS INDEX (grouped by faculty) ===== --}}
+    @if ($faculties->isNotEmpty())
+        <section style="border-top:1px solid var(--line)">
+            <div class="wrap sec-list">
+                <div class="sec-h sec-h--lead" data-reveal>
+                    <div><span class="glabel">{{ $ht('academics_eyebrow', 'Academics') }}</span><h2 class="mt-3">{{ $ht('academics_title', 'Faculties & Programmes') }}</h2></div>
+                    <a class="more" href="{{ route('academics.index') }}">All programmes</a>
+                </div>
+                @php
+                    // Three arrangements, chosen in the panel. Which one is
+                    // right depends on whether the departments have photographs
+                    // of their own and how many of them there are yet;
+                    // App\Support\AcademicsIndex explains each.
+                    $acStyle = \App\Support\AcademicsIndex::current();
+                @endphp
+                @if ($acStyle === 'cards')
+                    <div class="faccard-grid" data-reveal>
+                        @foreach ($faculties as $faculty)
+                            @foreach ($faculty->departments as $dept)
+                                @php
+                                    $cImg = \App\Support\Picture::from($dept, 'image', 'thumb')
+                                        ?: \App\Support\Picture::from($dept, 'hero', 'hero');
+                                    $cFac = \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '');
+                                @endphp
+                                <a class="faccard" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dept->accent() }};">
+                                    {{-- A department with no picture yet gets a band of its own
+                                         colour with its short name on it, rather than a hole in
+                                         the row or a borrowed photograph. --}}
+                                    @if ($cImg)
+                                        <span class="faccard-pic" style="background-image:url('{{ $cImg }}')"></span>
+                                    @else
+                                        <span class="faccard-pic faccard-pic--none">{{ $dept->short_name ?: \Illuminate\Support\Str::limit($dept->name, 12, '') }}</span>
+                                    @endif
+                                    <span class="faccard-body">
+                                        <span class="faccard-fac">{{ $cFac }}</span>
+                                        <span class="faccard-name">{{ $dept->name }}</span>
+                                        <span class="faccard-progs">
+                                            @foreach ($dept->programs as $prog)
+                                                <span class="faccard-prog">{{ $prog->degree ?: $prog->name }}</span>
+                                            @endforeach
+                                        </span>
+                                    </span>
+                                </a>
+                            @endforeach
+                        @endforeach
+                    </div>
+                @elseif ($acStyle === 'index')
+                    <div class="facx" data-reveal>
+                        @foreach ($faculties as $faculty)
+                            <div class="facx-fac"><span class="facx-faclabel">{{ \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '') }}</span></div>
+                            @foreach ($faculty->departments as $dept)
+                                <a class="facx-row" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dept->accent() }};">
+                                    <span class="facx-bar" aria-hidden="true"></span>
+                                    <span class="facx-name">{{ $dept->name }}</span>
+                                    {{-- Always rendered, empty or not: the row is a grid and a
+                                         missing cell would slide the arrow under the name. --}}
+                                    <span class="facx-progs">
+                                        @foreach ($dept->programs as $prog)
+                                            <span class="facx-prog">{{ $prog->degree ?: $prog->name }}</span>
+                                        @endforeach
+                                    </span>
+                                    <svg class="facx-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </a>
+                            @endforeach
+                        @endforeach
+                    </div>
+                @else
+                <div class="facac-wrap" data-reveal x-data="{ move(dir) { const tr = this.$refs.ftrack; const c = tr.querySelector('.facac-item'); const d = c ? c.clientWidth + 14 : 320; tr.scrollBy({ left: dir * d, behavior: 'smooth' }); } }">
+                    <button type="button" class="facac-arrow prev" @click="move(-1)" aria-label="Previous department"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+                    <button type="button" class="facac-arrow next" @click="move(1)" aria-label="Next department"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+                <div class="facac" x-ref="ftrack">
+                    @foreach ($faculties as $faculty)
+                        @foreach ($faculty->departments as $dept)
+                            @php
+                                $dAccent = $dept->accent();
+                                $dIco = in_array($dept->icon, $safeIcons, true) ? $dept->icon : null;
+                                $dImg = \App\Support\Picture::from($dept, 'image', 'thumb')
+                                    ?: \App\Support\Picture::from($dept, 'hero', 'hero');
+                                $facShort = \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '');
+                            @endphp
+                            <a class="facac-item" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dAccent }};">
+                                @if ($dImg)<span class="facac-img" style="background-image:url('{{ $dImg }}')"></span>@endif
+                                <span class="facac-scrim"></span>
+                                <span class="facac-rail">{{ $dept->short_name ?: $dept->name }}</span>
+                                <span class="facac-content">
+                                    <span class="facac-tag">
+                                        @if ($dIco)<x-dynamic-component :component="'heroicon-o-'.$dIco" class="h-4 w-4" />@endif
+                                        {{ $facShort }}
+                                    </span>
+                                    <span class="facac-name">{{ $dept->name }}</span>
+                                    @if ($dept->programs->isNotEmpty())
+                                        <span class="facac-progs">
+                                            @foreach ($dept->programs as $prog)
+                                                <span class="facac-prog">{{ $prog->degree ?: $prog->name }}</span>
+                                            @endforeach
+                                        </span>
+                                    @endif
+                                    <span class="facac-go">Explore department
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                    </span>
+                                </span>
+                            </a>
+                        @endforeach
+                    @endforeach
+                </div>
+                </div>
+                @endif
+            </div>
+        </section>
     @endif
 
     {{-- The quick-access row of four stood here: Apply Now, Notices, Academic
@@ -477,117 +599,6 @@
         </section>
     @endif
 
-    {{-- ===== ACADEMICS INDEX (grouped by faculty) ===== --}}
-    @if ($faculties->isNotEmpty())
-        <section style="border-top:1px solid var(--line)">
-            <div class="wrap sec-list">
-                <div class="sec-h sec-h--lead" data-reveal>
-                    <div><span class="glabel">{{ $ht('academics_eyebrow', 'Academics') }}</span><h2 class="mt-3">{{ $ht('academics_title', 'Faculties & Programmes') }}</h2></div>
-                    <a class="more" href="{{ url('/admissions') }}">All programmes</a>
-                </div>
-                @php
-                    // Three arrangements, chosen in the panel. Which one is
-                    // right depends on whether the departments have photographs
-                    // of their own and how many of them there are yet;
-                    // App\Support\AcademicsIndex explains each.
-                    $acStyle = \App\Support\AcademicsIndex::current();
-                @endphp
-                @if ($acStyle === 'cards')
-                    <div class="faccard-grid" data-reveal>
-                        @foreach ($faculties as $faculty)
-                            @foreach ($faculty->departments as $dept)
-                                @php
-                                    $cImg = \App\Support\Picture::from($dept, 'image', 'thumb')
-                                        ?: \App\Support\Picture::from($dept, 'hero', 'hero');
-                                    $cFac = \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '');
-                                @endphp
-                                <a class="faccard" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dept->accent() }};">
-                                    {{-- A department with no picture yet gets a band of its own
-                                         colour with its short name on it, rather than a hole in
-                                         the row or a borrowed photograph. --}}
-                                    @if ($cImg)
-                                        <span class="faccard-pic" style="background-image:url('{{ $cImg }}')"></span>
-                                    @else
-                                        <span class="faccard-pic faccard-pic--none">{{ $dept->short_name ?: \Illuminate\Support\Str::limit($dept->name, 12, '') }}</span>
-                                    @endif
-                                    <span class="faccard-body">
-                                        <span class="faccard-fac">{{ $cFac }}</span>
-                                        <span class="faccard-name">{{ $dept->name }}</span>
-                                        <span class="faccard-progs">
-                                            @foreach ($dept->programs as $prog)
-                                                <span class="faccard-prog">{{ $prog->degree ?: $prog->name }}</span>
-                                            @endforeach
-                                        </span>
-                                    </span>
-                                </a>
-                            @endforeach
-                        @endforeach
-                    </div>
-                @elseif ($acStyle === 'index')
-                    <div class="facx" data-reveal>
-                        @foreach ($faculties as $faculty)
-                            <div class="facx-fac"><span class="facx-faclabel">{{ \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '') }}</span></div>
-                            @foreach ($faculty->departments as $dept)
-                                <a class="facx-row" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dept->accent() }};">
-                                    <span class="facx-bar" aria-hidden="true"></span>
-                                    <span class="facx-name">{{ $dept->name }}</span>
-                                    {{-- Always rendered, empty or not: the row is a grid and a
-                                         missing cell would slide the arrow under the name. --}}
-                                    <span class="facx-progs">
-                                        @foreach ($dept->programs as $prog)
-                                            <span class="facx-prog">{{ $prog->degree ?: $prog->name }}</span>
-                                        @endforeach
-                                    </span>
-                                    <svg class="facx-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                </a>
-                            @endforeach
-                        @endforeach
-                    </div>
-                @else
-                <div class="facac-wrap" data-reveal x-data="{ move(dir) { const tr = this.$refs.ftrack; const c = tr.querySelector('.facac-item'); const d = c ? c.clientWidth + 14 : 320; tr.scrollBy({ left: dir * d, behavior: 'smooth' }); } }">
-                    <button type="button" class="facac-arrow prev" @click="move(-1)" aria-label="Previous department"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
-                    <button type="button" class="facac-arrow next" @click="move(1)" aria-label="Next department"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
-                <div class="facac" x-ref="ftrack">
-                    @foreach ($faculties as $faculty)
-                        @foreach ($faculty->departments as $dept)
-                            @php
-                                $dAccent = $dept->accent();
-                                $dIco = in_array($dept->icon, $safeIcons, true) ? $dept->icon : null;
-                                $dImg = \App\Support\Picture::from($dept, 'image', 'thumb')
-                                    ?: \App\Support\Picture::from($dept, 'hero', 'hero');
-                                $facShort = \Illuminate\Support\Str::of($faculty->name)->replaceFirst('Faculty of ', '');
-                            @endphp
-                            <a class="facac-item" href="{{ url('/departments/'.$dept->slug) }}" style="--accent: {{ $dAccent }};">
-                                @if ($dImg)<span class="facac-img" style="background-image:url('{{ $dImg }}')"></span>@endif
-                                <span class="facac-scrim"></span>
-                                <span class="facac-rail">{{ $dept->short_name ?: $dept->name }}</span>
-                                <span class="facac-content">
-                                    <span class="facac-tag">
-                                        @if ($dIco)<x-dynamic-component :component="'heroicon-o-'.$dIco" class="h-4 w-4" />@endif
-                                        {{ $facShort }}
-                                    </span>
-                                    <span class="facac-name">{{ $dept->name }}</span>
-                                    @if ($dept->programs->isNotEmpty())
-                                        <span class="facac-progs">
-                                            @foreach ($dept->programs as $prog)
-                                                <span class="facac-prog">{{ $prog->degree ?: $prog->name }}</span>
-                                            @endforeach
-                                        </span>
-                                    @endif
-                                    <span class="facac-go">Explore department
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                    </span>
-                                </span>
-                            </a>
-                        @endforeach
-                    @endforeach
-                </div>
-                </div>
-                @endif
-            </div>
-        </section>
-    @endif
-
     {{-- ===== RESEARCH ===== --}}
     @if ($research->isNotEmpty())
         <section style="border-top:1px solid var(--line)">
@@ -739,8 +750,8 @@
             <div class="mx-auto my-6.5 h-[3px] w-[70px]" style="background:var(--gold-soft)"></div>
             <p class="mx-auto max-w-[52ch] text-[1.12rem]" style="color:#d3e2d5">Admissions for the Winter and Summer semesters are open, with scholarships on merit and financial need. Take the first step toward a purposeful career.</p>
             <div class="mt-9 flex flex-wrap justify-center gap-4">
-                <a class="btn-light" href="{{ url('/admissions') }}">Apply Now</a>
-                <a class="btn-outline-light" href="{{ url('/downloads') }}">Request a Prospectus</a>
+                <a class="btn-light" href="{{ url('/admissions') }}">Admissions guide</a>
+                <a class="btn-outline-light" href="{{ url('/downloads') }}">Browse forms and downloads</a>
             </div>
         </div>
     </section>

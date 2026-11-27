@@ -9,7 +9,7 @@
             ]" />
             <div class="mt-8 flex flex-wrap items-center gap-3">
                 <span class="glabel">{{ $program->levelLabel() }}{{ $program->degree ? ' · '.$program->degree : '' }}</span>
-                @if ($program->is_admission_open)
+                @if ($program->is_admission_open && (! $program->application_deadline || $program->application_deadline->gte(today())))
                     <span class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide" style="background:var(--action);color:#fff">Admission open</span>
                 @endif
             </div>
@@ -17,8 +17,8 @@
 
             <div class="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ([
-                    'Duration' => $program->duration,
-                    'Credits' => $program->credit_hours ? $program->credit_hours.' credit hours' : null,
+                    'Duration' => empty($program->entry_routes) ? $program->duration : null,
+                    'Credits' => empty($program->entry_routes) && $program->credit_hours ? $program->credit_hours.' credit hours' : null,
                     'Seats' => $program->seats,
                     'Department' => $program->department?->name,
                     'Apply by' => $program->application_deadline?->format('d M Y'),
@@ -32,8 +32,17 @@
                 @endforeach
             </div>
 
+            @if ($program->entry_routes)
+                <section class="entry-routes">
+                    <h2>Compare entry routes</h2>
+                    <table><thead><tr><th scope="col">Entry qualification</th><th scope="col">Duration</th><th scope="col">Credits</th></tr></thead>
+                    <tbody>@foreach ($program->entry_routes as $row)
+                        <tr><th scope="row">{{ $row['qualification'] }}</th><td>{{ $row['duration'] }}</td><td>{{ $row['credits'] }}</td></tr>
+                    @endforeach</tbody></table>
+                </section>
+            @endif
             <div class="mt-8 flex flex-wrap gap-3">
-                <a class="btn-primary" href="{{ url('/admissions') }}">Apply Now</a>
+                <a class="btn-primary" href="{{ url('/admissions') }}">Admissions guide</a>
                 @if ($program->department)
                     <a class="btn-outline" href="{{ url('/departments/'.$program->department->slug) }}">Visit department</a>
                 @endif

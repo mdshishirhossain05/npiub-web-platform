@@ -25,6 +25,7 @@ class Program extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
+        'entry_routes' => 'array',
         'is_active' => 'boolean',
         'is_featured' => 'boolean',
         'priority' => 'integer',

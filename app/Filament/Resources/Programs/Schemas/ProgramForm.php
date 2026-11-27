@@ -7,6 +7,7 @@ use App\Models\Program;
 use App\Rules\WebAddressIsFree;
 use App\Support\MediaDisk;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -70,6 +71,19 @@ class ProgramForm
                         TextInput::make('credit_hours')
                             ->label('Credit hours')
                             ->numeric(),
+                    ]),
+
+                Section::make('Entry routes')
+                    ->description('Enter the approved duration and credits for each prior qualification.')
+                    ->schema([
+                        Repeater::make('entry_routes')
+                            ->defaultItems(0)
+                            ->columns(3)
+                            ->schema([
+                                TextInput::make('qualification')->required()->maxLength(160),
+                                TextInput::make('duration')->required()->maxLength(100),
+                                TextInput::make('credits')->required()->numeric()->minValue(0)->step(0.01),
+                            ]),
                     ]),
 
                 Section::make('Description')
