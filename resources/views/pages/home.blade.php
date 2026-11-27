@@ -15,7 +15,6 @@
 
 <x-layouts.app :title="config('app.name').' — Official Website'" :description="$metaDescription">
     @php
-        $heroImg = $heroImages[0] ?? null;
         $iems = 'https://npiub.pipilikasoft.com/';
         $vc = collect($leaders)->first(fn ($l) => \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($l['position']), 'vice') && \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($l['position']), 'chancellor') && ! \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($l['position']), 'pro')) ?? ($leaders[0] ?? null);
         $featured = $news->first();
@@ -56,13 +55,13 @@
 
         if ($slides->isEmpty()) {
             $slides = collect([[
-                'image' => $heroImg,
-                'alt' => '',
+                'image' => asset('images/convocation/graduates.webp'),
+                'alt' => 'Graduates in academic dress at NPI University of Bangladesh’s first convocation',
                 'focal' => 'center',
-                    'title' => 'A university for a purposeful future.',
-                'subtitle' => 'Shaping skilled, ethical graduates across engineering, business and the arts — through rigorous academics, dedicated faculty and hands-on learning.',
-                'cta_label' => 'Explore Admissions',
-                'cta_url' => url('/admissions'),
+                'title' => 'The first convocation',
+                'subtitle' => 'NPI University of Bangladesh, 2025',
+                'cta_label' => 'University gallery',
+                'cta_url' => route('gallery.index'),
             ]]);
         }
 
@@ -84,25 +83,17 @@
         $ht = fn (string $k, string $d) => \App\Models\SiteSetting::get('home', $k, $d);
     @endphp
 
-    {{-- ===== HERO =====
-         A title, one sentence and one button. What was here besides them was
-         all said again within a screen of it: the name of the university is in
-         the masthead directly above, "Govt. & UGC Approved" runs along the top
-         bar of every page and again on the plate further down, and the numbers
-         are in the plinth immediately below. A hero repeating the page it sits
-         on is a hero taking room from the photograph for nothing. --}}
-    <div class="wrap prospectus">
-        <div class="prospectus-copy">
-            <span class="place">Singair, Manikganj</span>
-            <h1>Study at <em>NPIUB.</em></h1>
-            <p>Explore degrees in engineering, business and English at NPI University of Bangladesh.</p>
-            <div class="prospectus-actions">
-                <a class="btn-primary" href="{{ route('academics.index') }}">Find a programme <span aria-hidden="true">→</span></a>
-                <a href="{{ route('admissions') }}">Admissions guide</a>
-            </div>
-        </div>
-        <div class="prospectus-image"><x-hero heading="h2" :slides="$slides->all()" /></div>
+    <div class="campus-cover">
+        <x-hero heading="h1" :slides="$slides->all()" />
     </div>
+    <nav class="study-rail" aria-label="Study at NPIUB">
+        <div class="wrap">
+            <span class="study-rail-title">Study at NPIUB</span>
+            <a href="{{ route('academics.index') }}">Find a programme <span aria-hidden="true">↗</span></a>
+            <a href="{{ route('admissions.fees') }}">Tuition &amp; fees <span aria-hidden="true">↗</span></a>
+            <a href="{{ route('admissions') }}">Admissions guide <span aria-hidden="true">↗</span></a>
+        </div>
+    </nav>
 
     {{-- ===== LATEST NOTICES =====
          Three notices taking turns, one at a time.

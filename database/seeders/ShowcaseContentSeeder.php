@@ -657,9 +657,9 @@ class ShowcaseContentSeeder extends Seeder
     private function seedSliders(): void
     {
         $slides = [
-            ['Shaping skilled, ethical graduates for a changing world', 'Rigorous academics, dedicated faculty and hands-on learning across engineering, business and the arts.', 'Explore Admissions', url('/admissions'), 'hero-1.jpg'],
-            ['Learn. Discover. Lead.', 'A modern, UGC-recognised private university in the heart of Manikganj — close to Dhaka, close to opportunity.', 'View Academics', url('/academics'), 'hero-2.jpg'],
-            ['Your future begins at NPIUB', 'Affordable degrees, scholarships and a supportive campus community built around your success.', 'Apply Now', url('/admissions'), 'hero-3.jpg'],
+            ['The first convocation', 'NPI University of Bangladesh, 2025', 'University gallery', url('/galleries'), 'graduates.webp'],
+            ['The academic procession', 'From the first convocation, 2025', 'University gallery', url('/galleries'), 'procession.webp'],
+            ['At the ceremony', 'NPI University of Bangladesh, 2025', 'University gallery', url('/galleries'), 'ceremony.webp'],
         ];
 
         foreach ($slides as $i => [$title, $subtitle, $cta, $ctaUrl, $image]) {
@@ -671,7 +671,7 @@ class ShowcaseContentSeeder extends Seeder
             $existing = $slider->getFirstMedia('image');
             if (! $existing || str_contains((string) $existing->file_name, 'logo')) {
                 $existing?->delete();
-                $slider->addMedia($this->img.'/'.$image)->preservingOriginal()->toMediaCollection('image');
+                $slider->addMedia(public_path('images/convocation/'.$image))->preservingOriginal()->toMediaCollection('image');
             }
         }
     }
