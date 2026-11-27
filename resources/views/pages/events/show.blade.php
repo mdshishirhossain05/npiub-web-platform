@@ -45,7 +45,7 @@
 
         <div class="prose prose-academic mt-8 max-w-none">{!! $event->description !!}</div>
 
-        @if ($event->registration_url)
+        @if ($event->registration_url && (! ($event->ends_at ?? $event->starts_at) || ($event->ends_at ?? $event->starts_at)->isFuture()))
             <div class="mt-10">
                 <a href="{{ $event->registration_url }}" target="_blank" rel="noopener" class="btn-primary inline-flex">Register for this event
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

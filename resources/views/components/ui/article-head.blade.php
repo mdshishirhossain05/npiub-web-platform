@@ -36,10 +36,10 @@
     <p class="art-by">By <span>{{ $author }}</span>@if ($authorInfo), {{ $authorInfo }}@endif</p>
 @endif
 
-@if ($cover)
-    <div class="framed mt-9"><img src="{{ $cover }}" alt="{{ $title }}" class="w-full object-cover" onerror="this.closest('.framed').remove()"></div>
-@endif
-
 @if ($standfirst)
     <p class="art-lede">{{ $standfirst }}</p>
+@endif
+
+@if ($cover)
+    <div class="framed mt-9"><img src="{{ $cover }}" alt="{{ $title }}" class="w-full object-cover" onerror="this.closest('.framed').remove()"></div>
 @endif

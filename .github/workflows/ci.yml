@@ -37,6 +37,7 @@ jobs:
           restore-keys: ${{ runner.os }}-composer-
 
       - name: Install Composer dependencies
+        id: dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
       - name: Prepare environment
@@ -53,6 +54,7 @@ jobs:
         run: php -d memory_limit=1G ./vendor/bin/phpstan analyse --no-progress
 
       - name: Run tests (Pest)
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: ./vendor/bin/pest
 
   assets:

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -52,7 +53,7 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($password): void {
+        DB::transaction(function () use ($password): void {
             $admin = User::firstOrCreate(['email' => config('npiub.admin.email')], [
                 'name' => config('npiub.admin.name'),
                 'password' => Hash::make($password),

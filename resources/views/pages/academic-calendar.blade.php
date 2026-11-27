@@ -15,11 +15,18 @@
             </div>
         @endif
 
+        @if ($terms->count() > 1)
+            <nav class="term-links" aria-label="Academic terms">
+                @foreach ($terms as $term)
+                    <a href="#term-{{ $term->getKey() }}">{{ $term->title }}</a>
+                @endforeach
+            </nav>
+        @endif
         @forelse ($terms as $term)
             @php
                 $events = collect($term->events ?? [])->filter(fn ($e) => filled($e['event'] ?? null));
             @endphp
-            <article class="acal-term {{ $term->is_current ? 'is-current' : '' }}" data-reveal>
+            <article id="term-{{ $term->getKey() }}" class="acal-term {{ $term->is_current ? 'is-current' : '' }}" data-reveal>
                 <header class="acal-term-head">
                     <div class="acal-term-id">
                         <h2 class="acal-term-title">{{ $term->title }}</h2>
