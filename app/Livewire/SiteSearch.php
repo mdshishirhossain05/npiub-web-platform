@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Models\News;
+use App\Models\Notice;
+use App\Models\Page;
+use App\Models\Person;
+use App\Models\Program;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/**
+ * Site-wide live search: results appear as you type, across notices, news,
+ * pages, faculty and programmes. The query is bound to the URL (?q=) so a
+ * search is shareable and the page is still crawlable when loaded directly.
+ */
+class SiteSearch extends Component
+{
+    #[Url(as: 'q', except: '')]
+    public string $q = '';
+
+    public function clear(): void
+    {
+        $this->q = '';
+    }
+
+    public function getResultsProperty(): Collection
+    {
+        $term = trim($this->q);
+
+        if (mb_strlen($term) < 2) {
+            return collect();
+        }
+
+        $like = '%'.$term.'%';
+
+        $notices = Notice::where('status', 'published')->where('title', 'like', $like)->limit(8)->get()
+            ->map(fn ($n) => ['type' => 'Notice', 'title' => $n->title, 'url' => url('/notices/'.$n->slug), 'date' => $n->notice_date]);
+
+        $news = News::where('status', 'published')->where('title', 'like', $like)->limit(8)->get()
+            ->map(fn ($n) => ['type' => 'News', 'title' => $n->title, 'url' => url('/news/'.$n->slug), 'date' => $n->published_at]);
+
+        $pages = Page::published()->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('excerpt', 'like', $like))->limit(8)->get()
+            ->map(fn ($p) => ['type' => 'Page', 'title' => $p->title, 'url' => url('/'.$p->slug), 'date' => null]);
+
+        $people = Person::where('is_active', true)->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('designation', 'like', $like))->limit(8)->get()
+            ->map(fn ($p) => ['type' => 'Faculty', 'title' => $p->name.' — '.($p->designation ?: $p->position), 'url' => url('/faculties/'.$p->slug), 'date' => null]);
+
+        // Programmes have pages of their own. Sending a search for one to its
+        // department instead answered a question nobody asked — and when a
+        // programme had no department the link was "/departments/", which is
+        // not a page at all.
+        $programs = Program::where('is_active', true)->where('name', 'like', $like)->limit(8)->get()
+            ->map(fn ($p) => ['type' => 'Programme', 'title' => $p->name, 'url' => url('/programmes/'.$p->slug), 'date' => null]);
+
+        return $notices->concat($news)->concat($pages)->concat($people)->concat($programs)->values();
+    }
+
+    public function render()
+    {
+        return view('livewire.site-search', [
+            'results' => $this->results,
+            'term' => trim($this->q),
+        ]);
+    }
+}

@@ -1,0 +1,72 @@
+<x-layouts.app :title="'Academics — '.config('app.name')" description="Faculties, departments and programmes at NPI University of Bangladesh.">
+    {{-- The wording here is only the fallback; what the page shows is the
+         row in `pages`, which an editor owns. Both say the same thing, and
+         neither counts the faculties out loud any more. --}}
+    <x-ui.page-hero section="academics" title="Academics" eyebrow="Faculties & Departments" :breadcrumbs="[['label' => 'Academics']]"
+        intro="The university teaches through its faculties and their departments. Every programme it offers is listed here, with the degree it leads to, its length and the credits it carries." />
+
+    <section class="wrap page">
+        @foreach ($faculties as $faculty)
+            @php $deptCount = $faculty->departments->count(); @endphp
+            <div class="acad-fac" data-reveal>
+                <div class="acad-fac-h">
+                    {{-- The faculty's own page, which holds its vision, its
+                         mission and its dean. Nothing linked to it before,
+                         because there was nothing to link to. --}}
+                    <h2><a href="{{ route('faculty.show', $faculty->slug) }}">{{ $faculty->name }}</a></h2>
+                    <span class="acad-fac-n">{{ $deptCount }} {{ \Illuminate\Support\Str::plural('department', $deptCount) }}</span>
+                </div>
+
+                @foreach ($faculty->departments as $dept)
+                    @php
+                        $deptPrograms = $programs->where('department_id', $dept->id);
+                        // Cast, because a department with neither would hand
+                        // strip_tags() a null and earn a deprecation notice.
+                        $blurb = \Illuminate\Support\Str::limit(trim(strip_tags((string) ($dept->tagline ?: $dept->summary))), 160);
+                    @endphp
+                    <div class="acad-dept @if ($deptPrograms->isEmpty()) is-solo @endif" style="--accent: {{ $dept->accent() }}">
+                        <div>
+                            @if ($dept->short_name)
+                                <span class="acad-code">{{ $dept->short_name }}</span>
+                            @endif
+                            <h3 class="acad-name">
+                                <a href="{{ route('departments.show', $dept->slug) }}">{{ $dept->name }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                            </h3>
+                            @if ($blurb)
+                                <p class="acad-sum">{{ $blurb }}</p>
+                            @endif
+                        </div>
+
+                        @if ($deptPrograms->isNotEmpty())
+                            {{-- Each programme has a page of its own, which this
+                                 page used to print as plain text. --}}
+                            <ul class="acad-progs">
+                                @foreach ($deptPrograms as $program)
+                                    @php
+                                        $meta = array_filter([
+                                            $program->levelLabel(),
+                                            $program->duration,
+                                            $program->credit_hours ? $program->credit_hours.' credits' : null,
+                                        ]);
+                                    @endphp
+                                    <li class="acad-prog">
+                                        <a href="{{ route('programs.show', $program->slug) }}">
+                                            <span class="acad-prog-deg">{{ $program->degree ?: $program->levelLabel() }}</span>
+                                            <span class="acad-prog-body">
+                                                <span class="acad-prog-name">{{ $program->name }}</span>
+                                                @if ($meta)
+                                                    <span class="acad-prog-meta">{{ implode(' · ', $meta) }}</span>
+                                                @endif
+                                            </span>
+                                            <svg class="acad-prog-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endforeach
+    </section>
+</x-layouts.app>
