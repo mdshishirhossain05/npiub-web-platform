@@ -39,6 +39,7 @@ async function main() {
         }
     }
     await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, results, failures }, null, 2));
+    console.log('Verified sitemap paths:', paths.length, 'Captured viewports:', results.length, 'Failures:', failures.length);
     await browser.close();
     assert.deepEqual(failures, []);
 }
