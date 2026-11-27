@@ -7,8 +7,8 @@
 
     <section class="wrap page">
         <form class="programme-finder" method="get" action="{{ route('academics.index') }}">
-            <label>Find a programme<input type="search" name="q" maxlength="200" value="{{ $term }}" placeholder="Degree, subject or department"></label>
-            <label>Degree level<select name="level"><option value="">All levels</option>
+            <label for="degree-term">Find a programme<input id="degree-term" type="search" name="q" maxlength="200" value="{{ $term }}" placeholder="Degree, subject or department"></label>
+            <label for="degree-level">Degree level<select id="degree-level" name="level"><option value="">All levels</option>
                 @foreach (['undergraduate', 'graduate', 'postgraduate', 'diploma', 'certificate'] as $option)
                     <option value="{{ $option }}" @selected($level === $option)>{{ ucfirst($option) }}</option>
                 @endforeach

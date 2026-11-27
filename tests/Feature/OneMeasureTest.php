@@ -48,13 +48,10 @@ it('puts the chrome every page carries on the same measure', function () {
     }
 });
 
-it('greys the crest behind every page title', function () {
-    // Full colour at five per cent throws a pink cast across the band. It is
-    // faint, and the eye reads it as ink bleeding through rather than as a
-    // watermark — the same fault already fixed on the deans card, missed here,
-    // where it sits on every page of the site.
+it('keeps the title band legible without a decorative image', function () {
     expect(file_get_contents(resource_path('views/components/ui/page-hero.blade.php')))
-        ->toContain('filter:grayscale(1)');
+        ->toContain('<h1>{{ $hero[\'title\'] }}</h1>')
+        ->not->toContain('<img');
 });
 
 it('leaves no page rolling its own container', function () {

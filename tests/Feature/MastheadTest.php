@@ -240,7 +240,7 @@ it('does not draw slideshow controls for a single picture', function () {
 it('puts the first frame in the markup that arrives', function () {
     // Alpine swaps the words afterwards; the headline a search engine reads has
     // to be in the HTML itself.
-    $this->get('/')->assertOk()->assertSee('<h1 class="fh-title"', false);
+    $this->get('/')->assertOk()->assertSee('<h1>Study at <em>NPIUB.</em></h1>', false);
 });
 
 // A department page.

@@ -84,7 +84,6 @@ it('keeps the picture a page is about eager', function (string $template) {
     }
 })->with([
     'components/ui/article-head.blade.php',
-    'components/ui/page-hero.blade.php',
     'pages/events/show.blade.php',
     'pages/news/index.blade.php',
     'pages/research/index.blade.php',
@@ -147,6 +146,7 @@ it('counts what it claims to count', function () {
     // deleted since, each holding one <img>, and both of those were lazy:
     // brand/logo.blade.php with the seven dead components, and
     // site/advisor-card.blade.php when the adviser came off the deans page.
-    expect($total)->toBe(45)
+    // The editorial title band removed the decorative crest.
+    expect($total)->toBe(44)
         ->and($lazy)->toBe(25);
 });

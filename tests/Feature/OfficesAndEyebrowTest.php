@@ -48,7 +48,7 @@ it('does not repeat the section name above the heading', function () {
     // the sidebar's own link — all navigation, all legitimate. What was wrong
     // was the fourth printing of it as the line above the title, so this asks
     // about that line rather than counting the words on the page.
-    expect($html)->not->toContain('glabel mt-7');
+    expect($html)->not->toContain('class="place"');
 });
 
 it('shows the line an editor wrote', function () {
@@ -56,7 +56,7 @@ it('shows the line an editor wrote', function () {
 
     $html = $this->get('/'.$page->slug)->assertOk()->getContent();
 
-    expect($html)->toContain('glabel mt-7')
+    expect($html)->toContain('class="place"')
         ->and($html)->toContain('Who We Are');
 });
 

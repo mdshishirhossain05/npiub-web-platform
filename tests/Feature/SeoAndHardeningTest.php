@@ -42,7 +42,7 @@ it('shows a 404 that belongs to the site and helps you leave it', function () {
     // own chrome around them, the search that finds a moved page faster than
     // guessing its address, and a way into the main sections.
     $response->assertSee('site-foot', escape: false);
-    $response->assertSee('Search notices', escape: false);
+    $response->assertSee('Search programmes, people, notices and research', escape: false);
     $response->assertSee(url('/admissions'), escape: false);
 });
 

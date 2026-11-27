@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
+/**
+ * @property \Illuminate\Support\Carbon|null $pin_until
+ */
 class Notice extends Model implements HasMedia
 {
     use HasFactory;
