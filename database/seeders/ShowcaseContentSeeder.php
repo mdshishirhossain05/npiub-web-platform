@@ -643,7 +643,7 @@ class ShowcaseContentSeeder extends Seeder
 
     private function attach(Model $model, string $file, string $collection = 'image'): void
     {
-        $path = $this->img.'/'.$file;
+        $path = $file === 'ceremony.webp' ? public_path('images/convocation/'.$file) : $this->img.'/'.$file;
 
         if (! file_exists($path)) {
             return;
@@ -731,9 +731,9 @@ class ShowcaseContentSeeder extends Seeder
     private function seedNews(): void
     {
         $items = [
-            ['npiub-third-convocation-celebrates-graduates', 'NPIUB celebrates its graduates at the Third Convocation', 'Campus', 'Public Relations', 'cover-1.jpg',
-                'Hundreds of graduates were conferred degrees at the university’s Third Convocation, joined by families, faculty and distinguished guests.',
-                'The Third Convocation of NPI University of Bangladesh was held on the main campus, celebrating graduates across engineering, business and the arts. The Chief Guest urged the new graduates to serve with integrity and to carry the university’s values into their careers and communities.'],
+            ['first-convocation-in-pictures', 'The first convocation in pictures', 'Campus', 'University gallery', 'ceremony.webp',
+                'Photographs from NPI University of Bangladesh’s first convocation in 2025.',
+                'The university’s photo archive records the graduates in academic dress, the procession and the convocation ceremony.'],
             ['cse-national-programming-contest', 'Department of CSE hosts national programming contest', 'Academics', 'CSE Department', 'cover-2.jpg',
                 'Teams from universities across the country competed in a day-long programming contest organised by the Department of Computer Science & Engineering.',
                 'The Department of Computer Science & Engineering hosted a national programming contest on campus, drawing competitive teams from across Bangladesh. The event featured algorithmic challenges, a technical seminar and a career fair with industry partners.'],

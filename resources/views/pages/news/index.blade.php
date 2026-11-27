@@ -15,7 +15,7 @@
         {{-- Featured article --}}
         @if ($featured)
             @php $fcover = \App\Support\Picture::from($featured, 'cover', 'large'); @endphp
-            <a href="{{ url('/news/'.$featured->slug) }}" class="group mb-14 grid overflow-hidden rounded border md:grid-cols-2" style="border-color:var(--line)">
+            <a href="{{ url('/news/'.$featured->slug) }}" class="news-lead group mb-14 grid overflow-hidden md:grid-cols-2" style="border-color:var(--line)">
                 <div class="relative overflow-hidden" style="aspect-ratio:16/10;background:var(--ground-2)">
                     <img src="{{ $fcover ?: \App\Support\Crest::at(300) }}" alt="{{ $featured->title }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" style="{{ $fcover ? '' : 'object-fit:contain;padding:12%' }}"
                          onerror="this.onerror=null;this.src='{{ \App\Support\Crest::at(300) }}';this.classList.remove('object-cover','group-hover:scale-105');this.style.cssText='object-fit:contain;padding:12%;opacity:.4'">

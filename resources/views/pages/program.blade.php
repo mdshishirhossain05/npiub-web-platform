@@ -1,12 +1,14 @@
 <x-layouts.app :title="$program->seoTitle().' — '.config('app.name')" :description="$program->seoDescription()">
     {{-- Header --}}
-    <section class="relative overflow-hidden border-b" style="background:var(--ground-2);border-color:var(--line)">
+    <section class="degree-cover">
         <div class="wrap page">
             <x-ui.breadcrumbs :items="[
                 ['label' => 'Academics', 'url' => url('/academics')],
                 $program->department ? ['label' => $program->department->name, 'url' => url('/departments/'.$program->department->slug)] : ['label' => 'Programmes'],
                 ['label' => $program->name],
             ]" />
+            <div class="degree-spread">
+            <div class="degree-heading">
             <div class="mt-8 flex flex-wrap items-center gap-3">
                 <span class="glabel">{{ $program->levelLabel() }}{{ $program->degree ? ' · '.$program->degree : '' }}</span>
                 @if ($program->is_admission_open && (! $program->application_deadline || $program->application_deadline->gte(today())))
@@ -15,7 +17,8 @@
             </div>
             <h1 class="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-[2.6rem]" style="color:var(--ink)">{{ $program->name }}</h1>
 
-            <div class="mt-6 grid grid-cols-2 gap-x-8 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-5">
+            </div>
+            <dl class="degree-facts">
                 @foreach ([
                     'Duration' => empty($program->entry_routes) ? $program->duration : null,
                     'Credits' => empty($program->entry_routes) && $program->credit_hours ? $program->credit_hours.' credit hours' : null,
@@ -25,11 +28,12 @@
                 ] as $label => $value)
                     @if (filled($value))
                         <div>
-                            <div class="text-xs uppercase tracking-wide" style="color:var(--muted)">{{ $label }}</div>
-                            <div class="mt-1 font-medium" style="color:var(--ink)">{{ $value }}</div>
+                            <dt>{{ $label }}</dt>
+                            <dd>{{ $value }}</dd>
                         </div>
                     @endif
                 @endforeach
+            </dl>
             </div>
 
             @if ($program->entry_routes)
