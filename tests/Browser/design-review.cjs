@@ -20,8 +20,14 @@ async function main() {
         if (response.status() !== 200) failures.push({ path, status: response.status() });
         await response.dispose();
     }
-    const screens = ['/', '/academics', '/admissions', '/tuition-fees', '/faculty', '/academic-calendar', '/notices', '/contact',
-        ...['/programmes/', '/departments/', '/news/', '/research/', '/events/', '/galleries/', '/faculties/'].map(prefix => paths.find(path => path.startsWith(prefix))).filter(Boolean)];
+    const indexPages = ['/', '/academics', '/admissions', '/admission-undergraduate', '/admission-graduate',
+        '/financial-aid', '/tuition-fees', '/faculty', '/faculty/deans', '/administration', '/academic-calendar',
+        '/notices', '/news', '/events', '/research', '/alumni', '/galleries', '/downloads', '/search', '/contact'];
+    const detailPrefixes = ['/academics/', '/programmes/', '/departments/', '/notices/', '/news/',
+        '/research/', '/events/', '/alumni/', '/galleries/', '/faculties/'];
+    const details = detailPrefixes.map(prefix => paths.find(path => path.startsWith(prefix))).filter(Boolean);
+    const cmsPage = paths.find(path => /^\\/[a-z][a-z-]+$/.test(path) && !indexPages.includes(path));
+    const screens = [...new Set([...indexPages, ...details, ...(cmsPage ? [cmsPage] : [])])];
     const results = [];
     for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
@@ -35,9 +41,18 @@ async function main() {
             }));
             results.push({ path, width, ...metrics });
             if (!metrics.h1 || metrics.scrollWidth > metrics.viewport + 2 || response.status() !== 200) failures.push(results.at(-1));
-            await page.screenshot({ path: 'design-review/' + width + '-' + (path.split('/').filter(Boolean).join('-') || 'home') + '.png', animations: 'disabled' });
+            const file = width + '-' + (path.split('/').filter(Boolean).join('-') || 'home') + '.png';
+            results.at(-1).file = file;
+            await page.screenshot({ path: 'design-review/' + file, animations: 'disabled' });
         }
     }
+    const sections = [390, 1440].map(width => {
+        const cards = results.filter(item => item.width === width).map(item =>
+            '<figure><a href="' + item.file + '"><img loading="lazy" src="' + item.file + '" alt="' + item.path + '"></a><figcaption>' + item.path + '</figcaption></figure>'
+        ).join('');
+        return '<section id="w' + width + '"><h2>' + width + 'px</h2><div>' + cards + '</div></section>';
+    }).join('');
+    await fs.writeFile('design-review/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NPIUB design review</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:2rem;max-width:90rem;font:1rem/1.5 system-ui;color:#173328;background:#f6f5ef}h1,h2{font-family:Georgia,serif}a{color:inherit}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}figure{background:white;padding:.75rem;margin:0}img{width:100%;height:18rem;object-fit:contain;object-position:top;background:#eeede8}figcaption{overflow-wrap:anywhere}</style><h1>NPI University of Bangladesh</h1><p>Page designs with sample content. Select a screenshot to inspect it at its original size.</p><nav><a href="#w390">Mobile</a> · <a href="#w1440">Desktop</a></nav>' + sections + '</html>');
     await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, results, failures }, null, 2));
     console.log('Verified sitemap paths:', paths.length, 'Captured viewports:', results.length, 'Failures:', failures.length);
     await browser.close();
