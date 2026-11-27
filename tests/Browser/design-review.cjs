@@ -26,7 +26,7 @@ async function main() {
     const detailPrefixes = ['/academics/', '/programmes/', '/departments/', '/notices/', '/news/',
         '/research/', '/events/', '/alumni/', '/galleries/', '/faculties/'];
     const details = detailPrefixes.map(prefix => paths.find(path => path.startsWith(prefix))).filter(Boolean);
-    const cmsPage = paths.find(path => /^\\/[a-z][a-z-]+$/.test(path) && !indexPages.includes(path));
+    const cmsPage = paths.find(path => path.split('/').length === 2 && /^[a-z][a-z-]+$/.test(path.slice(1)) && !indexPages.includes(path));
     const screens = [...new Set([...indexPages, ...details, ...(cmsPage ? [cmsPage] : [])])];
     const results = [];
     for (const width of [390, 1440]) {
