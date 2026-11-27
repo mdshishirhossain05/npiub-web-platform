@@ -18,7 +18,7 @@
         {{-- Programmes at this level --}}
         @if ($programs->isNotEmpty())
             <div class="mt-16" data-reveal>
-                <x-ui.section-header eyebrow="Programmes" :title="$levelLabel.' programmes you can apply to'" />
+                <x-ui.section-header eyebrow="Programmes" :title="$levelLabel.' programmes offered'" />
                 <div class="mt-8 grid gap-5 sm:grid-cols-2">
                     @foreach ($programs as $program)
                         <a href="{{ url('/programmes/'.$program->slug) }}" class="group flex items-start justify-between gap-4 rounded border p-6 transition hover:shadow-sm" style="border-color:var(--line);background:var(--surface)">

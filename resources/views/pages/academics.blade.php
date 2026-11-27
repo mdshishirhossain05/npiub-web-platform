@@ -64,8 +64,8 @@
                                     @php
                                         $meta = array_filter([
                                             $program->levelLabel(),
-                                            $program->duration,
-                                            $program->credit_hours ? $program->credit_hours.' credits' : null,
+                                            empty($program->entry_routes) ? $program->duration : count($program->entry_routes).' entry pathways',
+                                            empty($program->entry_routes) && $program->credit_hours ? $program->credit_hours.' credits' : null,
                                         ]);
                                     @endphp
                                     <li class="acad-prog">
