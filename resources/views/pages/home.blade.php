@@ -100,10 +100,10 @@
     </div>
     <nav class="study-rail" aria-label="Study at NPIUB">
         <div class="wrap">
-            <span class="study-rail-title">Study at NPIUB</span>
-            <a href="{{ route('academics.index') }}">Find a programme <span aria-hidden="true">↗</span></a>
-            <a href="{{ route('admissions.fees') }}">Tuition &amp; fees <span aria-hidden="true">↗</span></a>
-            <a href="{{ route('admissions') }}">Admissions guide <span aria-hidden="true">↗</span></a>
+            <span class="study-rail-title">Student services</span>
+            <a href="{{ route('academic.calendar') }}">Academic calendar <span aria-hidden="true">→</span></a>
+            <a href="{{ route('notices.index') }}">Notice board <span aria-hidden="true">→</span></a>
+            <a href="{{ route('downloads.index') }}">Forms &amp; downloads <span aria-hidden="true">→</span></a>
         </div>
     </nav>
 

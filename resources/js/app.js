@@ -535,7 +535,8 @@ const readingPages = new Set([
     'programs.show', 'departments.show', 'faculty.show', 'faculties.show',
     'officers.show', 'offices.show', 'advisers.show', 'admissions',
     'admissions.undergraduate', 'admissions.graduate', 'admissions.fees',
-    'admissions.financial-aid', 'research.show', 'pages.show',
+    'admissions.financial-aid', 'research.show', 'news.show', 'events.show',
+    'alumni.show', 'notices.show', 'pages.show',
 ]);
 
 function addPageOutline() {
@@ -570,7 +571,16 @@ function addPageOutline() {
         link.textContent = heading.textContent.trim();
         list.append(link);
     });
-    nav.append(list);
+    if (headings.length > 5 && window.matchMedia('(max-width: 760px)').matches) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'On this page';
+        label.remove();
+        details.append(summary, list);
+        nav.append(details);
+    } else {
+        nav.append(list);
+    }
     let cover = title;
     while (cover.parentElement && cover.parentElement !== main) cover = cover.parentElement;
     if (cover.contains(headings[0])) {

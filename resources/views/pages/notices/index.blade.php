@@ -2,7 +2,7 @@
     <x-ui.page-hero section="notices" title="Notices" eyebrow="Notice Board" :breadcrumbs="[['label' => 'Notices']]"
         intro="Official announcements, examination schedules, and important updates." />
 
-    <section class="wrap-read page">
+    <section class="notice-register wrap-read page">
         {{-- Filters --}}
         <x-ui.filter-bar>
             <x-ui.filter-search param="q" placeholder="Search notices…" />

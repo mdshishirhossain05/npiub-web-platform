@@ -7,7 +7,7 @@
             {{-- Info --}}
             <div class="lg:col-span-5">
                 <dl class="space-y-8">
-                    <div>
+                    <div id="location">
                         <dt class="glabel">Address</dt>
                         <dd class="mt-2 text-lg" style="color:var(--ink)">{{ \App\Models\SiteSetting::get('contact', 'address') }}</dd>
                     </div>
@@ -56,14 +56,10 @@
                         @endforeach
                     </div>
                 @endif
-                <div id="location" class="framed mt-10 aspect-video w-full overflow-hidden" style="background:var(--ground-2)">
-                    @php $map = \App\Models\SiteSetting::get('contact', 'map_embed'); @endphp
-                    @if ($map)
-                        {!! $map !!}
-                    @else
-                        <div class="flex h-full w-full items-center justify-center" style="color:var(--muted)">Map location</div>
-                    @endif
-                </div>
+                @php $map = \App\Models\SiteSetting::get('contact', 'map_embed'); @endphp
+                @if (filled($map))
+                    <div class="framed mt-10 aspect-video w-full overflow-hidden">{!! $map !!}</div>
+                @endif
             </div>
 
             {{-- Form --}}

@@ -21,10 +21,10 @@
 
         @if ($alumni->isNotEmpty())
             <h2 class="sr-only">Alumni profiles</h2>
-            <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div class="alumni-register">
                 @foreach ($alumni as $person)
                     @php $role = $person->current_position ?: trim(collect([$person->designation, $person->company])->filter()->implode(', ')); @endphp
-                    <a href="{{ url('/alumni/'.$person->slug) }}" class="group block">
+                    <a href="{{ url('/alumni/'.$person->slug) }}" class="alumni-record group">
                         <div class="framed" style="aspect-ratio:4/5"><x-ui.image-frame :src="\App\Support\Picture::from($person, 'photo', 'thumb')" :alt="$person->name" ratio="aspect-4/5" :grayscale="true" /></div>
                         <div class="mt-4">
                             <h3 class="font-serif text-lg font-semibold tracking-tight" style="color:var(--ink)">{{ $person->name }}</h3>

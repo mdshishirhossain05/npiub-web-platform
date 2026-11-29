@@ -169,7 +169,7 @@
         @else
             @if ($people->isNotEmpty())
                 <h2 class="sr-only">Faculty members</h2>
-                <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div class="people-register">
                     @foreach ($people as $person)
                         <div wire:key="f-{{ $person->id }}">
                             <x-cards.faculty-card :person="$person" />

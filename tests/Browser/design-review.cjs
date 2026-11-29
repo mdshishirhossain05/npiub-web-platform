@@ -60,6 +60,24 @@ async function main() {
     const links = [...navigation.flatMap(group => [group, ...group.items]), ...utilities];
     const menuPaths = links.map(link => new URL(link.url)).filter(url => url.origin === base).map(url => url.pathname);
     const screens = [...new Set([...indexPages, '/navigation/directory', ...paths, ...menuPaths])];
+    // Follow the same links a prospective student uses. A route responding on
+    // its own does not prove that it can be reached from the catalogue.
+    for (const slug of ['cse', 'business-administration']) {
+        await page.goto(base + '/departments/' + slug);
+        const programmes = await page.locator('main a[href*="/programmes/"]').evaluateAll(links => [...new Set(links.map(link => link.href))]);
+        assert.ok(programmes.length, 'No programme links on ' + slug);
+        for (const href of programmes) {
+            await page.goto(href);
+            await page.getByRole('link', { name: 'Admission requirements', exact: true }).first().click();
+            assert.ok(['/admission-undergraduate', '/admission-graduate'].includes(new URL(page.url()).pathname), href);
+            await page.goto(href);
+            await page.locator('main a.btn-outline').filter({ hasText: 'Tuition & fees' }).click();
+            const target = new URL(page.url());
+            assert.equal(target.pathname, '/tuition-fees');
+            if (target.hash) assert.equal(await page.locator(target.hash).count(), 1);
+        }
+    }
+    await fs.mkdir('design-review/pages', { recursive: true });
     const results = [];
     const menuProofs = [];
     for (const width of [390, 1440]) {
@@ -101,15 +119,28 @@ async function main() {
             const file = width + '-' + (path.split('/').filter(Boolean).join('-') || 'home') + '.png';
             results.at(-1).file = file;
             await page.screenshot({ path: 'design-review/' + file, animations: 'disabled' });
+            await page.evaluate(async () => {
+                for (let y = 0; y < document.documentElement.scrollHeight; y += window.innerHeight) {
+                    window.scrollTo(0, y);
+                    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                }
+                await Promise.all([...document.querySelectorAll('img')].filter(img => img.currentSrc && !img.complete)
+                    .map(img => Promise.race([img.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1800))])));
+                window.scrollTo(0, 0);
+                await document.fonts.ready;
+            });
+            const fullFile = 'pages/' + file.replace('.png', '.jpg');
+            await page.screenshot({ path: 'design-review/' + fullFile, fullPage: true, quality: 72, animations: 'disabled' });
+            results.at(-1).fullFile = fullFile;
         }
     }
     const sections = [390, 1440].map(width => {
         const cards = results.concat(menuProofs.map(item => ({ ...item, path: item.label }))).filter(item => item.width === width).map(item =>
-            '<figure><a href="' + item.file + '"><img loading="lazy" src="' + item.file + '" alt="' + item.path + '"></a><figcaption>' + item.path + '</figcaption></figure>'
+            '<figure><a href="' + (item.fullFile || item.file) + '"><img loading="lazy" src="' + item.file + '" alt="' + item.path + '"></a><figcaption>' + item.path + '</figcaption></figure>'
         ).join('');
         return '<section id="w' + width + '"><h2>' + width + 'px</h2><div>' + cards + '</div></section>';
     }).join('');
-    await fs.writeFile('design-review/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NPIUB design review</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:2rem;max-width:90rem;font:1rem/1.5 system-ui;color:#173328;background:#f6f5ef}h1,h2{font-family:Georgia,serif}a{color:inherit}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}figure{background:white;padding:.75rem;margin:0}img{width:100%;height:18rem;object-fit:contain;object-position:top;background:#eeede8}figcaption{overflow-wrap:anywhere}</style><h1>NPI University of Bangladesh</h1><p>Page designs with sample content. Select a screenshot to inspect it at its original size.</p><nav><a href="#w390">Mobile</a> · <a href="#w1440">Desktop</a></nav>' + sections + '</html>');
+    await fs.writeFile('design-review/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NPIUB design review</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:2rem;max-width:90rem;font:1rem/1.5 system-ui;color:#173328;background:#f6f5ef}h1,h2{font-family:Georgia,serif}a{color:inherit}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}figure{background:white;padding:.75rem;margin:0}img{width:100%;height:18rem;object-fit:contain;object-position:top;background:#eeede8}figcaption{overflow-wrap:anywhere}</style><h1>NPI University of Bangladesh</h1><p>Select a page to inspect the full layout, including its footer. The review uses sample CMS content.</p><nav><a href="#w390">Mobile</a> · <a href="#w1440">Desktop</a></nav>' + sections + '</html>');
     await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, navigation, utilities, screens, results, menuProofs, failures }, null, 2));
     console.log('Verified sitemap paths:', paths.length, 'Captured viewports:', results.length, 'Failures:', failures.length);
     await browser.close();

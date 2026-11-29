@@ -302,3 +302,91 @@
     }
     .university[data-page="departments.show"] .fh-facts { margin-top: 1rem; }
 }
+
+/* The homepage prospectus and the service rail serve different audiences. */
+.university .university-front { gap: 0; padding-block: clamp(1rem, 2vw, 2rem); }
+.university .front-departments {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(1.4rem, 3.2vw, 3.5rem); border: 0;
+    background: #123e34; color: #fff;
+}
+.front-departments .front-place { color: #e0d8b5; }
+.front-departments h2 { color: #fff; }
+.front-departments a { color: #fff; border-color: #5a7b6e; }
+.front-departments .front-all { margin-top: .35rem; color: #f5e2b4; }
+.university .study-rail { background: var(--surface); color: var(--ink); border-block: 1px solid var(--line); }
+.university .study-rail a { color: var(--ink); border-color: var(--line); }
+.university .study-rail a:hover { background: var(--ground-2); }
+.university .study-rail a span { color: var(--green); }
+.university .mast-drop { border-top: 3px solid var(--green); padding: .65rem; }
+.university .mast-drop a { line-height: 1.4; }
+.university .mast-drop .drop-head { letter-spacing: .07em; padding-top: .75rem; }
+.university .footer-wayfinding { border-block: 1px solid #658278; color: white; }
+.footer-wayfinding .wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem 2rem; padding-block: 1rem; }
+.footer-wayfinding a { display: inline-block; padding-block: .3rem; text-decoration: underline; text-underline-offset: .24em; }
+.footer-wayfinding a:last-child { margin-inline-start: auto; }
+
+.people-register,.alumni-register { display: grid; gap: 0 2.4rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.people-register .pcard,.alumni-record {
+    display: grid; grid-template-columns: clamp(4.75rem,8.4vw,7.75rem) minmax(0,1fr);
+    align-content: start; gap: 1rem; border: 0; border-top: 1px solid var(--line);
+    border-radius: 0; box-shadow: none; padding: 1rem 0; background: transparent;
+}
+.people-register .pcard:hover { transform: none; box-shadow: none; }
+.people-register .pcard-photo,.alumni-record .framed { aspect-ratio: 4/5; align-self: start; border: 0; border-radius: 0; }
+.people-register .pcard-body { padding: .2rem 0; }
+.people-register .pcard-name,.alumni-record h3 { font: 500 clamp(1.2rem,1.85vw,1.65rem)/1.12 var(--font-serif); }
+.people-register .pcard-foot { padding-top: .65rem; }
+.alumni-record .mt-4 { margin-top: .2rem; }
+.publication-list { border-block: 1px solid var(--line); }
+.publication-list .publication-entry { display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 1.5rem; padding-block: 1.3rem; }
+.publication-list .publication-entry + .publication-entry { border-top: 1px solid var(--line); }
+.publication-entry > :first-child:not(:last-child) { width: clamp(5.5rem,16vw,11.5rem); flex: none; align-self: start; }
+.publication-entry > .mt-4 { margin-top: 0; }
+.publication-list h3 { max-width: 44ch; font: 500 clamp(1.4rem,2.6vw,2.25rem)/1.12 var(--font-serif); }
+.publication-list p { max-width: 65ch; }
+.university .publication-lead { border: 0; border-block: 2px solid var(--ink); border-radius: 0; background: var(--ground-2); }
+.university .album-photo { min-width: 0; margin: 0; }
+.album-photo .gal-cell { width: 100%; }
+.album-photo figcaption { color: var(--ink-soft); padding-block: .55rem; line-height: 1.4; }
+.university .search-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1.4rem; margin-top: 1.3rem; }
+.search-shortcuts a { padding-block: 1rem; border-top: 1px solid var(--line); text-decoration: underline; text-underline-offset: .25em; }
+.university .file-spec { font-size: .85rem; color: var(--ink-soft); }
+.university :is(.adm-dept[id],#location) { scroll-margin-top: 7rem; }
+.university .page-outline summary { cursor: pointer; padding: .85rem 1.3rem; font-weight: 650; }
+.university .page-outline details .wrap { display: grid; padding-block: 0 1rem; }
+.university .prose-academic :is(h2,h3) { text-wrap: balance; }
+.university .prose-academic :is(p,li) { line-height: 1.75; }
+.university .prose-academic :is(th,td) { vertical-align: top; }
+.university .prose-academic a { text-underline-offset: .16em; }
+.university :is(.fprof-photo-in,.alp-photo) { border-radius: .1rem; box-shadow: none; }
+@media (min-width: 960px) {
+    .album-collection > a:first-child:nth-last-child(n+3) { grid-column: span 2; }
+    .album-collection > a:first-child:nth-last-child(n+3) > div:first-child { aspect-ratio: 2 / 1 !important; }
+}
+@media (max-width: 760px) {
+    .people-register,.alumni-register { grid-template-columns: minmax(0,1fr); }
+    .university .university-front { padding-inline: 0; padding-top: 0; }
+    .university .front-departments { padding: 1.2rem 1.4rem; }
+    .footer-wayfinding a:last-child { margin-inline-start: 0; }
+}
+@media print { .footer-wayfinding,.search-shortcuts,.page-outline { display: none; } }
+
+.university .article-opening { margin-top: 1.4rem; }
+.university .article-opening .art-title { max-width: 23ch; text-wrap: balance; }
+.university .article-opening .framed { border-radius: 0; }
+.university[data-page="research.show"] .article-opening .art-lede {
+    border-inline-start: 3px solid var(--green);
+    padding: .35rem 0 .35rem 1.25rem;
+    font: 400 clamp(1.15rem,2vw,1.45rem)/1.52 var(--font-serif);
+}
+.university .event-facts {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(11rem,100%),1fr));
+    padding-block: .85rem; border-top: 2px solid var(--ink);
+}
+.event-facts > div { display: grid; gap: .25rem; }
+.university .notice-register .nyear { color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+    .notice-register a > .w-24 { width: 3.5rem; }
+    .notice-register h3 { display: block; overflow: visible; }
+}

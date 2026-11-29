@@ -14,7 +14,7 @@
 
         @if ($albums->isNotEmpty())
             <h2 class="sr-only">Photo albums</h2>
-            <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="album-collection grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($albums as $album)
                     @php
                         $cover = \App\Support\Picture::from($album, 'cover', 'large')
