@@ -73,10 +73,11 @@ class MenuSeeder extends Seeder
                 ['label' => 'Location', 'url' => '/contact#location'],
                 ['label' => 'Contact Us', 'url' => '/contact'],
             ]],
-            ['label' => 'Offices', 'url' => '/offices', 'children' => [
+            ['label' => 'Offices & Administration', 'url' => '/offices', 'children' => [
                 ['type' => MenuItem::TYPE_PAGE_GROUP, 'label' => 'Office pages', 'dynamic_source' => Page::GROUP_OFFICES],
             ]],
             ['label' => 'Academic', 'url' => '/academics', 'children' => [
+                ['label' => 'Deans of Faculty', 'url' => '/faculty/deans'],
                 ['label' => 'Academic Information', 'url' => '/academic-information'],
                 ['type' => MenuItem::TYPE_ACADEMIC, 'label' => 'Faculties & departments'],
                 ['type' => MenuItem::TYPE_DIVIDER],
@@ -125,6 +126,7 @@ class MenuSeeder extends Seeder
             ['label' => 'Careers', 'url' => '/career'],
             ['label' => 'Forms & Downloads', 'url' => '/downloads'],
             ['label' => 'i-EMS Portal', 'url' => self::IEMS, 'new_tab' => true],
+            ['label' => 'Student Verification', 'url' => '/student-verification'],
         ];
     }
 }
