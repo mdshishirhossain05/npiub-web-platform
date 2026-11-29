@@ -25,6 +25,7 @@ async function main() {
         '/notices', '/news', '/events', '/research', '/alumni', '/galleries', '/downloads', '/search', '/contact'];
     const screens = [...new Set([...indexPages, '/navigation/directory', ...paths])];
     const results = [];
+    const menuProofs = [];
     for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
         if (width === 1440) {
@@ -37,6 +38,19 @@ async function main() {
                 await page.keyboard.press('Escape');
                 assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
             }
+        }
+        await page.goto(base + '/');
+        if (width === 390) await page.locator('.burger').click();
+        const switches = page.locator(width === 390 ? '.mnav-caret' : '.nav-disclose');
+        for (let i = 0; i < await switches.count(); i++) {
+            const toggle = switches.nth(i);
+            await toggle.focus();
+            await page.keyboard.press('Enter');
+            await page.waitForFunction(el => el.getAttribute('aria-expanded') === 'true', await toggle.elementHandle());
+            const file = width + '-menu-' + (i + 1) + '.png';
+            await page.screenshot({ path: 'design-review/' + file, animations: 'disabled' });
+            menuProofs.push({ width, file, label: await toggle.getAttribute('aria-label') });
+            await page.keyboard.press('Enter');
         }
         for (const path of screens) {
             const response = await page.goto(base + path, { waitUntil: 'load' });
@@ -54,13 +68,13 @@ async function main() {
         }
     }
     const sections = [390, 1440].map(width => {
-        const cards = results.filter(item => item.width === width).map(item =>
+        const cards = results.concat(menuProofs.map(item => ({ ...item, path: item.label }))).filter(item => item.width === width).map(item =>
             '<figure><a href="' + item.file + '"><img loading="lazy" src="' + item.file + '" alt="' + item.path + '"></a><figcaption>' + item.path + '</figcaption></figure>'
         ).join('');
         return '<section id="w' + width + '"><h2>' + width + 'px</h2><div>' + cards + '</div></section>';
     }).join('');
     await fs.writeFile('design-review/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NPIUB design review</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:2rem;max-width:90rem;font:1rem/1.5 system-ui;color:#173328;background:#f6f5ef}h1,h2{font-family:Georgia,serif}a{color:inherit}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}figure{background:white;padding:.75rem;margin:0}img{width:100%;height:18rem;object-fit:contain;object-position:top;background:#eeede8}figcaption{overflow-wrap:anywhere}</style><h1>NPI University of Bangladesh</h1><p>Page designs with sample content. Select a screenshot to inspect it at its original size.</p><nav><a href="#w390">Mobile</a> · <a href="#w1440">Desktop</a></nav>' + sections + '</html>');
-    await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, results, failures }, null, 2));
+    await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, results, menuProofs, failures }, null, 2));
     console.log('Verified sitemap paths:', paths.length, 'Captured viewports:', results.length, 'Failures:', failures.length);
     await browser.close();
     assert.deepEqual(failures, []);
