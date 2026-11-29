@@ -14,6 +14,10 @@ async function main() {
     const xml = await sitemap.text();
     const paths = [...new Set(Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]).pathname))];
     assert.ok(paths.length > 10, 'Expected populated sitemap');
+    for (const slug of ['cse', 'eee', 'food-engineering', 'business-administration', 'english']) {
+        assert.ok(paths.includes('/departments/' + slug), 'Missing department: ' + slug);
+    }
+    assert.ok(paths.filter(path => path.startsWith('/programmes/')).length >= 6, 'Missing degree pages');
     const failures = [];
     for (const path of paths) {
         const response = await context.request.get(base + path);
@@ -39,6 +43,20 @@ async function main() {
     assert.deepEqual(mobileNavigation, navigation, 'Desktop and mobile destinations must match');
     const utilities = await page.locator('.u-links a, footer a').evaluateAll(links =>
         links.map(link => ({ label: link.textContent.trim(), url: link.href })));
+    const legacy = {
+        '/undergraduate-program': '/admission-undergraduate',
+        '/graduate-program': '/admission-graduate',
+        '/departments/bba': '/programmes/bachelor-of-business-administration-bba',
+        '/departments/mba': '/programmes/master-of-business-administration-mba',
+        '/offices/controller_of_examinations': '/office-controller',
+        '/offices/director_of_accounts': '/office-finance-accounts'
+    };
+    for (const [source, target] of Object.entries(legacy)) {
+        const response = await context.request.get(base + source, { maxRedirects: 0 });
+        assert.equal(response.status(), 301, source);
+        assert.equal(new URL(response.headers().location, base).pathname, target, source);
+        await response.dispose();
+    }
     const links = [...navigation.flatMap(group => [group, ...group.items]), ...utilities];
     const menuPaths = links.map(link => new URL(link.url)).filter(url => url.origin === base).map(url => url.pathname);
     const screens = [...new Set([...indexPages, '/navigation/directory', ...paths, ...menuPaths])];

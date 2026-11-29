@@ -7,6 +7,11 @@
 @endphp
 
 <header class="section-mast">
+    @if (request()->routeIs('admissions'))
+        <div class="admission-cover">
+            <img src="{{ asset('images/convocation/graduates.webp') }}" alt="Graduates at the first NPIUB convocation" fetchpriority="high">
+        </div>
+    @endif
     <div class="wrap">
         @if ($breadcrumbs)<x-ui.breadcrumbs :items="$breadcrumbs" />@endif
         <div class="section-mast-body">
