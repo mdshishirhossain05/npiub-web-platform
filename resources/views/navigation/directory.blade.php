@@ -7,6 +7,7 @@
                 <a href="#menu-{{ $loop->iteration }}">{{ $menu['label'] }}</a>
             @endforeach
             <a href="#university-services">University services</a>
+            <a href="{{ route('navigation.pages') }}">Browse all public pages</a>
         </nav>
     <div class="directory-content">
         @foreach ($menus as $menu)

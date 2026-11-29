@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/navigation/pages', [SitemapController::class, 'directory'])->name('navigation.pages');
 Route::view('/navigation/directory', 'navigation.directory')->name('navigation.directory');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

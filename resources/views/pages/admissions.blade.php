@@ -24,7 +24,7 @@
                 {{-- Programmes grouped by level, linked to their pages --}}
                 @if ($programs->isNotEmpty())
                     <div class="mt-16">
-                        <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Programmes you can apply to</h2>
+                        <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Degree programmes</h2>
                         @foreach ($programs->groupBy('level') as $level => $group)
                             <div class="mt-6">
                                 <div class="glabel">{{ ucfirst($level ?: 'Programmes') }}</div>
@@ -37,10 +37,11 @@
                                                      a page whose whole purpose is to get somebody to apply,
                                                      it is the one fact with a consequence for being late. --}}
                                                 @php
+                                                    $open = $program->is_admission_open && (! $program->application_deadline || $program->application_deadline->gte(today()));
                                                     $facts = collect([
                                                         $program->duration,
                                                         $program->department?->name,
-                                                        $program->is_admission_open && $program->application_deadline
+                                                        $open && $program->application_deadline
                                                             ? 'Apply by '.$program->application_deadline->format('j M Y')
                                                             : null,
                                                     ])->filter();
@@ -49,7 +50,7 @@
                                                     <span class="block text-xs" style="color:var(--muted)">{{ $facts->implode(' · ') }}</span>
                                                 @endif
                                             </div>
-                                            @if ($program->is_admission_open)
+                                            @if ($open)
                                                 <span class="flex-none rounded-full px-2.5 py-0.5 text-[.62rem] font-bold uppercase tracking-wide" style="background:var(--action);color:#fff">Open</span>
                                             @endif
                                         </a>
