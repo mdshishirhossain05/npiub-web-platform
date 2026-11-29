@@ -262,3 +262,43 @@
     .university[data-page="admissions"] .section-mast :is(h1,.place,.crumbs,.crumbs *,p) { color: black; }
     .university[data-page="admissions"] .section-mast-body { width: 100%; }
 }
+
+/* Department names and degree links stay in view when a phone crops a wide campus photograph. */
+@media (max-width: 760px) {
+    .university[data-page="departments.show"] .fh {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        background: #17392f;
+    }
+    .university[data-page="departments.show"] .fh-pics {
+        position: relative;
+        inset: auto;
+        flex: none;
+        width: 100%;
+        height: clamp(8rem, 38vw, 14rem);
+        overflow: hidden;
+    }
+    .university[data-page="departments.show"] .fh-body,
+    .university[data-page="departments.show"] .fh-wrap,
+    .university[data-page="departments.show"] .fh-words {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: 0;
+        height: auto;
+    }
+    .university[data-page="departments.show"] .fh-wrap { padding: 1.25rem 1.5rem 1.5rem; }
+    .university[data-page="departments.show"] .fh-words { padding: 0; }
+    .university[data-page="departments.show"] .fh-title {
+        min-height: 0;
+        height: auto;
+        overflow: visible;
+        display: block;
+        font-size: clamp(1.9rem, 7.5vw, 3rem);
+        line-height: 1.12;
+    }
+    .university[data-page="departments.show"] .fh-facts { margin-top: 1rem; }
+}
