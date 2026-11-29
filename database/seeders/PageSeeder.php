@@ -213,6 +213,25 @@ class PageSeeder extends Seeder
                     .$p('The Council approves curricula, academic regulations and the award of degrees, and advises the Syndicate on all academic matters. Its members are drawn from the university’s senior academics and are listed here.'),
             ],
             [
+                'title' => 'Committees', 'slug' => 'committees', 'group' => Page::GROUP_ABOUT,
+                'parent' => 'about', 'sort' => 8,
+                'excerpt' => 'University committees for governance, academic affairs and student services.',
+                'content' => '<ul>'
+                    .'<li>Finance Committee</li>'
+                    .'<li>Teacher &amp; Officer Recruitment Committee</li>'
+                    .'<li>Disciplinary Committee</li>'
+                    .'<li>Curriculum Committee</li>'
+                    .'<li>Quality Assurance Committee (QAC)</li>'
+                    .'<li>Sexual Harassment Prevention &amp; Complaint Committee</li>'
+                    .'<li>Anti-Ragging &amp; Bullying Prevention Committee</li>'
+                    .'<li>Admission &amp; Scholarship Committee</li>'
+                    .'<li>Research &amp; Publication Committee</li>'
+                    .'<li>Examination Committee</li>'
+                    .'<li>Library Committee</li>'
+                    .'<li>Purchase &amp; Procurement Committee</li>'
+                    .'</ul>',
+            ],
+            [
                 'title' => 'History', 'slug' => 'history', 'group' => Page::GROUP_ABOUT,
                 'parent' => 'about', 'sort' => 8, 'icon' => 'clock', 'menu' => false,
                 'excerpt' => 'The story of NPI University of Bangladesh, from its founding to today.',

@@ -751,7 +751,7 @@
         <div class="relative wrap sec-end text-center" data-reveal>
             <h2 class="mx-auto max-w-[20ch] text-[clamp(2.1rem,4vw,3.1rem)] font-medium text-white">{{ $ht('cta_title', 'Begin your journey at NPIUB.') }}</h2>
             <div class="mx-auto my-6.5 h-[3px] w-[70px]" style="background:var(--gold-soft)"></div>
-            <p class="mx-auto max-w-[52ch] text-[1.12rem]" style="color:#d3e2d5">Admissions for the Winter and Summer semesters are open, with scholarships on merit and financial need. Take the first step toward a purposeful career.</p>
+            <p class="mx-auto max-w-[52ch] text-[1.12rem]" style="color:#d3e2d5">Review entry requirements, tuition fees and scholarship information for your programme.</p>
             <div class="mt-9 flex flex-wrap justify-center gap-4">
                 <a class="btn-light" href="{{ url('/admissions') }}">Admissions guide</a>
                 <a class="btn-outline-light" href="{{ url('/downloads') }}">Browse forms and downloads</a>

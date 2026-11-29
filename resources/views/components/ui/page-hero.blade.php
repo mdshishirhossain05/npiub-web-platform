@@ -7,11 +7,6 @@
 @endphp
 
 <header class="section-mast">
-    @if (request()->routeIs('admissions'))
-        <div class="admission-cover">
-            <img src="{{ asset('images/convocation/graduates.webp') }}" alt="Graduates at the first NPIUB convocation" fetchpriority="high">
-        </div>
-    @endif
     <div class="wrap">
         @if ($breadcrumbs)<x-ui.breadcrumbs :items="$breadcrumbs" />@endif
         <div class="section-mast-body">
@@ -23,6 +18,13 @@
             </div>
             @if ($hero['intro'])<p>{{ $hero['intro'] }}</p>@endif
         </div>
+        @if (request()->routeIs('admissions'))
+            <nav class="admission-paths" aria-label="Admission requirements and costs">
+                <a href="{{ route('admissions.undergraduate') }}">Undergraduate requirements</a>
+                <a href="{{ route('admissions.graduate') }}">Graduate requirements</a>
+                <a href="{{ route('admissions.fees') }}">Tuition &amp; fees</a>
+            </nav>
+        @endif
         {{ $slot }}
     </div>
 </header>

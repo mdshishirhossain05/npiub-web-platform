@@ -213,7 +213,7 @@
 }
 @media print { .directory-rail, .section-picker { display: none; } }
 
-/* Admissions pairs the guide with a photograph from the university archive. */
+/* Keep entry requirements and fees within the first admissions viewport. */
 .university[data-page="admissions"] .section-mast {
     position: relative;
     isolation: isolate;
@@ -222,10 +222,16 @@
     color: white;
     padding-block: 1.4rem 0;
 }
-.admission-cover { position: absolute; inset: 0 0 0 55%; z-index: -1; }
-.admission-cover img { width: 100%; height: 100%; object-fit: cover; }
+.admission-paths {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+    padding-block: .6rem 1rem;
+    border-top: 1px solid #658778;
+}
+.admission-paths a { display: inline-block; padding-block: .6rem; color: #fff; text-decoration: underline; text-underline-offset: .28em; }
 .university[data-page="admissions"] .section-mast-body {
-    width: 49%;
+    width: 100%;
     border-color: #b6aa77;
     padding-block: clamp(2rem, 4vw, 4.5rem);
 }
@@ -243,16 +249,15 @@
         gap: 3rem;
     }
     .university .section-mast-body > p { margin: 0; }
-    .university[data-page="admissions"] .section-mast-body { display: block; }
+
     .university[data-page="admissions"] .section-mast-body > p { margin-top: 1rem; }
 }
 @media (max-width: 760px) {
     .university[data-page="admissions"] .section-mast { display: flex; flex-direction: column; }
-    .admission-cover { position: static; order: 2; height: clamp(9rem, 40vw, 17rem); }
     .university[data-page="admissions"] .section-mast-body { width: 100%; padding-block: 1.5rem; }
 }
 @media print {
-    .admission-cover { display: none; }
+    .admission-paths { display: none; }
     .university[data-page="admissions"] .section-mast { background: white; }
     .university[data-page="admissions"] .section-mast :is(h1,.place,.crumbs,.crumbs *,p) { color: black; }
     .university[data-page="admissions"] .section-mast-body { width: 100%; }
