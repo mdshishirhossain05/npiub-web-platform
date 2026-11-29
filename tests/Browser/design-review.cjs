@@ -23,14 +23,21 @@ async function main() {
     const indexPages = ['/', '/academics', '/admissions', '/admission-undergraduate', '/admission-graduate',
         '/financial-aid', '/tuition-fees', '/faculty', '/faculty/deans', '/administration', '/academic-calendar',
         '/notices', '/news', '/events', '/research', '/alumni', '/galleries', '/downloads', '/search', '/contact'];
-    const detailPrefixes = ['/academics/', '/programmes/', '/departments/', '/notices/', '/news/',
-        '/research/', '/events/', '/alumni/', '/galleries/', '/faculties/'];
-    const details = detailPrefixes.map(prefix => paths.find(path => path.startsWith(prefix))).filter(Boolean);
-    const cmsPage = paths.find(path => path.split('/').length === 2 && /^[a-z][a-z-]+$/.test(path.slice(1)) && !indexPages.includes(path));
-    const screens = [...new Set([...indexPages, ...details, ...(cmsPage ? [cmsPage] : [])])];
+    const screens = [...new Set([...indexPages, '/navigation/directory', ...paths])];
     const results = [];
     for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
+        if (width === 1440) {
+            await page.goto(base + '/');
+            const toggle = page.locator('.nav-disclose').first();
+            if (await toggle.count()) {
+                await toggle.focus();
+                await page.keyboard.press('Enter');
+                assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+                await page.keyboard.press('Escape');
+                assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+            }
+        }
         for (const path of screens) {
             const response = await page.goto(base + path, { waitUntil: 'load' });
             const metrics = await page.evaluate(() => ({
