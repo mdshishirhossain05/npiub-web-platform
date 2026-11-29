@@ -97,7 +97,7 @@
         <div class="mast-nav-wrap wrap">
             <ul class="mast-nav" aria-label="University navigation">
                 @foreach ($menus as $menu)
-                    <li @if (! empty($menu['items'])) x-data="{ expanded: false }" :class="{ 'menu-open': expanded }" @click.outside="expanded = false" @keydown.escape.stop="expanded = false; $refs.toggle.focus()" @focusout="if (!$el.contains($event.relatedTarget)) expanded = false" @endif>
+                    <li @if (! empty($menu['items'])) x-data="{ expanded: false }" :class="{ 'menu-open': expanded, 'menu-enhanced': true }" @pointerenter="if ($event.pointerType === 'mouse') expanded = true" @pointerleave="if ($event.pointerType === 'mouse' && !$el.contains(document.activeElement)) expanded = false" @click.outside="expanded = false" @keydown.escape.stop="expanded = false; $refs.toggle.focus()" @focusout="if (!$el.contains($event.relatedTarget)) expanded = false" @endif>
                         <a href="{{ $menu['url'] === '#' ? route('navigation.directory').'#menu-'.$loop->iteration : $menu['url'] }}" @if (! empty($menu['target']))target="{{ $menu['target'] }}" rel="noopener"@endif>{{ $menu['label'] }}
                         </a>
                         @if (! empty($menu['items']))

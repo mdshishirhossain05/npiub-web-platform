@@ -528,3 +528,59 @@ import '@fontsource/public-sans/700.css';
 // there is only one weight to cover them with.
 import '@fontsource/tiro-bangla/400.css';
 import '@fontsource/tiro-bangla/400-italic.css';
+
+
+// Keep the outline tied to the headings an editor actually published.
+const readingPages = new Set([
+    'programs.show', 'departments.show', 'faculty.show', 'faculties.show',
+    'officers.show', 'offices.show', 'advisers.show', 'admissions',
+    'admissions.undergraduate', 'admissions.graduate', 'admissions.fees',
+    'admissions.financial-aid', 'research.show', 'pages.show',
+]);
+
+function addPageOutline() {
+    if (!readingPages.has(document.body.dataset.page)) return;
+    const main = document.querySelector('main');
+    const title = main?.querySelector('h1');
+    if (!title || main.querySelector('.page-outline')) return;
+
+    const headings = [...main.querySelectorAll('h2')].filter(heading =>
+        heading.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_PRECEDING
+        && heading.textContent.trim() && heading.getClientRects().length
+        && !heading.closest('[hidden], .sr-only, [aria-hidden="true"]')
+        && !heading.classList.contains('sr-only'));
+    if (headings.length < 3) return;
+
+    const nav = document.createElement('nav');
+    nav.className = 'page-outline';
+    nav.setAttribute('aria-label', 'On this page');
+    const list = document.createElement('div');
+    list.className = 'wrap';
+    const label = document.createElement('strong');
+    label.textContent = 'On this page';
+    list.append(label);
+    headings.forEach((heading, index) => {
+        if (!heading.id) {
+            let id = 'page-section-' + (index + 1);
+            while (document.getElementById(id)) id += '-section';
+            heading.id = id;
+        }
+        const link = document.createElement('a');
+        link.href = '#' + encodeURIComponent(heading.id);
+        link.textContent = heading.textContent.trim();
+        list.append(link);
+    });
+    nav.append(list);
+    let cover = title;
+    while (cover.parentElement && cover.parentElement !== main) cover = cover.parentElement;
+    if (cover.contains(headings[0])) {
+        headings[0].before(nav);
+    } else {
+        cover.after(nav);
+    }
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addPageOutline, { once: true });
+} else {
+    addPageOutline();
+}
