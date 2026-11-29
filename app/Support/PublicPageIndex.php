@@ -89,6 +89,9 @@ class PublicPageIndex
             }
         });
 
-        return collect(array_values($entries));
+        /** @var Collection<int, array{loc: string, title: string, group: string, lastmod: ?string, freq: string, priority: string}> $pages */
+        $pages = collect(array_values($entries));
+
+        return $pages;
     }
 }
