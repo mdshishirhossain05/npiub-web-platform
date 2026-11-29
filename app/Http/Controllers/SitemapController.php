@@ -23,7 +23,7 @@ class SitemapController extends Controller
     public function directory(Request $request): View
     {
         $query = trim($request->string('q')->limit(200, '')->toString());
-        $pages = PublicPageIndex::entries();
+        $pages = collect(PublicPageIndex::entries());
         $pages->push(['loc' => route('search'), 'title' => 'Search the university', 'group' => 'University services', 'lastmod' => null, 'freq' => 'weekly', 'priority' => '0.5']);
         $matches = $pages->filter(fn ($entry) => $query === '' || Str::contains($entry['title'].' '.$entry['group'].' '.parse_url($entry['loc'], PHP_URL_PATH), $query, ignoreCase: true));
 

@@ -14,12 +14,11 @@ use App\Models\Person;
 use App\Models\Program;
 use App\Models\Research;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 class PublicPageIndex
 {
-    /** @return Collection<int, array{loc: string, title: string, group: string, lastmod: ?string, freq: string, priority: string}> */
-    public static function entries(): Collection
+    /** @return list<array{loc: string, title: string, group: string, lastmod: ?string, freq: string, priority: string}> */
+    public static function entries(): array
     {
         $entries = [];
         $add = function (string $url, string $title, string $group, $updatedAt, string $freq, string $priority) use (&$entries): void {
@@ -89,9 +88,6 @@ class PublicPageIndex
             }
         });
 
-        /** @var Collection<int, array{loc: string, title: string, group: string, lastmod: ?string, freq: string, priority: string}> $pages */
-        $pages = collect(array_values($entries));
-
-        return $pages;
+        return array_values($entries);
     }
 }
