@@ -22,11 +22,10 @@
     <section class="wrap page" data-reveal>
         <div class="grid gap-12 {{ $hasSidebar ? 'lg:grid-cols-[240px_1fr]' : '' }}">
             @if ($hasSidebar)
-                {{-- Desktop only, and on purpose. The masthead's menu already
-                     lists every page in this section — the same pages, from the
-                     same source — so on a phone this was the site's navigation
-                     printed twice on one screen. The second copy is the one
-                     that goes. --}}
+                <details class="section-picker lg:hidden">
+                    <summary>In this section <span>{{ $sectionRoot->title }}</span></summary>
+                    <x-ui.section-nav :root="$sectionRoot" :pages="$siblings" :current="$page" class="mt-4" />
+                </details>
                 <aside class="hidden lg:block lg:sticky lg:top-28 lg:self-start">
                     <span class="glabel">{{ $sectionRoot->title }}</span>
                     <x-ui.section-nav :root="$sectionRoot" :pages="$siblings" :current="$page" class="mt-4" />

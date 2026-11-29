@@ -23,7 +23,25 @@ async function main() {
     const indexPages = ['/', '/academics', '/admissions', '/admission-undergraduate', '/admission-graduate',
         '/financial-aid', '/tuition-fees', '/faculty', '/faculty/deans', '/administration', '/academic-calendar',
         '/notices', '/news', '/events', '/research', '/alumni', '/galleries', '/downloads', '/search', '/contact'];
-    const screens = [...new Set([...indexPages, '/navigation/directory', ...paths])];
+    await page.goto(base + '/');
+    const navigation = await page.locator('.mast-nav > li').evaluateAll(groups => groups.map(group => {
+        const describe = link => ({ label: link.textContent.trim(), url: link.href });
+        return {
+            ...describe(group.querySelector('a')),
+            items: [...group.querySelectorAll('.mast-drop a')].map(describe)
+        };
+    }));
+    const mobileNavigation = await page.locator('.mnav-group').evaluateAll(groups => groups.map(group => ({
+        label: group.querySelector('.mnav-link').textContent.trim(),
+        url: group.querySelector('.mnav-link').href,
+        items: [...group.querySelectorAll('.mnav-sub a')].map(link => ({ label: link.textContent.trim(), url: link.href }))
+    })));
+    assert.deepEqual(mobileNavigation, navigation, 'Desktop and mobile destinations must match');
+    const utilities = await page.locator('.u-links a, footer a').evaluateAll(links =>
+        links.map(link => ({ label: link.textContent.trim(), url: link.href })));
+    const links = [...navigation.flatMap(group => [group, ...group.items]), ...utilities];
+    const menuPaths = links.map(link => new URL(link.url)).filter(url => url.origin === base).map(url => url.pathname);
+    const screens = [...new Set([...indexPages, '/navigation/directory', ...paths, ...menuPaths])];
     const results = [];
     const menuProofs = [];
     for (const width of [390, 1440]) {
@@ -74,7 +92,7 @@ async function main() {
         return '<section id="w' + width + '"><h2>' + width + 'px</h2><div>' + cards + '</div></section>';
     }).join('');
     await fs.writeFile('design-review/index.html', '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NPIUB design review</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:2rem;max-width:90rem;font:1rem/1.5 system-ui;color:#173328;background:#f6f5ef}h1,h2{font-family:Georgia,serif}a{color:inherit}section div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}figure{background:white;padding:.75rem;margin:0}img{width:100%;height:18rem;object-fit:contain;object-position:top;background:#eeede8}figcaption{overflow-wrap:anywhere}</style><h1>NPI University of Bangladesh</h1><p>Page designs with sample content. Select a screenshot to inspect it at its original size.</p><nav><a href="#w390">Mobile</a> · <a href="#w1440">Desktop</a></nav>' + sections + '</html>');
-    await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, results, menuProofs, failures }, null, 2));
+    await fs.writeFile('design-review/report.json', JSON.stringify({ sampleData: true, paths, navigation, utilities, screens, results, menuProofs, failures }, null, 2));
     console.log('Verified sitemap paths:', paths.length, 'Captured viewports:', results.length, 'Failures:', failures.length);
     await browser.close();
     assert.deepEqual(failures, []);

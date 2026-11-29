@@ -36,7 +36,7 @@ class SitemapController extends Controller
 
             // Static / index routes
             $add('/', null, 'daily', '1.0');
-            foreach (['academics', 'faculty/deans', 'administration', 'academic-calendar', 'about', 'admissions', 'faculty', 'notices', 'news', 'events', 'research', 'alumni', 'galleries', 'downloads', 'contact'] as $p) {
+            foreach (['academics', 'faculty/deans', 'administration', 'academic-calendar', 'about', 'admissions', 'faculty', 'notices', 'news', 'events', 'research', 'alumni', 'galleries', 'downloads', 'contact', 'navigation/directory', 'tuition-fees', 'financial-aid', 'admission-undergraduate', 'admission-graduate'] as $p) {
                 $add('/'.$p, null, 'weekly', '0.7');
             }
 

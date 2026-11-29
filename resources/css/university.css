@@ -172,3 +172,43 @@
  .university .university-front .campus-cover .fh-pics { height:clamp(180px,51vw,330px); }
  .front-departments h2 { margin:.6rem 0; }
 }
+
+/* Local wayfinding follows the section tree maintained by the university. */
+.directory-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, .7fr) minmax(0, 2fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    padding-block: clamp(2rem, 5vw, 5rem);
+}
+.directory-rail {
+    align-self: start;
+    position: sticky;
+    top: 5rem;
+    border-top: 3px solid var(--ink);
+}
+.directory-rail a, .directory-content h2 {
+    display: block;
+    padding-block: .75rem;
+}
+.directory-rail a { border-bottom: 1px solid var(--line); }
+.directory-content section { border-top: 2px solid var(--ink); margin-bottom: 3rem; scroll-margin-top: 7rem; }
+.directory-content h2 { font: 500 clamp(2rem, 4vw, 3.5rem)/1.1 var(--font-serif); }
+.directory-content .directory-items { grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 2rem; }
+.directory-content h3 { grid-column: 1 / -1; }
+.directory-content h3 a { display: block; }
+.directory-rail a:hover, .directory-content h2 a:hover { text-decoration: underline; }
+.section-picker { border-block: 1px solid var(--line); padding-block: .85rem; }
+.section-picker summary { cursor: pointer; font-weight: 650; }
+.section-picker summary span { margin-inline-start: .5rem; font-weight: 400; color: var(--muted); }
+.university :is(.mast-drop,.mnav-sub) a[aria-current="page"] {
+    box-shadow: inset 3px 0 var(--gold);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.university .faculty-section { font-weight: 700; }
+@media (max-width: 760px) {
+    .directory-layout { display: block; }
+    .directory-rail { position: static; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: 2rem; }
+    .directory-content .directory-items { grid-template-columns: minmax(0, 1fr); }
+}
+@media print { .directory-rail, .section-picker { display: none; } }

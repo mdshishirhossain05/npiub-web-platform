@@ -107,11 +107,15 @@
                             <div id="nav-panel-{{ $loop->iteration }}" class="mast-drop {{ count($menu['items']) > 8 ? 'mast-drop-wide' : '' }}">
                                 @foreach ($menu['items'] as $item)
                                     @if (! empty($item['heading']))
+                                        @if (isset($item['url']))
+                                        <a class="drop-head faculty-section" href="{{ $item['url'] }}" @if ($item['url'] === url()->current()) aria-current="page" @endif>{{ $item['heading'] }}</a>
+                                    @else
                                         <span class="drop-head">{{ $item['heading'] }}</span>
+                                    @endif
                                     @elseif (! empty($item['divider']))
                                         <span class="drop-div"></span>
                                     @else
-                                        <a href="{{ $item['url'] }}" @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
+                                        <a href="{{ $item['url'] }}" @if ($item['url'] === url()->current()) aria-current="page" @endif @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
                                     @endif
                                 @endforeach
                             </div>
@@ -161,20 +165,24 @@
                     <div class="mnav-row {{ empty($menu['items']) ? 'is-plain' : '' }}">
                         <a href="{{ $menu['url'] === '#' ? route('navigation.directory').'#menu-'.$loop->iteration : $menu['url'] }}" class="mnav-link" @if (! empty($menu['target']))target="{{ $menu['target'] }}" rel="noopener"@endif>{{ $menu['label'] }}</a>
                         @if (! empty($menu['items']))
-                            <button type="button" class="mnav-caret" :class="{ 'is-open': o }" @click="o = ! o" :aria-expanded="o" aria-label="Expand {{ $menu['label'] }}">
+                            <button type="button" class="mnav-caret" :class="{ 'is-open': o }" @click="o = ! o" :aria-expanded="o" aria-controls="mobile-panel-{{ $loop->iteration }}" aria-label="{{ $menu['label'] }} links">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
                             </button>
                         @endif
                     </div>
                     @if (! empty($menu['items']))
-                        <div class="mnav-sub" x-show="o" x-collapse x-cloak>
+                        <div id="mobile-panel-{{ $loop->iteration }}" class="mnav-sub" x-show="o" x-collapse x-cloak>
                             @foreach ($menu['items'] as $item)
                                 @if (! empty($item['heading']))
-                                    <span class="mnav-subhead">{{ $item['heading'] }}</span>
+                                    @if (isset($item['url']))
+                                        <a class="mnav-subhead faculty-section" href="{{ $item['url'] }}" @if ($item['url'] === url()->current()) aria-current="page" @endif>{{ $item['heading'] }}</a>
+                                    @else
+                                        <span class="mnav-subhead">{{ $item['heading'] }}</span>
+                                    @endif
                                 @elseif (! empty($item['divider']))
                                     <span class="mnav-subdiv"></span>
                                 @else
-                                    <a href="{{ $item['url'] }}" class="mnav-sublink" @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
+                                    <a href="{{ $item['url'] }}" @if ($item['url'] === url()->current()) aria-current="page" @endif class="mnav-sublink" @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
                                 @endif
                             @endforeach
                         </div>
@@ -187,7 +195,7 @@
             <a href="{{ url('/admissions') }}" class="btn-primary mnav-apply">Admissions guide</a>
             <div class="mnav-utils">
                 @foreach ($topbar as $item)
-                    <a href="{{ $item['url'] }}" @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
+                    <a href="{{ $item['url'] }}" @if ($item['url'] === url()->current()) aria-current="page" @endif @if (! empty($item['target']))target="{{ $item['target'] }}" rel="noopener"@endif>{{ $item['label'] }}</a>
                 @endforeach
                 <a href="{{ route('navigation.directory') }}">Site directory</a>
                 <a href="{{ url('/search') }}">Search</a>
