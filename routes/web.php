@@ -16,16 +16,20 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SitemapController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/navigation/pages', [SitemapController::class, 'directory'])->name('navigation.pages');
+Route::view('/navigation/directory', 'navigation.directory')->name('navigation.directory');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // 301 redirects preserving legacy URLs that changed.
 Route::permanentRedirect('/apply-admission', '/admissions');
-Route::permanentRedirect('/undergraduate-program', '/admissions');
-Route::permanentRedirect('/graduate-program', '/admissions');
+Route::permanentRedirect('/undergraduate-program', '/admission-undergraduate');
+Route::permanentRedirect('/graduate-program', '/admission-graduate');
 Route::permanentRedirect('/location', '/contact');
 Route::permanentRedirect('/gallery', '/galleries');
 
@@ -34,7 +38,16 @@ Route::get('/academics', [DepartmentController::class, 'index'])->name('academic
 Route::get('/academic-calendar', [AcademicController::class, 'calendar'])->name('academic.calendar');
 // Under /academics rather than /faculties, which belongs to a person's profile.
 Route::get('/academics/{faculty:slug}', [DepartmentController::class, 'faculty'])->name('faculty.show');
-Route::get('/departments/{department:slug}', [DepartmentController::class, 'show'])->name('departments.show');
+Route::get('/departments/{department:slug}', [DepartmentController::class, 'show'])->name('departments.show')
+    ->missing(function (Request $request) {
+        $program = match ($request->route('department')) {
+            'bba' => 'bachelor-of-business-administration-bba',
+            'mba' => 'master-of-business-administration-mba',
+            default => abort(404),
+        };
+
+        return redirect()->route('programs.show', $program, 301);
+    });
 Route::get('/programmes/{program:slug}', [DepartmentController::class, 'program'])->name('programs.show');
 
 // Admissions
@@ -55,7 +68,23 @@ Route::permanentRedirect('/faculty/staff', '/administration');
 Route::get('/administration', [FacultyController::class, 'staff'])->name('faculty.staff');
 Route::get('/faculties/{person:slug}', [FacultyController::class, 'show'])->name('faculties.show');
 Route::get('/officers/{person:slug}', [FacultyController::class, 'show'])->name('officers.show');
-Route::get('/offices/{person:slug}', [FacultyController::class, 'show'])->name('offices.show');
+Route::get('/offices/{person:slug}', [FacultyController::class, 'show'])->name('offices.show')
+    ->missing(function (Request $request) {
+        $page = match ($request->route('person')) {
+            'vice-chancellor' => 'office-vice-chancellor',
+            'pro-vc' => 'office-pro-vc',
+            'treasurer' => 'office-treasurer',
+            'registrar' => 'office-registrar',
+            'controller_of_examinations' => 'office-controller',
+            'director_of_accounts' => 'office-finance-accounts',
+            'library' => 'library',
+            'admissions' => 'office-admission',
+            'iqac' => 'iqac',
+            default => abort(404),
+        };
+
+        return redirect()->route('pages.show', $page, 301);
+    });
 Route::get('/advisers/{person:slug}', [FacultyController::class, 'show'])->name('advisers.show');
 
 // Notices

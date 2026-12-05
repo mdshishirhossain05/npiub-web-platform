@@ -83,15 +83,27 @@
         $ht = fn (string $k, string $d) => \App\Models\SiteSetting::get('home', $k, $d);
     @endphp
 
-    <div class="campus-cover">
-        <x-hero heading="h1" :slides="$slides->all()" />
+    <div class="university-front">
+        <div class="campus-cover">
+            <x-hero heading="h1" :slides="$slides->all()" />
+        </div>
+        <nav class="front-departments" aria-label="Academic departments">
+            <p class="front-place">Singair, Manikganj</p>
+            <h2>Study at NPIUB</h2>
+            @foreach ($faculties as $faculty)
+                @foreach ($faculty->departments as $department)
+                    <a href="{{ route('departments.show', $department->slug) }}">{{ $department->name }}</a>
+                @endforeach
+            @endforeach
+            <a class="front-all" href="{{ route('academics.index') }}">Explore all programmes</a>
+        </nav>
     </div>
     <nav class="study-rail" aria-label="Study at NPIUB">
         <div class="wrap">
-            <span class="study-rail-title">Study at NPIUB</span>
-            <a href="{{ route('academics.index') }}">Find a programme <span aria-hidden="true">↗</span></a>
-            <a href="{{ route('admissions.fees') }}">Tuition &amp; fees <span aria-hidden="true">↗</span></a>
-            <a href="{{ route('admissions') }}">Admissions guide <span aria-hidden="true">↗</span></a>
+            <span class="study-rail-title">Student services</span>
+            <a href="{{ route('academic.calendar') }}">Academic calendar <span aria-hidden="true">→</span></a>
+            <a href="{{ route('notices.index') }}">Notice board <span aria-hidden="true">→</span></a>
+            <a href="{{ route('downloads.index') }}">Forms &amp; downloads <span aria-hidden="true">→</span></a>
         </div>
     </nav>
 
@@ -739,7 +751,7 @@
         <div class="relative wrap sec-end text-center" data-reveal>
             <h2 class="mx-auto max-w-[20ch] text-[clamp(2.1rem,4vw,3.1rem)] font-medium text-white">{{ $ht('cta_title', 'Begin your journey at NPIUB.') }}</h2>
             <div class="mx-auto my-6.5 h-[3px] w-[70px]" style="background:var(--gold-soft)"></div>
-            <p class="mx-auto max-w-[52ch] text-[1.12rem]" style="color:#d3e2d5">Admissions for the Winter and Summer semesters are open, with scholarships on merit and financial need. Take the first step toward a purposeful career.</p>
+            <p class="mx-auto max-w-[52ch] text-[1.12rem]" style="color:#d3e2d5">Review entry requirements, tuition fees and scholarship information for your programme.</p>
             <div class="mt-9 flex flex-wrap justify-center gap-4">
                 <a class="btn-light" href="{{ url('/admissions') }}">Admissions guide</a>
                 <a class="btn-outline-light" href="{{ url('/downloads') }}">Browse forms and downloads</a>

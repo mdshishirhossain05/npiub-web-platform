@@ -54,7 +54,8 @@ function applicant(array $attributes = []): Program
     ], $attributes));
 }
 
-it('says when applications close, which it had never done', function () {
+it('shows the deadline through the closing day and removes it the following day', function () {
+    $this->travelTo(today()->setDate(2026, 8, 31));
     applicant([
         'is_admission_open' => true,
         'application_deadline' => '2026-08-31',
@@ -62,6 +63,10 @@ it('says when applications close, which it had never done', function () {
 
     expect($this->get('/admissions')->assertOk()->getContent())
         ->toContain('Apply by 31 Aug 2026');
+
+    $this->travel(1)->days();
+    expect($this->get('/admissions')->assertOk()->getContent())
+        ->not->toContain('Apply by 31 Aug 2026', '>Open</span>');
 });
 
 it('says nothing about a date it has not been given', function () {

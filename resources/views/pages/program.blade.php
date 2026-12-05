@@ -46,7 +46,19 @@
                 </section>
             @endif
             <div class="mt-8 flex flex-wrap gap-3">
-                <a class="btn-primary" href="{{ url('/admissions') }}">Admissions guide</a>
+                @php
+                    $requirements = match ($program->level) {
+                        'undergraduate' => 'admissions.undergraduate',
+                        'graduate', 'postgraduate' => 'admissions.graduate',
+                        default => 'admissions',
+                    };
+                    $dept = $program->department;
+                    $feeAnchor = $dept?->is_active && $dept->faculty?->is_active && filled($dept->fee_intake)
+                        && (! empty($dept->fee_items) || filled($dept->fee_structure)) ? '#fees-'.$dept->slug : '';
+                @endphp
+                <a class="btn-primary" href="{{ route($requirements) }}">Admission requirements</a>
+                <a class="btn-outline" href="{{ route('admissions.fees').$feeAnchor }}">Tuition &amp; fees</a>
+                <a class="btn-outline" href="{{ route('admissions.financial-aid') }}">Scholarships</a>
                 @if ($program->department)
                     <a class="btn-outline" href="{{ url('/departments/'.$program->department->slug) }}">Visit department</a>
                 @endif

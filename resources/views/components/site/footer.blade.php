@@ -29,7 +29,11 @@
     ]);
 @endphp
 <footer class="site-foot">
-    <div class="goldline"></div>
+    <div class="footer-wayfinding"><div class="wrap">
+        <a href="{{ route('navigation.directory') }}">University directory</a>
+        <a href="{{ route('search') }}">Search the university</a>
+        <a href="#site-top">Back to top ↑</a>
+    </div></div>
     <div class="wrap pb-8 pt-16">
         <div class="grid gap-11 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
             <div>

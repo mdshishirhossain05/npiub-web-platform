@@ -4,8 +4,8 @@
     $cover = \App\Support\Picture::from($article, 'cover', 'thumb');
 @endphp
 
-<a href="{{ url('/research/'.$article->slug) }}" class="group block">
-    <x-ui.image-frame :src="$cover ?: null" :alt="$article->title" ratio="aspect-16/10" />
+<a href="{{ url('/research/'.$article->slug) }}" class="publication-entry group block">
+    @if ($cover)<x-ui.image-frame :src="$cover" :alt="$article->title" ratio="aspect-16/10" />@endif
     <div class="mt-4">
         <div class="flex items-center gap-3 text-xs uppercase tracking-wider" style="color:var(--muted)">
             <span class="font-semibold" style="color:var(--gold)">{{ \App\Support\CategoryLabel::for($article->category ?: 'Research') }}</span>

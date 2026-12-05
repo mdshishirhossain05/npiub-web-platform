@@ -28,7 +28,7 @@
 
                 @foreach ($depts as $dept)
                     @php $feeItems = collect($dept->fee_items ?? [])->filter(fn ($r) => filled($r['description'] ?? null)); @endphp
-                    <article class="adm-dept" style="--accent: {{ $dept->accent() }};">
+                    <article id="fees-{{ $dept->slug }}" class="adm-dept" style="--accent: {{ $dept->accent() }};">
                         <header class="adm-dept-head">
                             <div class="adm-dept-id">
                                 <span class="adm-dept-code">{{ $dept->short_name }}</span>
@@ -67,7 +67,7 @@
         @endunless
 
         <div class="adm-agg-foot" data-reveal>
-            <p>Fees are payable each semester and may be revised. Generous merit and need-based waivers can significantly reduce these costs — see <a href="{{ url('/financial-aid') }}">Financial Aid &amp; Scholarships</a>. For the official schedule and payment options, contact the Admission Office or the Finance &amp; Accounts Office.</p>
+            <p>Fees are payable each semester and may be revised. For published waivers, see <a href="{{ url('/financial-aid') }}">Financial Aid &amp; Scholarships</a>. For the official schedule and payment options, contact the <a href="{{ url('/office-admission') }}">Admission Office</a> or the <a href="{{ url('/office-finance-accounts') }}">Finance &amp; Accounts Office</a>.</p>
         </div>
     </section>
 </x-layouts.app>

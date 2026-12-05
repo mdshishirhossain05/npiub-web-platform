@@ -28,7 +28,7 @@
         </div>
         <h1 class="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[3rem]" style="color:var(--ink)">{{ $event->title }}</h1>
 
-        <div class="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y py-4 text-sm" style="border-color:var(--line)">
+        <div class="event-facts mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y py-4 text-sm" style="border-color:var(--line)">
             <div><span style="color:var(--muted)">Date</span>
                 <span class="font-medium" style="color:var(--ink)">{{ $event->starts_at?->format('F d, Y') }}@if ($event->ends_at && $event->ends_at->toDateString() !== $event->starts_at?->toDateString()) – {{ $event->ends_at->format('F d, Y') }}@endif</span>
             </div>

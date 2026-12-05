@@ -29,12 +29,15 @@
                         $thumb = \App\Support\Picture::from($image, 'image', 'thumb') ?: $full;
                         $cap = $image->title ?: $album->title;
                     @endphp
+                    <figure class="album-photo">
                     <button type="button" class="gal-cell" data-lb-open data-full="{{ $full }}" data-cap="{{ $cap }}" aria-label="View “{{ $cap }}”">
                         <x-ui.image-frame :src="$thumb ?: null" :alt="$cap" ratio="aspect-square" />
                         <span class="gal-zoom" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
                         </span>
                     </button>
+                    @if (filled($image->title) && $image->title !== $album->title)<figcaption>{{ $image->title }}</figcaption>@endif
+                    </figure>
                 @endforeach
             </div>
 

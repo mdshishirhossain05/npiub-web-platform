@@ -2,8 +2,11 @@
 
 namespace App\Livewire;
 
+use App\Models\Alumnus;
 use App\Models\Department;
 use App\Models\Event;
+use App\Models\Faculty;
+use App\Models\GalleryAlbum;
 use App\Models\News;
 use App\Models\Notice;
 use App\Models\Page;
@@ -55,7 +58,7 @@ class SiteSearch extends Component
         // department instead answered a question nobody asked — and when a
         // programme had no department the link was "/departments/", which is
         // not a page at all.
-        $programs = Program::where('is_active', true)->where('name', 'like', $like)->limit(8)->get()
+        $programs = Program::where('is_active', true)->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('degree', 'like', $like))->limit(8)->get()
             ->map(fn ($p) => ['type' => 'Programme', 'title' => $p->name, 'url' => url('/programmes/'.$p->slug), 'date' => null]);
 
         $departments = Department::where('is_active', true)
@@ -68,8 +71,17 @@ class SiteSearch extends Component
         $research = Research::where('status', 'published')->where('title', 'like', $like)->latest('published_at')->limit(8)->get()
             ->map(fn ($r) => ['type' => 'Research', 'title' => $r->title, 'url' => route('research.show', $r), 'date' => $r->published_at]);
 
+        $alumni = Alumnus::where('is_active', true)->where('name', 'like', $like)->orderBy('name')->limit(8)->get()
+            ->map(fn ($person) => ['type' => 'Alumnus', 'title' => $person->name, 'url' => route('alumni.show', $person->slug), 'date' => null]);
+
+        $albums = GalleryAlbum::where('is_active', true)->where('title', 'like', $like)->orderBy('title')->limit(8)->get()
+            ->map(fn ($album) => ['type' => 'Photo album', 'title' => $album->title, 'url' => route('gallery.show', $album->slug), 'date' => null]);
+
+        $faculties = Faculty::where('is_active', true)->where('name', 'like', $like)->orderBy('name')->limit(8)->get()
+            ->map(fn ($faculty) => ['type' => 'Faculty', 'title' => $faculty->name, 'url' => route('faculty.show', $faculty->slug), 'date' => null]);
+
         return $notices->concat($news)->concat($pages)->concat($people)->concat($programs)
-            ->concat($departments)->concat($events)->concat($research)->unique('url')->values();
+            ->concat($departments)->concat($events)->concat($research)->concat($faculties)->concat($alumni)->concat($albums)->unique('url')->values();
     }
 
     public function render()
