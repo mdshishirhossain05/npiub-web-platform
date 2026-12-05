@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // above the last row that is still drawn" is. Adding up the two by
         // name would park the whole header above the window on a phone.
         const stay = band && band.offsetHeight ? band : head;
+        document.documentElement.style.setProperty('--mast-height', mast.offsetHeight + 'px');
         const next = mast.offsetHeight - (stay ? stay.offsetHeight : 0);
 
         if (next !== hide) {
