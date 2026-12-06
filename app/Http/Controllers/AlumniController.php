@@ -28,13 +28,13 @@ class AlumniController extends Controller
             ->paginate(16)
             ->withQueryString();
 
-        return view('pages.alumni.index', compact('alumni', 'years', 'year', 'departments', 'dept'));
+        return view(config('atlas.enabled') ? 'pages.atlas.alumni.index' : 'pages.alumni.index', compact('alumni', 'years', 'year', 'departments', 'dept'));
     }
 
     public function show(Alumnus $alumnus): View
     {
         abort_unless($alumnus->is_active, 404);
 
-        return view('pages.alumni.show', ['person' => $alumnus]);
+        return view(config('atlas.enabled') ? 'pages.atlas.alumni.show' : 'pages.alumni.show', ['person' => $alumnus]);
     }
 }

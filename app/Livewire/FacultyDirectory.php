@@ -73,7 +73,7 @@ class FacultyDirectory extends Component
                 ->orderBy('priority')->orderBy('name')
                 ->get();
 
-            return view('livewire.faculty-directory', [
+            return view(config('atlas.enabled') ? 'livewire.atlas.faculty-directory' : 'livewire.faculty-directory', [
                 'role' => $role,
                 'deans' => $deans,
                 'people' => null,
@@ -86,7 +86,7 @@ class FacultyDirectory extends Component
         // screen that undid the structure the rest of the site already has.
         // People appear under the office or department they belong to.
         if ($role === 'staff') {
-            return view('livewire.faculty-directory', array_merge(
+            return view(config('atlas.enabled') ? 'livewire.atlas.faculty-directory' : 'livewire.faculty-directory', array_merge(
                 ['role' => $role, 'deans' => null, 'people' => null, 'departments' => Department::activeNav()],
                 $this->administration($term),
             ));
@@ -111,7 +111,7 @@ class FacultyDirectory extends Component
             ->orderBy('priority')->orderBy('name')
             ->paginate(12);
 
-        return view('livewire.faculty-directory', [
+        return view(config('atlas.enabled') ? 'livewire.atlas.faculty-directory' : 'livewire.faculty-directory', [
             'role' => $role,
             'deans' => null,
             'people' => $people,

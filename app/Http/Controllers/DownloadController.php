@@ -27,6 +27,6 @@ class DownloadController extends Controller
             ->orderBy('priority')->orderBy('title')->get()
             ->groupBy(fn ($d) => $d->category ?: 'General');
 
-        return view('pages.downloads.index', compact('downloads', 'categories', 'q', 'cat'));
+        return view(config('atlas.enabled') ? 'pages.atlas.downloads.index' : 'pages.downloads.index', compact('downloads', 'categories', 'q', 'cat'));
     }
 }

@@ -15,7 +15,7 @@ class ContactController extends Controller
 {
     public function index(): View
     {
-        return view('pages.contact');
+        return view(config('atlas.enabled') ? 'pages.atlas.contact' : 'pages.contact');
     }
 
     public function store(Request $request): RedirectResponse

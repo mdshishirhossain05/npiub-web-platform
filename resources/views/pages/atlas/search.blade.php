@@ -1,0 +1,1 @@
+<x-atlas.layout title="Search"><x-atlas.cover title="Find what matters." label="Search the university"/><section class="atlas-pad"><livewire:site-search/></section></x-atlas.layout>

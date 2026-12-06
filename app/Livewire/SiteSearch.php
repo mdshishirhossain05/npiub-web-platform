@@ -86,7 +86,7 @@ class SiteSearch extends Component
 
     public function render()
     {
-        return view('livewire.site-search', [
+        return view(config('atlas.enabled') ? 'livewire.atlas.site-search' : 'livewire.site-search', [
             'results' => $this->results,
             'term' => trim($this->q),
         ]);

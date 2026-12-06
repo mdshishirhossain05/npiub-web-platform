@@ -13,7 +13,7 @@ class FacultyController extends Controller
     /** Faculty members — the default people page. */
     public function index(): View
     {
-        return view('pages.faculty.index', [
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty.index' : 'pages.faculty.index', [
             'role' => 'faculty',
             'section' => 'faculty',
             'heading' => 'Faculty Members',
@@ -38,7 +38,7 @@ class FacultyController extends Controller
         // made in the panel disappears without being asked about.
         $page = Page::where('slug', 'faculty-deans')->first();
 
-        return view('pages.faculty.index', [
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty.index' : 'pages.faculty.index', [
             'role' => 'deans',
             'section' => 'faculty-deans',
             'heading' => $page?->title ?: 'Deans of Faculty',
@@ -50,7 +50,7 @@ class FacultyController extends Controller
     /** The administration, arranged by office rather than as one flat list. */
     public function staff(): View
     {
-        return view('pages.faculty.index', [
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty.index' : 'pages.faculty.index', [
             'role' => 'staff',
             'section' => 'administration',
             'heading' => 'Officers & Administration',
@@ -79,6 +79,6 @@ class FacultyController extends Controller
         $deanOf = Faculty::query()->where('dean_person_id', $person->id)
             ->where('is_active', true)->first();
 
-        return view('pages.faculty.show', compact('person', 'deanOf'));
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty.show' : 'pages.faculty.show', compact('person', 'deanOf'));
     }
 }

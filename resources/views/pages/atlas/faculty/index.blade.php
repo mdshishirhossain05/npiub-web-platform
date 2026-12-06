@@ -1,0 +1,1 @@
+<x-atlas.layout :title="$heading" :description="$intro"><x-atlas.cover :title="$heading" :label="$eyebrow" :intro="$intro" parent="Academics" :parent-url="route('academics.index')"/><section class="atlas-pad"><livewire:faculty-directory :role="$role"/></section></x-atlas.layout>

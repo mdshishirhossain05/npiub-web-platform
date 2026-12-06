@@ -16,7 +16,7 @@ class AcademicController extends Controller
     {
         $page = Page::query()->where('slug', 'academic-calendar')->first();
 
-        return view('pages.academic-calendar', [
+        return view(config('atlas.enabled') ? 'pages.atlas.academic-calendar' : 'pages.academic-calendar', [
             'page' => $page,
             'terms' => AcademicTerm::query()->ordered()->get(),
         ]);
