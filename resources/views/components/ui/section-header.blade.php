@@ -1,6 +1,6 @@
 @props(['title', 'eyebrow' => null, 'subtitle' => null, 'align' => 'left'])
 
-<div class="{{ $align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-3xl' }}">
+<div class="np-section-heading {{ $align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-3xl' }}">
     @if ($eyebrow)
         <span class="glabel {{ $align === 'center' ? 'justify-center' : '' }}">{{ $eyebrow }}</span>
     @endif

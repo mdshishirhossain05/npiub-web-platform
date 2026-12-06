@@ -19,14 +19,14 @@
 
     <x-ui.page-hero :title="$page->title" :eyebrow="$eyebrow" :intro="$page->excerpt" :breadcrumbs="$crumbs" />
 
-    <section class="wrap page" data-reveal>
-        <div class="grid gap-12 {{ $hasSidebar ? 'lg:grid-cols-[240px_1fr]' : '' }}">
+    <section class="wrap page np-cms-page" data-reveal>
+        <div class="grid gap-12 {{ $hasSidebar ? 'lg:grid-cols-[240px_1fr] np-cms-split' : '' }}">
             @if ($hasSidebar)
                 <details class="section-picker lg:hidden">
                     <summary>In this section <span>{{ $sectionRoot->title }}</span></summary>
                     <x-ui.section-nav :root="$sectionRoot" :pages="$siblings" :current="$page" class="mt-4" />
                 </details>
-                <aside class="hidden lg:block lg:sticky lg:top-28 lg:self-start">
+                <aside class="hidden lg:block lg:sticky lg:top-28 lg:self-start np-cms-sidebar">
                     <span class="glabel">{{ $sectionRoot->title }}</span>
                     <x-ui.section-nav :root="$sectionRoot" :pages="$siblings" :current="$page" class="mt-4" />
                 </aside>
@@ -59,7 +59,7 @@
                 $holder = $page->headPerson;
                 $together = $carried && $holder;
             @endphp
-            <article class="prose prose-academic max-w-none {{ $hasSidebar ? '' : 'wrap-read' }}">
+            <article class="prose prose-academic max-w-none np-cms-article {{ $hasSidebar ? '' : 'wrap-read' }}">
                 @if ($together)
                     <x-site.office-message :page="$page" :person="$holder" :message="$carried" />
 

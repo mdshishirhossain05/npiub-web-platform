@@ -1,4 +1,20 @@
 <x-layouts.app :title="$program->seoTitle().' — '.config('app.name')" :description="$program->seoDescription()">
+    @php
+        $degreeSections = collect([
+            'Overview' => $program->overview,
+            'Curriculum' => $program->curriculum,
+            'Career Prospects' => $program->career_prospects,
+            'Admission Requirements' => $program->admission_requirements,
+            'Fees & Funding' => $program->fees,
+        ])->filter(fn ($content) => filled($content));
+        $degreeLinks = $degreeSections->keys()->map(fn ($heading) => [
+            'label' => $heading,
+            'id' => 'degree-'.\Illuminate\Support\Str::slug($heading),
+        ])->values()->all();
+        if ($related->isNotEmpty()) {
+            $degreeLinks[] = ['label' => 'Related programmes', 'id' => 'degree-related'];
+        }
+    @endphp
     {{-- Header --}}
     <section class="degree-cover">
         <div class="wrap page">
@@ -67,25 +83,18 @@
     </section>
 
     {{-- Body --}}
-    <section class="wrap page">
-        <div class="space-y-12">
-            @foreach ([
-                'Overview' => $program->overview,
-                'Curriculum' => $program->curriculum,
-                'Career Prospects' => $program->career_prospects,
-                'Admission Requirements' => $program->admission_requirements,
-                'Fees & Funding' => $program->fees,
-            ] as $heading => $content)
-                @if (filled($content))
-                    <div data-reveal>
-                        <h2 class="border-b pb-3 font-serif text-2xl font-semibold" style="border-color:var(--line);color:var(--ink)">{{ $heading }}</h2>
-                        <div class="prose prose-academic mt-5 max-w-none">{!! $content !!}</div>
-                    </div>
-                @endif
+    <section class="wrap page np-degree-content">
+        <x-ui.in-page-index :links="$degreeLinks" label="Programme information" />
+        <div class="np-degree-sections space-y-12">
+            @foreach ($degreeSections as $heading => $content)
+                <section id="degree-{{ \Illuminate\Support\Str::slug($heading) }}" class="np-degree-section" data-reveal>
+                    <h2 class="border-b pb-3 font-serif text-2xl font-semibold" style="border-color:var(--line);color:var(--ink)">{{ $heading }}</h2>
+                    <div class="prose prose-academic mt-5 max-w-none">{!! $content !!}</div>
+                </section>
             @endforeach
 
             @if ($related->isNotEmpty())
-                <div data-reveal>
+                <div id="degree-related" class="np-degree-section" data-reveal>
                     <h2 class="border-b pb-3 font-serif text-2xl font-semibold" style="border-color:var(--line);color:var(--ink)">Other programmes in {{ $program->department?->name }}</h2>
                     <div class="mt-6 grid gap-4 sm:grid-cols-2">
                         @foreach ($related as $r)

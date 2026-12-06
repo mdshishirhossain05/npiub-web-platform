@@ -2,12 +2,26 @@
     <x-ui.page-hero section="admissions" title="Admissions" eyebrow="Join NPIUB" :breadcrumbs="[['label' => 'Admissions']]"
         :intro="$intro" />
 
-    <section class="wrap page">
-        <div class="grid gap-16 lg:grid-cols-12">
+    @php
+        $admissionLinks = [['label' => 'How to apply', 'id' => 'apply-steps']];
+        if ($programs->isNotEmpty()) {
+            $admissionLinks[] = ['label' => 'Degree programmes', 'id' => 'admission-programmes'];
+        }
+        $admissionLinks = array_merge($admissionLinks, [
+            ['label' => 'Required documents', 'id' => 'admission-documents'],
+            ['label' => 'Fees & aid', 'id' => 'admission-funding'],
+            ['label' => 'Ask admissions', 'id' => 'inquiry'],
+        ]);
+    @endphp
+    <section class="wrap page np-admissions">
+        <x-ui.in-page-index :links="$admissionLinks" label="Admissions guide" />
+        <div class="grid gap-16 lg:grid-cols-12 np-admission-columns">
             {{-- Left: process, programmes, requirements --}}
             <div class="lg:col-span-7">
-                <x-ui.section-header eyebrow="How to apply" title="A simple, four-step process" />
-                <ol class="mt-10 space-y-8">
+                <div id="apply-steps">
+                    <x-ui.section-header eyebrow="How to apply" title="A simple, four-step process" />
+                </div>
+                <ol class="mt-10 space-y-8 np-admission-steps">
                     @foreach ($steps as $i => $step)
                         <li class="flex gap-5">
                             <span class="flex h-11 w-11 flex-none items-center justify-center border font-serif text-lg font-semibold" style="border-color:var(--gold);color:var(--green);border-radius:2px">{{ $i + 1 }}</span>
@@ -23,7 +37,7 @@
 
                 {{-- Programmes grouped by level, linked to their pages --}}
                 @if ($programs->isNotEmpty())
-                    <div class="mt-16">
+                    <div id="admission-programmes" class="mt-16 np-admission-programmes">
                         <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Degree programmes</h2>
                         @foreach ($programs->groupBy('level') as $level => $group)
                             <div class="mt-6">
@@ -91,7 +105,7 @@
 
         {{-- Full-width: required documents + fees & aid, so the page stays balanced --}}
         <div class="mt-16 grid gap-12 border-t pt-12 lg:grid-cols-2" style="border-color:var(--line)">
-            <div>
+            <div id="admission-documents" class="np-admission-documents">
                 <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Required documents</h2>
                 <ul class="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                     @foreach ($documents as $doc)
@@ -100,7 +114,7 @@
                 </ul>
             </div>
 
-            <div>
+            <div id="admission-funding" class="np-admission-funding">
                 <h2 class="font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Fees, scholarships &amp; aid</h2>
                 <p class="mt-4 leading-relaxed" style="color:var(--ink-soft)">NPI University of Bangladesh keeps quality education affordable, with merit- and need-based waivers, and support for freedom-fighter families, siblings and outstanding results. Explore the full details:</p>
                 <div class="mt-6 grid gap-3 sm:grid-cols-2">

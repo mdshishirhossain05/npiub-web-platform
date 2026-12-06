@@ -1,4 +1,4 @@
-<div class="framed p-7" style="background:var(--surface)">
+<div class="framed p-7 np-inquiry" style="background:var(--surface)">
     <span class="glabel">Request information</span>
     <h2 class="mt-3 font-serif text-xl font-semibold tracking-tight" style="color:var(--ink)">Tell us about yourself</h2>
     <p class="mt-1 text-sm" style="color:var(--muted)">Share a few details and our admissions team will be in touch.</p>

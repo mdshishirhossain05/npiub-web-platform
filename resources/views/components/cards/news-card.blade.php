@@ -4,7 +4,7 @@
     $cover = \App\Support\Picture::from($article, 'cover', 'thumb');
 @endphp
 
-<a href="{{ url('/news/'.$article->slug) }}" class="group block">
+<a href="{{ url('/news/'.$article->slug) }}" class="group block np-news-card">
     <x-ui.image-frame :src="$cover ?: null" :alt="$article->title" ratio="aspect-16/10" />
     <div class="mt-4">
         <div class="flex items-center gap-3 text-xs uppercase tracking-wider" style="color:var(--muted)">
