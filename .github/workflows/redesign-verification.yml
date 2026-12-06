@@ -1,0 +1,85 @@
+name: Isolated redesign verification
+on:
+  push:
+    branches: ['redesign/modern-institutional-experience']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: redesign-verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/redesign/modern-institutional-experience'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: local
+      APP_URL: http://127.0.0.1:8173
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify preservation of original files and routing
+        run: node tools/redesign-source-parity.cjs 96033e0955d5125e8a01be24ceeb447a232389c9
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve proposed Vue dependencies for review
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Preserve resolved lockfile and compiled assets as private review artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: redesign-build-review
+          path: |
+            package-lock.json
+            public/build/
+          retention-days: 7
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Set up disposable SQLite database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+          php artisan db:seed --class=ReviewDepartmentSeeder --force
+          php artisan db:seed --force
+          php artisan db:seed --class=ShowcaseContentSeeder --force
+          php artisan storage:link
+      - name: Run regression tests
+        run: ./vendor/bin/pest
+      - name: Capture full page screenshots and exercise Vue components
+        if: success()
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/ui-tools/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          php artisan serve --host=127.0.0.1 --port=8173 > "$RUNNER_TEMP/web.log" 2>&1 &
+          for i in {1..30}; do curl -fsS "$APP_URL" -o /dev/null && break; sleep 1; done
+          curl -fsS "$APP_URL" -o /dev/null
+          node tests/Browser/modern-redesign.cjs
+          node tests/Browser/design-review.cjs
+      - name: Save review evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redesign-visual-and-coverage-review
+          path: |
+            design-review/
+            ${{ runner.temp }}/web.log
+          if-no-files-found: ignore
+          retention-days: 7
