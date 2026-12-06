@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import {ref,computed,onMounted,onUnmounted,nextTick} from 'vue'
+import {ref,shallowRef,computed,onMounted,onUnmounted,nextTick} from 'vue'
 import {DialogRoot,DialogTrigger,DialogPortal,DialogOverlay,DialogContent,DialogTitle,DialogDescription,DialogClose} from 'reka-ui'
 import {ArrowUpRight,ArrowRight,Menu,Search,X,Sun,Moon,ChevronDown} from 'lucide-vue-next'
 import {safeLink,type AtlasLink,type AtlasChrome} from './chrome'
 const props=defineProps<{data:AtlasChrome;dark:boolean}>()
 const emit=defineEmits<{toggleTheme:[];menuOpen:[]}>()
 const d=props.data,open=ref(false),query=ref(''),category=ref(0),dropdown=ref<number|null>(null),stuck=ref(false)
-const bar=ref<HTMLElement|null>(null),sentinel=ref<HTMLElement|null>(null),searchInput=ref<HTMLInputElement|null>(null)
+const bar=shallowRef<HTMLElement|null>(null),sentinel=shallowRef<HTMLElement|null>(null),searchInput=shallowRef<HTMLInputElement|null>(null)
 let observer:IntersectionObserver|undefined
 const portal='https://npiub.pipilikasoft.com/'
 const path=(url?:string)=>{try{return new URL(url||'#',location.origin).pathname.replace(/\/$/,'')||'/'}catch{return ''}}
