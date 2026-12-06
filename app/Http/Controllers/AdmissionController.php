@@ -41,7 +41,7 @@ class AdmissionController extends Controller
      */
     public function tuitionFees(): View
     {
-        return view('pages.tuition-fees', [
+        return view(config('atlas.enabled') ? 'pages.atlas.tuition-fees' : 'pages.tuition-fees', [
             'page' => Page::query()->where('slug', 'tuition-fees')->first(),
             'faculties' => Faculty::activeNav(),
         ]);
@@ -54,7 +54,7 @@ class AdmissionController extends Controller
      */
     public function financialAid(): View
     {
-        return view('pages.financial-aid', [
+        return view(config('atlas.enabled') ? 'pages.atlas.financial-aid' : 'pages.financial-aid', [
             'page' => Page::query()->where('slug', 'financial-aid')->first(),
             'faculties' => Faculty::activeNav(),
         ]);
@@ -86,7 +86,7 @@ class AdmissionController extends Controller
         $steps = SiteSetting::get('admissions', 'steps');
         $documents = SiteSetting::get('admissions', 'documents');
 
-        return view('pages.admission-level', [
+        return view(config('atlas.enabled') ? 'pages.atlas.admission-level' : 'pages.admission-level', [
             'page' => $page,
             'level' => $level,
             'programs' => Program::query()->where('is_active', true)->where('level', $level)

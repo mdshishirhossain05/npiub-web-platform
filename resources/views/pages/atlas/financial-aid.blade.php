@@ -1,0 +1,9 @@
+<x-atlas.layout :title="$page?->meta_title ?: $page?->title ?: 'Financial Aid & Scholarships'" description="Merit and need-based scholarships and tuition waivers.">
+<x-atlas.cover :title="$page?->title ?: 'Financial Aid & Scholarships'" :label="$page?->eyebrow ?: 'Admissions'" :intro="$page?->excerpt ?: 'Merit and need-based waivers available to students.'" parent="Admissions" :parent-url="route('admissions')" tone="peach"/>
+<section class="atlas-pad atlas-fee-index">@if($page&&filled($page->content))<div class="atlas-rich atlas-reading-lead">{!! $page->content !!}</div>@endif
+<h2>Scholarships by department</h2><p>Tuition waivers are awarded on academic results and special categories. Final amounts are confirmed by the Admission Office at enrolment.</p>
+@php $any=false; @endphp
+@foreach($faculties as $faculty)@php $depts=$faculty->departments->filter(fn($d)=>!empty($d->scholarship_groups)||filled($d->scholarship_info)); @endphp @continue($depts->isEmpty()) @php $any=true; @endphp
+<section class="atlas-faculty-spread"><div class="faculty-label"><span class="small-tag">Faculty</span><h2>{{ $faculty->name }}</h2></div><div>@foreach($depts as $dept)<article class="atlas-fee-sheet" id="aid-{{ $dept->slug }}"><header><div><span class="small-tag">{{ $dept->short_name }}</span><h3>{{ $dept->name }}</h3></div><a class="text-link" href="{{ url('/departments/'.$dept->slug.'#admission') }}">Department admission ↗</a></header><x-atlas.fee-table :department="$dept" :scholarships="true"/></article>@endforeach</div></section>@endforeach
+@unless($any)<p>Details are being finalised. Please contact the Admission Office for current information.</p>@endunless
+<div class="atlas-degree-tile atlas-rich">Only one waiver applies per student (the highest for which they qualify), and a waiver is retained by maintaining the required CGPA. See <a href="/tuition-fees">Tuition Fees</a> and contact the Admission Office.</div></section></x-atlas.layout>

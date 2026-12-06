@@ -53,7 +53,7 @@ class DepartmentController extends Controller
                     ->orderBy('name')]),
         ]);
 
-        return view('pages.faculty-overview', ['faculty' => $faculty]);
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty-overview' : 'pages.faculty-overview', ['faculty' => $faculty]);
     }
 
     public function show(Department $department): View
@@ -104,7 +104,7 @@ class DepartmentController extends Controller
 
         $programs = $department->programs()->where('is_active', true)->orderBy('priority')->get();
 
-        return view('pages.department', [
+        return view(config('atlas.enabled') ? 'pages.atlas.department' : 'pages.department', [
             'department' => $department,
             'faculty' => $faculty,
             'leaders' => $leaders,

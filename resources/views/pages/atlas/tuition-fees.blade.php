@@ -1,0 +1,9 @@
+<x-atlas.layout :title="$page?->meta_title ?: $page?->title ?: 'Tuition Fees'" description="Programme costs, payment schedule and per-credit fees.">
+<x-atlas.cover :title="$page?->title ?: 'Tuition Fees'" :label="$page?->eyebrow ?: 'Admissions'" :intro="$page?->excerpt ?: 'Programme costs, payment schedule and per-credit fees.'" parent="Admissions" :parent-url="route('admissions')" tone="peach"/>
+<section class="atlas-pad atlas-fee-index">@if($page&&filled($page->content))<div class="atlas-rich atlas-reading-lead">{!! $page->content !!}</div>@endif
+
+@php $any=false; @endphp
+@foreach($faculties as $faculty)@php $depts=$faculty->departments->filter(fn($d)=>filled($d->fee_intake)&&(!empty($d->fee_items)||filled($d->fee_structure))); @endphp @continue($depts->isEmpty()) @php $any=true; @endphp
+<section class="atlas-faculty-spread"><div class="faculty-label"><span class="small-tag">Faculty</span><h2>{{ $faculty->name }}</h2></div><div>@foreach($depts as $dept)<article class="atlas-fee-sheet" id="fees-{{ $dept->slug }}"><header><div><span class="small-tag">{{ $dept->short_name }}</span><h3>{{ $dept->name }}</h3><p>Effective intake · {{ $dept->fee_intake }}</p></div><a class="text-link" href="{{ url('/departments/'.$dept->slug.'#admission') }}">Department admission ↗</a></header><x-atlas.fee-table :department="$dept" :scholarships="false"/></article>@endforeach</div></section>@endforeach
+@unless($any)<p>Details are being finalised. Please contact the Admission Office for current information.</p>@endunless
+<div class="atlas-degree-tile atlas-rich">Fees are payable each semester and may be revised. See <a href="/financial-aid">Financial Aid & Scholarships</a> or contact the <a href="/office-admission">Admission Office</a> or <a href="/office-finance-accounts">Finance & Accounts Office</a>.</div></section></x-atlas.layout>
