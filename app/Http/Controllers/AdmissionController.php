@@ -26,7 +26,7 @@ class AdmissionController extends Controller
         $steps = SiteSetting::get('admissions', 'steps');
         $documents = SiteSetting::get('admissions', 'documents');
 
-        return view('pages.admissions', [
+        return view(config('atlas.enabled') ? 'atlas.admissions' : 'pages.admissions', [
             'programs' => $programs,
             'intro' => SiteSetting::get('admissions', 'intro', AdmissionsSettings::DEFAULT_INTRO),
             'steps' => filled($steps) ? json_decode($steps, true) : AdmissionsSettings::DEFAULT_STEPS,

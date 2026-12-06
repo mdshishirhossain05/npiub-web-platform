@@ -3,3 +3,7 @@ No original visual CSS, fonts, components, header/footer markup or Blade layout 
 
 ## V2 — Open Fold
 Refinement of the approved Atlas direction: a custom angular fold motif, photo-first hero with an inset cut-corner story panel and explicit slide index, visible primary nav before the hero, refined typography and softer accents, and a functioning Reka-based academic programme search. Includes new browser assertions for degree query forwarding and a case-insensitive notice-tab assertion. Still an isolated homepage visual candidate; other routes retain their existing page templates. No deployment to production.
+
+
+## V3 — Academic and admissions interiors
+Shared independent Vue header/footer, new standalone server-rendered templates for Academics, Programme Details and Admissions. Explicit ATLAS_EXPERIENCE=true activates the new templates on canonical URLs; default remains false. Admission form uses the existing validated POST route, CSRF, validation feedback and redirect success state. Other pages retain prior templates until migrated. No production changes. Browser tests include new interior pages; run results must be verified.

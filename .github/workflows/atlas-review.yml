@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 25
     env:
       APP_ENV: local
+      ATLAS_EXPERIENCE: 'true'
       APP_URL: http://127.0.0.1:8173
       DB_CONNECTION: sqlite
       DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
