@@ -22,7 +22,7 @@ class NoticeController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('pages.notices.index', compact('notices', 'categories'));
+        return view(config('atlas.enabled') ? 'pages.atlas.notices.index' : 'pages.notices.index', compact('notices', 'categories'));
     }
 
     public function show(Notice $notice): View
@@ -33,6 +33,6 @@ class NoticeController extends Controller
         $related = Notice::query()->where('status', 'published')
             ->whereKeyNot($notice->getKey())->latest('notice_date')->take(5)->get();
 
-        return view('pages.notices.show', compact('notice', 'related'));
+        return view(config('atlas.enabled') ? 'pages.atlas.notices.show' : 'pages.notices.show', compact('notice', 'related'));
     }
 }

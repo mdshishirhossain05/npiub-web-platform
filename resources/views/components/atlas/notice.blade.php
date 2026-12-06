@@ -1,0 +1,3 @@
+@props(['notice'])
+@php $file=$notice->getFirstMedia('attachment'); @endphp
+<a class="atlas-notice-entry" href="{{ url('/notices/'.$notice->slug) }}"><time><strong>{{ $notice->notice_date?->format('d') }}</strong><small>{{ $notice->notice_date?->format('M Y') }}</small></time><div><span class="small-tag">{{ \App\Support\CategoryLabel::for($notice->category) }} @if($notice->isPinned()) · Important @endif</span><h3>{{ $notice->title }}</h3>@if($file)<p>{{ \App\Support\FileKind::label($file->file_name)?:'File' }} · {{ $file->humanReadableSize }}</p>@endif</div><span>↗</span></a>

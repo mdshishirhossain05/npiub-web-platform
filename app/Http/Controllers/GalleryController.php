@@ -26,7 +26,7 @@ class GalleryController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('pages.gallery.index', compact('albums', 'departments', 'deptSlug'));
+        return view(config('atlas.enabled') ? 'pages.atlas.gallery.index' : 'pages.gallery.index', compact('albums', 'departments', 'deptSlug'));
     }
 
     public function show(GalleryAlbum $album): View
@@ -34,6 +34,6 @@ class GalleryController extends Controller
         abort_unless($album->is_active, 404);
         $album->load('images.media');
 
-        return view('pages.gallery.show', compact('album'));
+        return view(config('atlas.enabled') ? 'pages.atlas.gallery.show' : 'pages.gallery.show', compact('album'));
     }
 }

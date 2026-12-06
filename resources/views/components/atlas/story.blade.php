@@ -1,0 +1,3 @@
+@props(['item','family'=>'news','featured'=>false])
+@php $photo=\App\Support\Picture::from($item,'cover',$featured?'large':'thumb'); @endphp
+<a class="atlas-story-tile {{ $featured?'atlas-story-featured':'' }}" href="{{ url('/'.$family.'/'.$item->slug) }}">@if($photo)<img src="{{ $photo }}" alt="{{ $item->title }}" loading="{{ $featured?'eager':'lazy' }}">@endif<div><span class="small-tag">{{ \App\Support\CategoryLabel::for($item->category ?: ucfirst($family)) }} · {{ ($item->published_at??$item->starts_at??null)?->format('d M Y') }}</span><h3>{{ $item->title }}</h3>@if($item->excerpt)<p>{{ $item->excerpt }}</p>@endif @if($item->author_name)<p>By {{ $item->author_name }}</p>@endif <span class="text-link">Read more ↗</span></div></a>

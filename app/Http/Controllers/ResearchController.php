@@ -27,7 +27,7 @@ class ResearchController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        return view('pages.research.index', compact('items', 'categories', 'category', 'featured'));
+        return view(config('atlas.enabled') ? 'pages.atlas.research.index' : 'pages.research.index', compact('items', 'categories', 'category', 'featured'));
     }
 
     public function show(Research $research): View
@@ -42,6 +42,6 @@ class ResearchController extends Controller
             ->take(3)
             ->get();
 
-        return view('pages.research.show', ['article' => $research, 'related' => $related]);
+        return view(config('atlas.enabled') ? 'pages.atlas.research.show' : 'pages.research.show', ['article' => $research, 'related' => $related]);
     }
 }

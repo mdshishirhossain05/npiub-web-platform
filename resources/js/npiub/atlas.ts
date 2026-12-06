@@ -21,3 +21,17 @@ if(chrome){
  const search=document.getElementById('atlas-search-mount')
  if(search)createApp(AtlasProgrammeSearch,{initialTerm:search.dataset.term||'',initialLevel:search.dataset.level||''}).mount(search)
 }
+
+/* Shared keyboard-accessible photo viewer, no legacy gallery scripts. */
+for(const wall of document.querySelectorAll('[data-atlas-gallery],#department-gallery .atlas-photo-wall')){
+ const links=Array.from(wall.querySelectorAll<HTMLAnchorElement>('a[href]'));if(!links.length)continue
+ const dialog=document.createElement('dialog');dialog.className='atlas-image-dialog';dialog.setAttribute('aria-label','Image viewer')
+ const stage=document.createElement('div');stage.className='atlas-image-stage';const img=document.createElement('img');stage.append(img);dialog.append(stage)
+ const foot=document.createElement('footer');const caption=document.createElement('p');foot.append(caption)
+ let active=0,zoom=1,trigger:HTMLAnchorElement|undefined
+ function render(){const link=links[active];img.src=link.href;img.alt=link.dataset.photoCaption||link.querySelector('img')?.alt||'';caption.textContent=(active+1)+' / '+links.length+' · '+img.alt;zoom=1;img.style.transform='scale(1)'}
+ function move(step:number){active=(active+step+links.length)%links.length;render()}
+ for(const [label,fn] of [['Previous',()=>move(-1)],['Next',()=>move(1)],['Zoom −',()=>{zoom=Math.max(1,zoom-.25);img.style.transform='scale('+zoom+')'}],['Zoom +',()=>{zoom=Math.min(3,zoom+.25);img.style.transform='scale('+zoom+')'}],['Close',()=>dialog.close()]] as [string,()=>void][]){const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=fn;foot.append(button)}
+ dialog.append(foot);document.body.append(dialog);dialog.addEventListener('close',()=>trigger?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)})
+ links.forEach((link,i)=>link.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();trigger=link;active=i;render();dialog.showModal()}))
+}

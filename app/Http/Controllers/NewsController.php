@@ -28,7 +28,7 @@ class NewsController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        return view('pages.news.index', compact('news', 'categories', 'category', 'featured'));
+        return view(config('atlas.enabled') ? 'pages.atlas.news.index' : 'pages.news.index', compact('news', 'categories', 'category', 'featured'));
     }
 
     public function show(News $news): View
@@ -38,6 +38,6 @@ class NewsController extends Controller
         $related = News::query()->where('status', 'published')
             ->whereKeyNot($news->getKey())->latest('published_at')->take(3)->get();
 
-        return view('pages.news.show', ['article' => $news, 'related' => $related]);
+        return view(config('atlas.enabled') ? 'pages.atlas.news.show' : 'pages.news.show', ['article' => $news, 'related' => $related]);
     }
 }

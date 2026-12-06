@@ -15,7 +15,7 @@ class EventController extends Controller
         $past = Event::query()->where('status', 'published')
             ->where('starts_at', '<', now()->startOfDay())->orderByDesc('starts_at')->paginate(9);
 
-        return view('pages.events.index', compact('upcoming', 'past'));
+        return view(config('atlas.enabled') ? 'pages.atlas.events.index' : 'pages.events.index', compact('upcoming', 'past'));
     }
 
     public function show(Event $event): View
@@ -30,6 +30,6 @@ class EventController extends Controller
             ->take(3)
             ->get();
 
-        return view('pages.events.show', compact('event', 'related'));
+        return view(config('atlas.enabled') ? 'pages.atlas.events.show' : 'pages.events.show', compact('event', 'related'));
     }
 }
