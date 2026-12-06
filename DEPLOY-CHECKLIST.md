@@ -171,6 +171,6 @@ cPanel → Git Version Control → পুরোনো কমিটে ফির�
 শুধু শেষেরটি ফেরাতে (দরকার হবে না বলেই মনে করি):
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 /opt/cpanel/ea-php82/root/usr/bin/php artisan migrate:rollback --step=1
 ```

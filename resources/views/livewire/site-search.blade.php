@@ -23,6 +23,12 @@
     <div class="mt-10" wire:loading.class="opacity-40" wire:target="q">
         @if ($term === '')
             <p style="color:var(--muted)">Type at least two characters to search across the site.</p>
+            <nav class="search-shortcuts" aria-label="University directories">
+                <a href="{{ route('academics.index') }}">Find a programme</a>
+                <a href="{{ route('faculty.index') }}">Find a faculty member</a>
+                <a href="{{ route('notices.index') }}">Browse notices</a>
+                <a href="{{ route('downloads.index') }}">Forms &amp; downloads</a>
+            </nav>
         @elseif (mb_strlen($term) < 2)
             <p style="color:var(--muted)">Keep typing…</p>
         @elseif ($results->isEmpty())

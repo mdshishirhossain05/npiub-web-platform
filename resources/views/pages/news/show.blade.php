@@ -16,6 +16,7 @@
     <article class="wrap-read page">
         <x-ui.breadcrumbs :items="[['label' => 'News', 'url' => url('/news')], ['label' => $article->title]]" />
 
+        <header class="article-opening">
         <x-ui.article-head
             :title="$article->title"
             :category="\App\Support\CategoryLabel::for($article->category)"
@@ -25,6 +26,7 @@
             :author-info="$article->author_info"
             :cover="$article->getFirstMediaUrl('cover') ?: null"
             :standfirst="$article->excerpt" />
+        </header>
 
         <div class="prose prose-academic prose-reading mt-9 max-w-none">
             {!! $article->content !!}

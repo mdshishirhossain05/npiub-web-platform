@@ -7,12 +7,12 @@ Values below match this account — **adjust if yours differs**:
 
 | Thing | Value |
 |---|---|
-| cPanel user | `owdfyvte` |
-| Home dir | `/home2/owdfyvte` |
+| cPanel user | `hosting_account` |
+| Home dir | `/home2/hosting_account` |
 | PHP 8.2 CLI | `/opt/cpanel/ea-php82/root/usr/bin/php` |
-| App root (staging) | `/home2/owdfyvte/npiub_staging` |
+| App root (staging) | `/home2/hosting_account/npiub_staging` |
 | Staging subdomain | `staging.npiub.edu.bd` |
-| New database | `owdfyvte_npiub_new` |
+| New database | `hosting_account_npiub_new` |
 
 ## The model (why it's safe)
 
@@ -21,7 +21,7 @@ Values below match this account — **adjust if yours differs**:
 - The server has **no Node**, so assets are built in GitHub Actions and shipped
   on the **`deploy` branch** (which includes `public/build`). You pull `deploy`.
 - The **old site and old DB are never touched.** Staging uses a **new** database
-  (`owdfyvte_npiub_new`) populated from a *restored copy* of production.
+  (`hosting_account_npiub_new`) populated from a *restored copy* of production.
 
 ---
 
@@ -32,13 +32,13 @@ cPanel → **MultiPHP Manager** → select the staging subdomain → set **PHP 8
 ## 2. Create the new database + user
 
 cPanel → **MySQL® Databases**:
-1. Create database: `owdfyvte_npiub_new`
-2. Create user: `owdfyvte_npiubapp` with a **strong** password.
+1. Create database: `hosting_account_npiub_new`
+2. Create user: `hosting_account_npiubapp` with a **strong** password.
 3. Add the user to the database with **ALL PRIVILEGES** (for migrations). You can
    reduce privileges after go-live (remove DROP/ALTER) for least-privilege.
 4. Record the values for `.env` (below).
 
-> Create a **second** database `owdfyvte_npiub_legacy` and restore your
+> Create a **second** database `hosting_account_npiub_legacy` and restore your
 > production dump into it (this is the read-only *copy* the importer reads).
 > Never point the importer at the live DB.
 
@@ -48,7 +48,7 @@ cPanel → **Domains / Subdomains** → create `staging.npiub.edu.bd`.
 Set its **Document Root** to:
 
 ```
-/home2/owdfyvte/npiub_staging/public
+/home2/hosting_account/npiub_staging/public
 ```
 
 (You'll create that folder in the next step via Git.)
@@ -59,7 +59,7 @@ cPanel → **Git™ Version Control** → **Create**:
 - **Clone URL**: your GitHub repo (add a **deploy key** first: cPanel shows an
   SSH key under Git; add it to GitHub → repo → Settings → Deploy keys, read
   access is enough).
-- **Repository Path**: `/home2/owdfyvte/npiub_staging`
+- **Repository Path**: `/home2/hosting_account/npiub_staging`
 - **Branch**: `deploy`  ← the CI-built branch with compiled assets
 
 After it clones, you'll see the **`.cpanel.yml`** is present.
@@ -69,7 +69,7 @@ After it clones, you'll see the **`.cpanel.yml`** is present.
 Open cPanel **Terminal** (or SSH) and run:
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 
 # Composer (once): grab composer.phar into the app root
 /opt/cpanel/ea-php82/root/usr/bin/php -r "copy('https://getcomposer.org/installer','ci.php');"
@@ -88,7 +88,7 @@ chmod -R 775 storage bootstrap/cache
 
 ## 6. Configure `.env` (staging)
 
-Edit `/home2/owdfyvte/npiub_staging/.env`:
+Edit `/home2/hosting_account/npiub_staging/.env`:
 
 ```env
 APP_NAME="NPI University of Bangladesh"
@@ -104,15 +104,15 @@ QUEUE_CONNECTION=sync
 # New database (NOT the legacy one)
 DB_CONNECTION=mysql
 DB_HOST=localhost
-DB_DATABASE=owdfyvte_npiub_new
-DB_USERNAME=owdfyvte_npiubapp
+DB_DATABASE=hosting_account_npiub_new
+DB_USERNAME=hosting_account_npiubapp
 DB_PASSWORD=your-strong-password
 
 # Restored COPY of production, read-only — used only by migrate:legacy
 LEGACY_DB_DRIVER=mysql
 LEGACY_DB_HOST=localhost
-LEGACY_DB_DATABASE=owdfyvte_npiub_legacy
-LEGACY_DB_USERNAME=owdfyvte_npiubapp
+LEGACY_DB_DATABASE=hosting_account_npiub_legacy
+LEGACY_DB_USERNAME=hosting_account_npiubapp
 LEGACY_DB_PASSWORD=your-strong-password
 
 # Email (cPanel → Email Accounts, then SMTP)
@@ -137,14 +137,14 @@ MAIL_FROM_NAME="${APP_NAME}"
 Then seed roles + the default admin (first deploy only):
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 /opt/cpanel/ea-php82/root/usr/bin/php artisan db:seed --force   # roles, permissions, site settings, admin
 ```
 
 ## 8. Import real data (into the NEW db, from the COPY)
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 /opt/cpanel/ea-php82/root/usr/bin/php artisan migrate:legacy --report   # dry-run counts
 /opt/cpanel/ea-php82/root/usr/bin/php artisan migrate:legacy            # import
 ```
@@ -166,14 +166,12 @@ Review the reconciliation table (legacy vs new counts). See `docs/DATA-MIGRATION
 cPanel → **Cron Jobs** → add (every minute):
 
 ```
-* * * * * /opt/cpanel/ea-php82/root/usr/bin/php /home2/owdfyvte/npiub_staging/artisan schedule:run >> /dev/null 2>&1
+* * * * * /opt/cpanel/ea-php82/root/usr/bin/php /home2/hosting_account/npiub_staging/artisan schedule:run >> /dev/null 2>&1
 ```
 
 ## 11. Admin login
 
-Visit `https://staging.npiub.edu.bd/admin` and log in with the seeded admin
-(`ADMIN_EMAIL` / `ADMIN_PASSWORD`, defaults in `config/npiub.php`).
-**Change the password immediately.**
+Use the credentials set privately in your environment before seeding. Store them in your password manager.
 
 ---
 
@@ -197,7 +195,7 @@ Visit `https://staging.npiub.edu.bd/admin` and log in with the seeded admin
 
 1. Verify everything on staging.
 2. Put the **old** site in maintenance briefly; take a **final** fresh dump of
-   production into `owdfyvte_npiub_legacy`.
+   production into `hosting_account_npiub_legacy`.
 3. Re-run `php artisan migrate:legacy` (idempotent) to pull the freshest data.
 4. Point the **main domain** `npiub.edu.bd` document root to
    `~/npiub_staging/public` (rename to `~/npiub_app` if you prefer), or repeat

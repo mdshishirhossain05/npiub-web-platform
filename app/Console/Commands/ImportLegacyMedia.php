@@ -34,8 +34,6 @@ class ImportLegacyMedia extends Command
         $bases = collect($this->option('base'))
             ->merge([
                 config('legacy.media_path'),
-                '/home2/owdfyvte/laravel_app/storage/app/public',
-                '/home2/owdfyvte/public_html',
                 base_path('../laravel_app/storage/app/public'),
             ])
             ->filter(fn ($p) => $p && is_dir($p))

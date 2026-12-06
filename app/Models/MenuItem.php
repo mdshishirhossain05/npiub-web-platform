@@ -161,7 +161,7 @@ class MenuItem extends Model
     {
         $items = [];
         foreach (Faculty::activeNav() as $faculty) {
-            $items[] = ['heading' => $faculty->name];
+            $items[] = ['heading' => $faculty->name, 'url' => route('faculty.show', $faculty)];
             foreach ($faculty->departments as $dept) {
                 // "Department of Civil Engineering" in the menu, while the
                 // department's own name stays what the university typed —

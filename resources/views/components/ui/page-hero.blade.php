@@ -18,6 +18,13 @@
             </div>
             @if ($hero['intro'])<p>{{ $hero['intro'] }}</p>@endif
         </div>
+        @if (request()->routeIs('admissions'))
+            <nav class="admission-paths" aria-label="Admission requirements and costs">
+                <a href="{{ route('admissions.undergraduate') }}">Undergraduate requirements</a>
+                <a href="{{ route('admissions.graduate') }}">Graduate requirements</a>
+                <a href="{{ route('admissions.fees') }}">Tuition &amp; fees</a>
+            </nav>
+        @endif
         {{ $slot }}
     </div>
 </header>

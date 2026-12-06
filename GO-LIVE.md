@@ -24,8 +24,8 @@
 | | পুরোনো (এখন লাইভ) | নতুন (এখন staging) |
 |---|---|---|
 | ঠিকানা | `npiub.edu.bd` | `staging.npiub.edu.bd` |
-| ফোল্ডার | ❓ ধাপ ১-এ বের করতে হবে | `/home2/owdfyvte/npiub_staging` |
-| ডেটাবেস | ❓ ধাপ ১-এ বের করতে হবে | `owdfyvte_npiub_new` |
+| ফোল্ডার | ❓ ধাপ ১-এ বের করতে হবে | `/home2/hosting_account/npiub_staging` |
+| ডেটাবেস | ❓ ধাপ ১-এ বের করতে হবে | `hosting_account_npiub_new` |
 
 **লাইভ করা মানে ফাইল মোছা নয়।** লাইভ করা মানে শুধু একটি কাজ:
 cPanel-এ `npiub.edu.bd`-এর **Document Root** পুরোনো অ্যাপের `public`
@@ -50,8 +50,8 @@ cPanel-এ `npiub.edu.bd`-এর **Document Root** পুরোনো অ্য�
 
 **ক) পুরোনো সাইটের ফোল্ডার।**
 cPanel → **Domains**। `npiub.edu.bd`-এর পাশে **Document Root** লেখা আছে।
-পুরো পাথটি হুবহু টুকে রাখুন — যেমন `/home2/owdfyvte/public_html` বা
-`/home2/owdfyvte/npiub/public`।
+পুরো পাথটি হুবহু টুকে রাখুন — যেমন `/home2/hosting_account/public_html` বা
+`/home2/hosting_account/npiub/public`।
 
 ```
 পুরোনো Document Root: ______________________________________
@@ -105,7 +105,7 @@ cPanel → **Backup** → *Download a MySQL Database Backup* → পুরোন
 ```bash
 # cPanel → Git Version Control → Update from Remote → Deploy HEAD Commit
 # তারপর cPanel Terminal-এ:
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 
 # প্রতিটি পাবলিক পেজ লোড করে দেখে, কিছু ভাঙা আছে কি না বলে। কিছু বদলায় না।
 /opt/cpanel/ea-php82/root/usr/bin/php artisan npiub:preflight --gaps
@@ -158,12 +158,12 @@ Disallow: /
 
 1. পুরোনো সাইটের অ্যাডমিনে আর কেউ যেন কিছু না লেখে — সহকর্মীদের বলে দিন।
 2. cPanel → **phpMyAdmin** → পুরোনো ডেটাবেস → **Export** → `.sql` নামান।
-3. phpMyAdmin → `owdfyvte_npiub_legacy` ডেটাবেস → **Import** → ঐ `.sql`
+3. phpMyAdmin → `hosting_account_npiub_legacy` ডেটাবেস → **Import** → ঐ `.sql`
    ফাইলটি দিন। (এটি পুরোনো ডেটাবেসের **কপি**; আসলটিতে কেউ হাত দিচ্ছে না।)
 4. এরপর নতুন অ্যাপে ইমপোর্ট চালান:
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 # আগে শুধু গুনে দেখায় — কিছু বদলায় না
 /opt/cpanel/ea-php82/root/usr/bin/php artisan migrate:legacy --report
 # মিলে গেলে তবেই আসল ইমপোর্ট (বারবার চালালেও ক্ষতি নেই)
@@ -175,7 +175,7 @@ cd /home2/owdfyvte/npiub_staging
 ### ধাপ ৩.২ — `.env` ঠিকানা বদলান
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 cp .env .env.backup-$(date +%F)     # আগে ব্যাকআপ
 nano .env
 ```
@@ -209,14 +209,14 @@ cPanel → **Domains** → `npiub.edu.bd` → **Manage** →
 **Document Root** বদলে দিন:
 
 ```
-/home2/owdfyvte/npiub_staging/public
+/home2/hosting_account/npiub_staging/public
 ```
 
 সেভ করুন।
 
 > ⚠️ **ফোল্ডারের নাম বদলাবেন না।** `npiub_staging` নামটা "staging"
 > শোনালেও, `.cpanel.yml`-এ পাথটি **হাতে লেখা** আছে
-> (`DEPLOYPATH=/home2/owdfyvte/npiub_staging`)। নাম বদলালে ভবিষ্যতের
+> (`DEPLOYPATH=/home2/hosting_account/npiub_staging`)। নাম বদলালে ভবিষ্যতের
 > প্রতিটি ডিপ্লয় ভেঙে পড়বে। নাম বদলাতেই চাইলে সেটা আলাদা কাজ —
 > `.cpanel.yml`, ক্রন জব আর Git Version Control-এর পাথ একসাথে বদলাতে হবে।
 > লাইভ করার রাতে ওটা করবেন না।
@@ -236,13 +236,13 @@ cPanel → **Cron Jobs**। পুরোনো অ্যাপের কোন�
 নতুনটি আছে কি না দেখুন, না থাকলে যোগ করুন (প্রতি মিনিটে):
 
 ```
-* * * * * /opt/cpanel/ea-php82/root/usr/bin/php /home2/owdfyvte/npiub_staging/artisan schedule:run >> /dev/null 2>&1
+* * * * * /opt/cpanel/ea-php82/root/usr/bin/php /home2/hosting_account/npiub_staging/artisan schedule:run >> /dev/null 2>&1
 ```
 
 ### ধাপ ৩.৬ — ছবি দেখা যাচ্ছে কি না
 
 ```bash
-cd /home2/owdfyvte/npiub_staging
+cd /home2/hosting_account/npiub_staging
 ls -l public/storage
 ```
 
@@ -286,7 +286,7 @@ ls -l public/storage
 - [ ] Search Console-এর **Coverage** রিপোর্টে ৪০৪ বাড়ছে কি না দেখুন।
 - [ ] `storage/logs/laravel.log` দু-একদিন পরপর দেখুন।
 - [ ] ডেটাবেস ব্যবহারকারীর অধিকার কমান: cPanel → MySQL Databases →
-      `owdfyvte_npiubapp` থেকে **DROP** ও **ALTER** তুলে নিন।
+      `hosting_account_npiubapp` থেকে **DROP** ও **ALTER** তুলে নিন।
       (মাইগ্রেশন চালানোর সময় আবার দিতে হবে।)
 
 ---
@@ -301,7 +301,7 @@ ls -l public/storage
 3. নতুন অ্যাপের ক্রন জবটি নিষ্ক্রিয় করুন, পুরোনোটি চালু করুন।
 4. পুরোনো ডেটাবেস অক্ষতই আছে — কিছু ফেরানোর দরকার নেই।
 
-এর মধ্যে নতুন সাইটে যা ঢুকেছিল তা `owdfyvte_npiub_new`-এ থেকে যায়;
+এর মধ্যে নতুন সাইটে যা ঢুকেছিল তা `hosting_account_npiub_new`-এ থেকে যায়;
 সমস্যা সারিয়ে আবার ধাপ ৩.৩ থেকে শুরু করতে পারবেন।
 
 ---

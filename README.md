@@ -1,5 +1,7 @@
 # NPI University of Bangladesh | Web platform
 
+Public baseline for design review. The existing interface is preserved for comparison. Review previews are in [docs/design-review](docs/design-review/).
+
 স্বতন্ত্র redevelopment repository। বিশ্ববিদ্যালয়ের public site, departmental publishing ও administrative CMS একই Laravel application-এ চলে। ওয়েবসাইটের ভাষা ইংরেজি। রিভিউ ও হস্তান্তরের নোট বাংলায়।
 
 - [ডিজাইন, পেজ কভারেজ ও সিস্টেম অডিট](docs/PLATFORM-REVIEW.md)
