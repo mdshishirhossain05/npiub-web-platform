@@ -8,6 +8,9 @@ const emit=defineEmits<{toggleTheme:[];menuOpen:[]}>()
 const d=props.data,open=ref(false),query=ref(''),category=ref(0),dropdown=ref<number|null>(null),stuck=ref(false)
 const bar=shallowRef<HTMLElement|null>(null),sentinel=shallowRef<HTMLElement|null>(null),searchInput=shallowRef<HTMLInputElement|null>(null)
 let observer:IntersectionObserver|undefined
+let wordmarkObserver:ResizeObserver|undefined
+const wordmarkTitle=shallowRef<HTMLElement|null>(null),wordmarkSubtitle=shallowRef<HTMLElement|null>(null)
+function fitWordmark(){const title=wordmarkTitle.value,subtitle=wordmarkSubtitle.value;if(!title||!subtitle)return;subtitle.style.removeProperty('font-size');if(!matchMedia('(min-width:1101px)').matches)return;const range=document.createRange();range.selectNodeContents(title);const target=range.getBoundingClientRect().width;range.selectNodeContents(subtitle);const natural=range.getBoundingClientRect().width;const size=parseFloat(getComputedStyle(subtitle).fontSize);if(target>0&&natural>0&&size>0)subtitle.style.fontSize=(size*target/natural).toFixed(3)+'px'}
 const portal='https://npiub.pipilikasoft.com/'
 const path=(url?:string)=>{try{return new URL(url||'#',location.origin).pathname.replace(/\/$/,'')||'/'}catch{return ''}}
 const isPortal=(l:AtlasLink)=>{try{return new URL(l.url||'#',location.origin).hostname==='npiub.pipilikasoft.com'}catch{return false}}
@@ -32,13 +35,13 @@ function closeDropdown(restore=false){const i=dropdown.value;dropdown.value=null
 function outside(e:PointerEvent){if(bar.value&&!bar.value.contains(e.target as Node))closeDropdown()}
 function escape(e:KeyboardEvent){if(e.key==='Escape'&&dropdown.value!==null){e.preventDefault();closeDropdown(true)}}
 function toggleTheme(){emit('toggleTheme')}
-onMounted(()=>{if(sentinel.value){observer=new IntersectionObserver(([entry])=>{stuck.value=!entry.isIntersecting&&entry.boundingClientRect.top<0},{threshold:0});observer.observe(sentinel.value)}document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape)})
-onUnmounted(()=>{observer?.disconnect();document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)})
+onMounted(()=>{fitWordmark();document.fonts.ready.then(fitWordmark);wordmarkObserver=new ResizeObserver(fitWordmark);if(wordmarkTitle.value)wordmarkObserver.observe(wordmarkTitle.value);window.addEventListener('resize',fitWordmark);if(sentinel.value){observer=new IntersectionObserver(([entry])=>{stuck.value=!entry.isIntersecting&&entry.boundingClientRect.top<0},{threshold:0});observer.observe(sentinel.value)}document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape)})
+onUnmounted(()=>{observer?.disconnect();wordmarkObserver?.disconnect();window.removeEventListener('resize',fitWordmark);document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)})
 </script>
 <template>
 <header class="atlas-header atlas-header-refined">
 <div class="atlas-utility-strip"><span class="atlas-approval">{{d.approval}}</span><nav class="atlas-utilities" aria-label="Utility navigation"><a v-for="l in utilities" :key="l.url" :href="safeLink(l.url)" :target="l.target||undefined" rel="noopener" :aria-current="current(l.url)?'page':undefined">{{l.label}}</a></nav></div>
-<a class="atlas-brand atlas-brand-full" :href="d.homeUrl||'/campus-design'" aria-label="NPI University of Bangladesh — home"><img :src="d.crest" alt="University crest" width="64" height="64"><div><strong>NPI University of Bangladesh (NPIUB)</strong><span class="atlas-brand-expansion" aria-label="North Pacific International University of Bangladesh"><span v-for="(word,i) in ['North','Pacific','International','University','of','Bangladesh']" :key="i" aria-hidden="true">{{word}}</span></span></div></a>
+<a class="atlas-brand atlas-brand-full" :href="d.homeUrl||'/campus-design'" aria-label="NPI University of Bangladesh — home"><img :src="d.crest" alt="University crest" width="64" height="64"><div><strong ref="wordmarkTitle">NPI University of Bangladesh (NPIUB)</strong><span ref="wordmarkSubtitle" class="atlas-brand-expansion">North Pacific International University of Bangladesh</span></div></a>
 <div class="atlas-header-right"><div class="atlas-actions"><button class="icon-button atlas-search-button" aria-label="Search university" @click="show(0,true)"><Search :size="22"/></button><button class="icon-button theme-button" aria-label="Toggle colour theme" :aria-pressed="dark" @click="toggleTheme"><Sun v-if="dark" :size="21"/><Moon v-else :size="21"/></button><a class="apply-button" href="/admissions">Apply <ArrowUpRight :size="20"/></a>
 <DialogRoot v-model:open="open" @update:open="value=>{if(value){closeDropdown();emit('menuOpen')}}"><DialogTrigger as-child><button class="menu-button" aria-label="Open university menu"><Menu :size="24"/><span>Menu</span></button></DialogTrigger><DialogPortal><DialogOverlay class="atlas-overlay"/><DialogContent class="atlas-dialog" :class="{'atlas-dark':dark}">
 <div class="dialog-top"><div><span class="small-tag">UNIVERSITY DIRECTORY</span><DialogTitle>Explore NPIUB.</DialogTitle><DialogDescription>Find a place, programme, person or service.</DialogDescription></div><DialogClose class="icon-button" aria-label="Close menu"><X :size="26"/></DialogClose></div>

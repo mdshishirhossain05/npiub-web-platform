@@ -10,6 +10,9 @@ await page.goto(base+'/campus-design');await page.locator('.atlas-hero').waitFor
 await page.evaluate(()=>document.fonts.ready);
 await page.locator('.hero-image').evaluate(img=>img.decode());
 assert.equal(await page.locator('main h1').count(),1);
+assert.equal(await page.locator('.hero-panel,.hero-chapter,.hero-signature,.hero-story-rail').count(),0);
+const wordmark=await page.locator('.atlas-brand-full').evaluate(el=>{const r=document.createRange();r.selectNodeContents(el.querySelector('strong'));const a=r.getBoundingClientRect();r.selectNodeContents(el.querySelector('.atlas-brand-expansion'));const b=r.getBoundingClientRect();return {left:Math.abs(a.left-b.left),width:Math.abs(a.width-b.width)}});assert.ok(wordmark.left<2&&wordmark.width<3,JSON.stringify(wordmark));
+const photo=await page.locator('.hero-image').getAttribute('src');await page.getByRole('button',{name:'Next featured slide'}).click();await page.waitForFunction(old=>document.querySelectorAll('.hero-image').length===1&&document.querySelector('.hero-image').getAttribute('src')!==old,photo);await page.getByRole('button',{name:'Previous featured slide'}).click();await page.waitForFunction(old=>document.querySelectorAll('.hero-image').length===1&&document.querySelector('.hero-image').getAttribute('src')===old,photo);
 const css=await page.locator('link[rel=stylesheet]').evaluateAll(es=>es.map(e=>e.href));
 assert.ok(css.some(x=>x.includes('/atlas-')));assert.ok(!css.some(x=>/\/app-|\/studio-|npiub-institutional/.test(x)));
 for(const section of ['intro','academics','identity','facts','updates','leaders','research','alumni','gallery','end'])assert.equal(await page.locator('.atlas-'+section).count(),1,'Missing '+section);

@@ -33,15 +33,11 @@ const shortDate=(date?:string)=>date||''
 <a class="skip-link" href="#main">Skip to content</a>
 <AtlasHeader :data="d" :dark="dark" @toggle-theme="toggleTheme" @menu-open="playing=false"/>
 <main id="main">
-<section class="atlas-hero" aria-label="Featured university stories">
-<img :key="current.image" class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:'center '+(current.focal||'center')}" :alt="current.title" fetchpriority="high">
-<div class="hero-chapter"><MapPin :size="17"/><span>Singair, Manikganj<br>Bangladesh</span></div>
-<div class="hero-signature" aria-hidden="true"><svg viewBox="0 0 160 160" fill="none"><path d="M5 5H53L155 107V155H107L5 53Z" fill="currentColor"/><path d="M82 5H155V78Z" fill="currentColor"/></svg></div>
-<motion.div :key="index" class="hero-panel" :initial="reduced?false:{opacity:0,x:-24}" :animate="{opacity:1,x:0}" :transition="{duration:reduced?0:0.45}">
-<div class="hero-panel-label"><span class="hero-kicker"><span class="status-dot"></span>{{current.kicker||'Discover NPIUB'}}</span><span class="hero-counter">{{String(index+1).padStart(2,'0')}} / {{String(d.slides.length).padStart(2,'0')}}</span></div>
-<h1>{{current.title||'NPI University of Bangladesh'}}</h1><p v-if="current.subtitle">{{current.subtitle}}</p><a class="hero-cta" :href="safeLink(current.url||'/admissions')">{{current.label||'Explore admissions'}}<ArrowUpRight :size="21"/></a>
-</motion.div><div class="hero-controls" v-if="d.slides.length>1"><button aria-label="Previous featured slide" @click="turn(-1)"><ArrowLeft/></button><button :aria-label="playing?'Pause slides':'Play slides'" @click="playing=!playing"><Pause v-if="playing"/><Play v-else/></button><button aria-label="Next featured slide" @click="turn(1)"><ArrowRight/></button></div>
-<div class="hero-story-rail" v-if="d.slides.length>1" aria-label="Featured stories"><span class="story-rail-caption">Discover the university</span><button v-for="(s,i) in d.slides" :key="i" :aria-pressed="i===index" @click="index=i;playing=false"><span class="rail-index">{{String(i+1).padStart(2,'0')}}</span><span class="rail-title">{{s.kicker||s.title}}</span><ArrowUpRight :size="16"/></button></div>
+<section class="atlas-hero atlas-hero-cinematic" aria-label="Featured university photographs" aria-roledescription="carousel">
+<h1 class="sr-only">NPI University of Bangladesh</h1>
+<Transition name="atlas-photo-fade"><a v-if="current.url" :key="index" class="hero-photo-link" :href="safeLink(current.url)" :aria-label="[current.title,current.subtitle,current.label].filter(Boolean).join(' — ')"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></a><div v-else :key="'photo-'+index" class="hero-photo-link"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></div></Transition>
+<span class="sr-only" :aria-live="playing?'off':'polite'">{{index+1}} of {{d.slides.length}}: {{current.title}} {{current.subtitle}}</span>
+<div class="hero-controls" v-if="d.slides.length>1"><button aria-label="Previous featured slide" @click="turn(-1)"><ArrowLeft :size="19"/></button><button :aria-label="playing?'Pause slides':'Play slides'" @click="playing=!playing"><Pause v-if="playing" :size="19"/><Play v-else :size="19"/></button><button aria-label="Next featured slide" @click="turn(1)"><ArrowRight :size="19"/></button></div>
 <div class="hero-dots" v-if="d.slides.length>1"><button v-for="(s,i) in d.slides" :key="i" :aria-label="'View '+s.title" :aria-pressed="i===index" @click="index=i;playing=false"><span></span></button></div>
 </section>
 
