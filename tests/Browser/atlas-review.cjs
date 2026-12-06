@@ -14,6 +14,14 @@ const css=await page.locator('link[rel=stylesheet]').evaluateAll(es=>es.map(e=>e
 assert.ok(css.some(x=>x.includes('/atlas-')));assert.ok(!css.some(x=>/\/app-|\/studio-|npiub-institutional/.test(x)));
 for(const section of ['intro','academics','identity','facts','updates','leaders','research','alumni','gallery','end'])assert.equal(await page.locator('.atlas-'+section).count(),1,'Missing '+section);
 await page.screenshot({path:'design-review/atlas/home-desktop.png',fullPage:true});
+assert.ok((await page.locator('.atlas-brand-full strong').innerText()).includes('(NPIUB)'));
+const utility=await page.locator('.atlas-utility-strip nav a').allTextContents();
+assert.equal(utility.indexOf('Convocation')+1,utility.indexOf('Academic Calendar'));
+assert.equal(await page.locator('.atlas-main-nav-refined .atlas-iems-button').count(),1);
+await page.locator('.atlas-nav-track button').first().click();await page.locator('.atlas-mega-panel').waitFor();assert.ok(await page.locator('.atlas-mega-links a').count()>0);
+await page.screenshot({path:'design-review/atlas/mega-menu.png'});await page.keyboard.press('Escape');await page.locator('.atlas-mega-panel').waitFor({state:'hidden'});
+await page.evaluate(()=>window.scrollTo(0,900));await page.locator('.atlas-sticky-nav.is-stuck .atlas-compact-home').waitFor();assert.ok(Math.abs((await page.locator('.atlas-sticky-nav').boundingBox()).y)<2);
+await page.screenshot({path:'design-review/atlas/sticky-navigation.png'});await page.evaluate(()=>window.scrollTo(0,0));
 await page.getByRole('button',{name:'Open university menu'}).click();await page.getByRole('dialog').waitFor();
 await page.getByRole('textbox',{name:'Find university pages'}).fill('admission');
 assert.ok(await page.locator('.dialog-results a').count()>0);

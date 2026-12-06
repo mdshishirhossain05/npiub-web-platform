@@ -122,6 +122,7 @@ class MenuSeeder extends Seeder
     private function topbarTree(): array
     {
         return [
+            ['label' => 'Convocation', 'url' => '/convocation'],
             ['label' => 'Academic Calendar', 'url' => '/academic-calendar'],
             ['label' => 'Careers', 'url' => '/career'],
             ['label' => 'Forms & Downloads', 'url' => '/downloads'],
