@@ -19,7 +19,7 @@ class DepartmentController extends Controller
         $term = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 200) : '';
         $level = is_string($request->query('level')) ? $request->query('level') : '';
 
-        return view(config('atlas.enabled') ? 'atlas.academics' : 'pages.academics', [
+        return view(config('atlas.enabled') ? 'pages.atlas.academics' : 'pages.academics', [
             'term' => $term,
             'level' => $level,
             'faculties' => Faculty::activeNav(),
@@ -156,7 +156,7 @@ class DepartmentController extends Controller
 
         $program->load('department.faculty');
 
-        return view(config('atlas.enabled') ? 'atlas.program' : 'pages.program', [
+        return view(config('atlas.enabled') ? 'pages.atlas.program' : 'pages.program', [
             'program' => $program,
             'related' => $program->department
                 ? $program->department->programs()->where('is_active', true)->whereKeyNot($program->getKey())->orderBy('priority')->take(4)->get()

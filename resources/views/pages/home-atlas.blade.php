@@ -45,6 +45,7 @@
     $data['footerAbout'] = \App\Models\SiteSetting::get('site','footer_about','A private university committed to quality education, research and ethical graduates.');
     $data['credit'] = ['developer'=>config('branding.developer_name'),'developerUrl'=>config('branding.developer_url'),'studio'=>config('branding.studio_name'),'studioUrl'=>config('branding.studio_url')];
     $data['year'] = now()->year;
+    $data['homeUrl'] = config('atlas.enabled') ? url('/') : url('/campus-design');
 @endphp
 <!doctype html>
 <html lang="en">
