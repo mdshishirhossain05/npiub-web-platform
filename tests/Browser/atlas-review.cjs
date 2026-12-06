@@ -1,0 +1,25 @@
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),fs=require('node:fs/promises');
+(async()=>{const base=process.env.APP_URL;assert.equal(base,'http://127.0.0.1:8173');
+const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});
+try{const ctx=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+await ctx.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+await fs.mkdir('design-review/atlas',{recursive:true});
+await page.goto(base+'/campus-design');await page.locator('.atlas-hero').waitFor();
+await page.evaluate(()=>document.fonts.ready);
+await page.locator('.hero-image').evaluate(img=>img.decode());
+assert.equal(await page.locator('main h1').count(),1);
+const css=await page.locator('link[rel=stylesheet]').evaluateAll(es=>es.map(e=>e.href));
+assert.ok(css.some(x=>x.includes('/atlas-')));assert.ok(!css.some(x=>/\/app-|\/studio-|npiub-institutional/.test(x)));
+for(const section of ['intro','academics','identity','facts','updates','leaders','research','alumni','gallery','end'])assert.equal(await page.locator('.atlas-'+section).count(),1,'Missing '+section);
+await page.screenshot({path:'design-review/atlas/home-desktop.png',fullPage:true});
+await page.getByRole('button',{name:'Open university menu'}).click();await page.getByRole('dialog').waitFor();
+await page.getByRole('textbox',{name:'Find university pages'}).fill('admission');
+assert.ok(await page.locator('.dialog-results a').count()>0);
+await page.screenshot({path:'design-review/atlas/search.png'});await page.keyboard.press('Escape');
+await page.getByRole('dialog').waitFor({state:'hidden'});
+await page.getByRole('button',{name:'notices',exact:true}).click();assert.equal(await page.locator('.update-tabs button[aria-pressed=true]').innerText(),'notices');
+for(const width of [390,768,1440]){await page.setViewportSize({width,height:844});await page.goto(base+'/campus-design');await page.locator('.atlas-hero').waitFor();const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);assert.ok(overflow<=2,'Overflow '+width+': '+overflow);await page.screenshot({path:'design-review/atlas/home-'+width+'.png',fullPage:true})}
+assert.deepEqual(errors,[]);console.log('Independent design assets, home sections, full-page search and viewport checks passed');
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
