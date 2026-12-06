@@ -51,6 +51,7 @@ jobs:
           retention-days: 7
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Set up disposable SQLite database
+        id: review_db
         run: |
           cp .env.example .env
           php artisan key:generate
@@ -61,9 +62,17 @@ jobs:
           php artisan db:seed --class=ShowcaseContentSeeder --force
           php artisan storage:link
       - name: Run regression tests
+        env:
+          APP_ENV: testing
+          APP_URL: http://localhost
+          DB_DATABASE: ':memory:'
+          DB_URL: ''
+          SESSION_DRIVER: array
+          CACHE_STORE: array
+          BCRYPT_ROUNDS: '4'
         run: ./vendor/bin/pest
       - name: Capture full page screenshots and exercise Vue components
-        if: success()
+        if: ${{ !cancelled() && steps.review_db.outcome == 'success' }}
         run: |
           npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
           export NODE_PATH="$RUNNER_TEMP/ui-tools/node_modules"

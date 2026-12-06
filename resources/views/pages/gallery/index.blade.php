@@ -2,7 +2,7 @@
     <x-ui.page-hero section="galleries" title="Gallery" eyebrow="Campus in Pictures" :breadcrumbs="[['label' => 'Gallery']]"
         intro="Moments from campus life, events, and academic activities." />
 
-    <section class="wrap page">
+    <section class="wrap page np-gallery">
         {{-- Filter albums by department / section --}}
         @if ($departments->isNotEmpty())
             <x-ui.filter-bar>

@@ -2,11 +2,11 @@
     <x-ui.page-hero section="contact" title="Contact Us" eyebrow="Get in Touch" :breadcrumbs="[['label' => 'Contact']]"
         intro="We'd love to hear from you. Reach out with any questions." />
 
-    <section class="wrap page">
+    <section class="wrap page np-contact">
         <div class="grid gap-14 lg:grid-cols-12">
             {{-- Info --}}
             <div class="lg:col-span-5">
-                <dl class="space-y-8">
+                <dl class="space-y-8 np-contact-directory">
                     <div id="location">
                         <dt class="glabel">Address</dt>
                         <dd class="mt-2 text-lg" style="color:var(--ink)">{{ \App\Models\SiteSetting::get('contact', 'address') }}</dd>
@@ -63,7 +63,7 @@
             </div>
 
             {{-- Form --}}
-            <div class="lg:col-span-6 lg:col-start-7">
+            <div class="lg:col-span-6 lg:col-start-7 np-contact-form">
                 <span class="glabel">Enquiries</span>
                 <h2 class="mt-3 font-serif text-2xl font-semibold tracking-tight" style="color:var(--ink)">Send a message</h2>
 

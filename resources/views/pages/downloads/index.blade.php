@@ -2,7 +2,7 @@
     <x-ui.page-hero section="downloads" title="Downloads" eyebrow="Documents & Forms" :breadcrumbs="[['label' => 'Downloads']]"
         intro="Prospectus, application forms, results, and official documents." />
 
-    <section class="wrap-read page">
+    <section class="wrap-read page np-document-library">
         @if ($categories->isNotEmpty() || $q)
             <x-ui.filter-bar>
                 <x-ui.filter-search param="q" placeholder="Search documents…" />

@@ -19,9 +19,44 @@
             \App\Support\Masthead::count($programs->count(), 'Programme', 'Programmes'),
             $department->head?->name ? 'Head: '.$department->head->name : null,
         ]);
+            $gal = collect();
+            foreach ($galleryImages as $img) {
+                $large = \App\Support\Picture::from($img, 'image', 'large');
+                if (! $large) {
+                    continue;
+                }
+                $gal->push([
+                    'large' => $large,
+                    'thumb' => \App\Support\Picture::from($img, 'image', 'thumb') ?: $large,
+                    'full' => $img->getFirstMediaUrl('image') ?: $large,
+                    'cap' => $img->caption ?: $img->title ?: 'Campus life',
+                ]);
+            }
+            $feeItems = collect($department->fee_items ?? [])->filter(fn ($r) => filled($r['description'] ?? null));
+            $schGroups = collect($department->scholarship_groups ?? [])->filter(fn ($g) => filled($g['title'] ?? null) || ! empty($g['rows'] ?? []));
+            $admContacts = collect($department->admission_contacts ?? [])->filter(fn ($c) => filled($c['name'] ?? null));
+            $hasFees = filled($department->fee_intake) && ($feeItems->isNotEmpty() || filled($department->fee_structure));
+            $hasSch = $schGroups->isNotEmpty() || filled($department->scholarship_info);
+            $showAdm = filled($department->admission_info) || filled($department->eligibility) || $hasFees || $hasSch || $admContacts->isNotEmpty();
+
+        $departmentLinks = collect([
+            ['label' => 'Overview', 'id' => 'department-overview', 'show' => filled($department->overview) || filled($department->summary) || ! empty($stats)],
+            ['label' => 'Dean’s message', 'id' => 'department-dean', 'show' => $department->show_dean_message && $dean && filled($department->faculty?->dean_message)],
+            ['label' => 'Head’s message', 'id' => 'department-head', 'show' => $department->head && filled($department->head_message)],
+            ['label' => 'Programmes', 'id' => 'programmes', 'show' => $programs->isNotEmpty()],
+            ['label' => 'Faculty', 'id' => 'department-faculty', 'show' => $faculty->isNotEmpty() || $leaders->isNotEmpty()],
+            ['label' => 'Officers & staff', 'id' => 'department-staff', 'show' => $officers->isNotEmpty()],
+            ['label' => 'Facilities', 'id' => 'department-facilities', 'show' => ! empty($department->facilities)],
+            ['label' => 'Gallery', 'id' => 'department-gallery', 'show' => $gal->isNotEmpty()],
+            ['label' => 'Notices', 'id' => 'department-notices', 'show' => $notices->isNotEmpty()],
+            ['label' => 'Research', 'id' => 'department-research', 'show' => $research->isNotEmpty()],
+            ['label' => 'Alumni', 'id' => 'department-alumni', 'show' => $alumni->isNotEmpty()],
+            ['label' => 'Admissions', 'id' => 'admission', 'show' => $showAdm],
+            ['label' => 'Contact', 'id' => 'department-contact', 'show' => $department->contact_phone || $department->contact_email],
+        ])->filter(fn ($link) => $link['show'])->values()->all();
     @endphp
 
-    <div class="dept" style="--accent: {{ $accent }};">
+    <div class="dept np-academic-department" style="--accent: {{ $accent }};">
         <x-hero
             surface="department"
             :slides="[[
@@ -40,10 +75,13 @@
                 </a>
             </x-slot:actions>
         </x-hero>
+        <div class="dband-in np-academic-index">
+            <x-ui.in-page-index :links="$departmentLinks" label="Explore this department" />
+        </div>
 
         {{-- ===== ABOUT (minimal academic) ===== --}}
         @if (filled($department->overview) || filled($department->summary) || ! empty($stats))
-            <section class="dband" data-reveal>
+            <section id="department-overview" class="dband" data-reveal>
                 <div class="dband-in">
                     <div class="dabout2">
                         <span class="dabout2-label">About the Department</span>
@@ -70,7 +108,7 @@
 
         {{-- ===== MESSAGE FROM THE DEAN ===== --}}
         @if ($department->show_dean_message && $dean && filled($department->faculty?->dean_message))
-            <section class="dband dband--tint" data-reveal>
+            <section id="department-dean" class="dband dband--tint" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Leadership" title="Message from the Dean" />
                     @php $dp = $dean->getFirstMediaUrl('photo'); @endphp
@@ -96,7 +134,7 @@
 
         {{-- ===== MESSAGE FROM THE HEAD ===== --}}
         @if ($department->head && filled($department->head_message))
-            <section class="dband" data-reveal>
+            <section id="department-head" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Leadership" title="Message from the Head" />
                     @php $hp = $department->head->getFirstMediaUrl('photo'); @endphp
@@ -157,7 +195,7 @@
         {{-- ===== FACULTY MEMBERS ===== --}}
         @if ($faculty->isNotEmpty() || $leaders->isNotEmpty())
             @php $initials = fn ($name) => \App\Support\Initials::of($name); @endphp
-            <section class="dband" data-reveal>
+            <section id="department-faculty" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Meet the Team" title="Faculty Members" :more="url('/faculty')" moreLabel="All faculty" />
 
@@ -249,7 +287,7 @@
         {{-- ===== OFFICERS & STAFF ===== --}}
         @if ($officers->isNotEmpty())
             @php $initials = fn ($name) => \App\Support\Initials::of($name); @endphp
-            <section class="dband dband--tint" data-reveal>
+            <section id="department-staff" class="dband dband--tint" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Our People" title="Officers & Staff" />
                     <div class="dstaff mt-9">
@@ -290,7 +328,7 @@
 
         {{-- ===== FACILITIES / LABS ===== --}}
         @if (! empty($department->facilities))
-            <section class="dband" data-reveal>
+            <section id="department-facilities" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="On Campus" title="Facilities & Labs" />
                     <div class="dfacil-grid mt-8">
@@ -312,23 +350,8 @@
         @endif
 
         {{-- ===== GALLERY (cinematic stage + filmstrip + lightbox) ===== --}}
-        @php
-            $gal = collect();
-            foreach ($galleryImages as $img) {
-                $large = \App\Support\Picture::from($img, 'image', 'large');
-                if (! $large) {
-                    continue;
-                }
-                $gal->push([
-                    'large' => $large,
-                    'thumb' => \App\Support\Picture::from($img, 'image', 'thumb') ?: $large,
-                    'full' => $img->getFirstMediaUrl('image') ?: $large,
-                    'cap' => $img->caption ?: $img->title ?: 'Campus life',
-                ]);
-            }
-        @endphp
         @if ($gal->isNotEmpty())
-            <section class="dband dband--tint" data-reveal>
+            <section id="department-gallery" class="dband dband--tint" data-reveal>
                 <div class="dband-in">
                     <div class="dgal2" data-gallery>
                         <div class="dhead dhead-has-more">
@@ -381,7 +404,7 @@
 
         {{-- ===== NOTICES ===== --}}
         @if ($notices->isNotEmpty())
-            <section class="dband" data-reveal>
+            <section id="department-notices" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Updates" title="Department Notices" :more="url('/notices')" moreLabel="All notices" />
                     <div class="dept-notices mt-8">
@@ -401,7 +424,7 @@
 
         {{-- ===== RESEARCH (home-page style) ===== --}}
         @if ($research->isNotEmpty())
-            <section class="dband dband--tint" data-reveal>
+            <section id="department-research" class="dband dband--tint" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Knowledge" title="Research & Publications" :more="url('/research')" moreLabel="All research" />
                     <div class="rgrid mt-8">
@@ -424,7 +447,7 @@
 
         {{-- ===== ALUMNI (testimonial carousel, home-page style) ===== --}}
         @if ($alumni->isNotEmpty())
-            <section class="dband" data-reveal>
+            <section id="department-alumni" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Our Graduates" title="Notable Alumni" :more="url('/alumni')" moreLabel="All alumni" />
                     <div class="alumc-shell mt-8" data-reveal data-alumni>
@@ -469,14 +492,6 @@
         @endif
 
         {{-- ===== ADMISSION INFORMATION ===== --}}
-        @php
-            $feeItems = collect($department->fee_items ?? [])->filter(fn ($r) => filled($r['description'] ?? null));
-            $schGroups = collect($department->scholarship_groups ?? [])->filter(fn ($g) => filled($g['title'] ?? null) || ! empty($g['rows'] ?? []));
-            $admContacts = collect($department->admission_contacts ?? [])->filter(fn ($c) => filled($c['name'] ?? null));
-            $hasFees = filled($department->fee_intake) && ($feeItems->isNotEmpty() || filled($department->fee_structure));
-            $hasSch = $schGroups->isNotEmpty() || filled($department->scholarship_info);
-            $showAdm = filled($department->admission_info) || filled($department->eligibility) || $hasFees || $hasSch || $admContacts->isNotEmpty();
-        @endphp
         @if ($showAdm)
             <section class="dband dband--tint" id="admission" data-reveal>
                 <div class="dband-in">
@@ -563,7 +578,7 @@
 
         {{-- ===== CONTACT ===== --}}
         @if ($department->contact_phone || $department->contact_email)
-            <section class="dband" data-reveal>
+            <section id="department-contact" class="dband" data-reveal>
                 <div class="dband-in">
                     <x-dept.head kicker="Reach Out" title="Contact" />
                     <div class="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm" style="color:var(--ink-soft)">

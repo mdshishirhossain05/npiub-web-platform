@@ -2,9 +2,15 @@
     <x-ui.page-hero section="events" title="Events" eyebrow="What's On" :breadcrumbs="[['label' => 'Events']]"
         intro="Convocations, seminars, workshops, and cultural programmes at NPIUB." />
 
-    <section class="wrap page">
+    @php
+        $eventLinks = $upcoming->isNotEmpty()
+            ? [['label' => 'Upcoming events', 'id' => 'upcoming-events'], ['label' => 'Past events', 'id' => 'past-events']]
+            : [['label' => 'Past events', 'id' => 'past-events']];
+    @endphp
+    <section class="wrap page np-events">
+        <x-ui.in-page-index :links="$eventLinks" label="Events calendar" />
         @if ($upcoming->isNotEmpty())
-            <h2 class="font-serif text-2xl font-semibold tracking-tight" style="color:var(--ink)">Upcoming</h2>
+            <h2 id="upcoming-events" class="font-serif text-2xl font-semibold tracking-tight" style="color:var(--ink)">Upcoming</h2>
             @php $byMonth = $upcoming->groupBy(fn ($e) => $e->starts_at?->format('F Y')); @endphp
             <div class="mt-8">
                 @foreach ($byMonth as $month => $events)
@@ -28,7 +34,7 @@
             </div>
         @endif
 
-        <div class="{{ $upcoming->isNotEmpty() ? 'mt-16' : '' }}">
+        <div id="past-events" class="np-past-events {{ $upcoming->isNotEmpty() ? 'mt-16' : '' }}">
             <h2 class="font-serif text-2xl font-semibold tracking-tight" style="color:var(--ink)">Past events</h2>
             @if ($past->isNotEmpty())
                 <div class="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

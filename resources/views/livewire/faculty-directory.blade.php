@@ -4,7 +4,7 @@
     @endphp
 
     {{-- Search + department (department hidden for deans) --}}
-    <div class="mb-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+    <div class="np-directory-filters mb-9 flex flex-col gap-4 sm:flex-row sm:items-center">
         <div class="relative w-full sm:max-w-xs" role="search">
             <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2" style="color:var(--muted)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
             {{-- A placeholder is not an accessible name. --}}

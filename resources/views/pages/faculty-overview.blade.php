@@ -16,6 +16,11 @@
 
         $vision = trim((string) $faculty->vision);
         $mission = trim((string) $faculty->mission);
+        $facultyLinks = collect([
+            ['label' => 'Vision & mission', 'id' => 'faculty-aims', 'show' => $vision || $mission],
+            ['label' => 'Leadership', 'id' => 'faculty-leadership', 'show' => (bool) $dean],
+            ['label' => 'Departments & programmes', 'id' => 'departments', 'show' => true],
+        ])->filter(fn ($link) => $link['show'])->values()->all();
     @endphp
 
     <div class="dept" style="--accent: {{ $accent }};">
@@ -35,11 +40,14 @@
                 </a>
             </x-slot:actions>
         </x-hero>
+        <div class="wrap np-academic-index">
+            <x-ui.in-page-index :links="$facultyLinks" label="Explore this faculty" />
+        </div>
 
         {{-- Vision and mission. Two rich editors in the panel that reached no
              page until now; shown only where something has been written. --}}
         @if ($vision || $mission)
-            <section class="wrap page">
+            <section id="faculty-aims" class="wrap page">
                 <div class="facx-aims">
                     @if ($vision)
                         <div class="facx-aim">
@@ -58,7 +66,7 @@
         @endif
 
         @if ($dean)
-            <section class="wrap page" style="border-top:1px solid var(--line)">
+            <section id="faculty-leadership" class="wrap page" style="border-top:1px solid var(--line)">
                 <x-ui.section-header eyebrow="Leadership" :title="'Dean of the '.$faculty->name" />
                 <div class="dlead dlead-only mt-10">
                     {{-- The same card the department pages use for their dean,
