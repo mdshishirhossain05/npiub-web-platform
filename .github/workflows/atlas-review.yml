@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: atlas-review-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   review:
     if: github.ref == 'refs/heads/redesign/campus-atlas'
@@ -53,7 +56,10 @@ jobs:
           php artisan serve --host=127.0.0.1 --port=8173 > "$RUNNER_TEMP/studio-web.log" 2>&1 &
           for i in {1..30}; do curl -fsS "$APP_URL/campus-design" -o /dev/null && break; sleep 1; done
           curl -fsS "$APP_URL/campus-design" -o /dev/null
-          node tests/Browser/atlas-review.cjs
+          result=0
+          node tests/Browser/atlas-review.cjs || result=1
+          node tests/Browser/atlas-site-audit.cjs || result=1
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,6 +67,7 @@ jobs:
           path: |
             design-review/atlas/
             ${{ runner.temp }}/studio-web.log
+            storage/logs/laravel.log
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:

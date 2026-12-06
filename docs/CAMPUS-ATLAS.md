@@ -7,3 +7,7 @@ Refinement of the approved Atlas direction: a custom angular fold motif, photo-f
 
 ## V3 — Academic and admissions interiors
 Shared independent Vue header/footer, new standalone server-rendered templates for Academics, Programme Details and Admissions. Explicit ATLAS_EXPERIENCE=true activates the new templates on canonical URLs; default remains false. Admission form uses the existing validated POST route, CSRF, validation feedback and redirect success state. Other pages retain prior templates until migrated. No production changes. Browser tests include new interior pages; run results must be verified.
+
+
+## V4 — Whole public website implementation
+All 29 interior page templates plus the approved homepage now have independent Atlas presentation when ATLAS_EXPERIENCE=true. Reuse the CMS, route contracts, public search and faculty Livewire logic, admission/contact validation and canonical profile redirects. The original templates remain available when the flag is off; the admin and production deployment are not changed. The full-site audit visits every published demo sitemap path plus search, checks the Atlas stylesheet, H1/footer, anchors, desktop/mobile widths, JavaScript errors, and captures representative layouts. It exercises demo-only forms and live search. This is source implementation coverage, not a claim of verified parity until the audit is green. Old appearance controls are not blindly applied to the approved new identity; CMS content controls and data parity require continued review. No production deployment.
