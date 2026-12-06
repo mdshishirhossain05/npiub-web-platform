@@ -20,6 +20,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+// Isolated visual studio: compare with the verified original home route.
+Route::get('/design-review', [HomeController::class, 'index'])->name('design.studio');
 
 Route::get('/navigation/pages', [SitemapController::class, 'directory'])->name('navigation.pages');
 Route::view('/navigation/directory', 'navigation.directory')->name('navigation.directory');
