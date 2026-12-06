@@ -79,7 +79,8 @@
                      expect to find and therefore do not look for. Three of
                      the five the search actually covers — the other two are
                      news and pages, which nobody needs naming. --}}
-                <a class="nav-index-link" href="{{ route('navigation.directory') }}">Site directory</a>
+                <a class="nav-index-link" data-npiub-explorer-fallback href="{{ route('navigation.directory') }}">Site directory</a>
+                <div data-npiub-explorer hidden></div>
                 <form class="head-find" role="search" method="get" action="{{ url('/search') }}">
                     <label class="sr-only" for="head-q">Search this site</label>
                     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>

@@ -127,6 +127,13 @@
         style="--dur: {{ $interval }}ms"
     @endif>
 
+    @if ($many && $surface === 'home' && request()->routeIs('home'))
+        <button type="button" class="fh-pause-editorial" hidden x-bind:hidden="false"
+                @click="playing = !playing; if (playing) { held = false; run(); } else { clearInterval(t); }"
+                :aria-pressed="(!playing).toString()" aria-label="Pause featured slides">
+            <span x-text="playing ? 'Pause' : 'Play'"></span>
+        </button>
+    @endif
     <div class="fh-pics">
         @if ($noPhoto)
             {{-- Nothing uploaded. The field carries the university's own crest

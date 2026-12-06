@@ -32,7 +32,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/npiub-institutional.css', 'resources/js/app.js'])
 
     {{-- The chrome colour, when somebody has chosen one. Nothing is printed
          for the default, so a site nobody has touched carries not one byte it

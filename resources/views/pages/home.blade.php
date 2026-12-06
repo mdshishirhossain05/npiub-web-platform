@@ -83,21 +83,22 @@
         $ht = fn (string $k, string $d) => \App\Models\SiteSetting::get('home', $k, $d);
     @endphp
 
-    <div class="university-front">
+    <div class="npiub-flagship">
         <div class="campus-cover">
             <x-hero heading="h1" :slides="$slides->all()" />
         </div>
-        <nav class="front-departments" aria-label="Academic departments">
-            <p class="front-place">Singair, Manikganj</p>
-            <h2>Study at NPIUB</h2>
+    </div>
+    <nav class="front-departments npiub-study-index" aria-label="Academic departments">
+        <div><p class="front-place">Singair, Manikganj</p><h2>Study at NPIUB</h2></div>
+        <div class="npiub-study-links">
             @foreach ($faculties as $faculty)
                 @foreach ($faculty->departments as $department)
                     <a href="{{ route('departments.show', $department->slug) }}">{{ $department->name }}</a>
                 @endforeach
             @endforeach
             <a class="front-all" href="{{ route('academics.index') }}">Explore all programmes</a>
-        </nav>
-    </div>
+        </div>
+    </nav>
     <nav class="study-rail" aria-label="Study at NPIUB">
         <div class="wrap">
             <span class="study-rail-title">Student services</span>

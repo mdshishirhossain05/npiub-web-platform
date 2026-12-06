@@ -595,3 +595,8 @@ if (document.readyState === 'loading') {
 } else {
     addPageOutline();
 }
+
+// Progressive Vue enhancements; server-rendered alternatives remain available.
+if (document.querySelector('[data-npiub-finder], [data-npiub-explorer]')) {
+  import('./npiub/mount').then(({ mountEnhancements }) => mountEnhancements()).catch(console.error);
+}

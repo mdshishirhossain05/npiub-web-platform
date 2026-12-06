@@ -6,7 +6,8 @@
         intro="The university teaches through its faculties and their departments. Every programme it offers is listed here, with the degree it leads to, its length and the credits it carries." />
 
     <section class="wrap page">
-        <form class="programme-finder" method="get" action="{{ route('academics.index') }}">
+        <div data-npiub-finder hidden></div>
+        <form data-npiub-finder-fallback class="programme-finder" method="get" action="{{ route('academics.index') }}">
             <label for="degree-term">Find a programme<input id="degree-term" type="search" name="q" maxlength="200" value="{{ $term }}" placeholder="Degree, subject or department"></label>
             <label for="degree-level">Degree level<select id="degree-level" name="level"><option value="">All levels</option>
                 @foreach (['undergraduate', 'graduate', 'postgraduate', 'diploma', 'certificate'] as $option)

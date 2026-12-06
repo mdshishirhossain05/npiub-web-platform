@@ -1,0 +1,58 @@
+/* Living Prospectus — institutional design layer. Existing CMS tokens remain authoritative. */
+.university [data-npiub-finder][hidden],.university [data-npiub-finder-fallback][hidden],.university [data-npiub-explorer][hidden],.university [data-npiub-explorer-fallback][hidden],.university .fh-pause-editorial[hidden]{display:none!important}
+.university[data-page="home"] .npiub-flagship{margin:0;padding:0;width:100%}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh{display:grid;grid-template:1fr auto/minmax(0,1fr);min-height:max(32rem,calc(100svh - var(--mast-height,0px)));height:auto;width:100%;isolation:isolate;position:relative;overflow:hidden;background:var(--navy-deep)}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-pics{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-pic{width:100%;height:100%;object-fit:cover;animation:none}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,20,15,.91),rgba(5,20,15,.7) 40%,rgba(5,20,15,.10) 90%),linear-gradient(0deg,rgba(5,20,15,.65),transparent 60%)}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-scrim{display:none}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-body{grid-row:2;position:relative;inset:auto;z-index:2;align-self:end;width:100%;height:auto;background:none;color:white;padding:0}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-wrap{display:block;width:100%;max-width:90rem;min-height:0;margin:0 auto;padding:clamp(3.5rem,8vw,8rem) clamp(1.4rem,6vw,6.5rem) clamp(5rem,9vw,8rem)}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-words{width:min(100%,48rem);max-width:none;padding:0;animation:none}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-title{font-family:var(--font-serif);font-size:clamp(3rem,6.6vw,7rem);font-weight:480;line-height:1.03;letter-spacing:-.035em;max-width:14ch;color:#fff;text-wrap:balance;overflow-wrap:anywhere}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-kicker{color:#fff;letter-spacing:.12em}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-sub{color:#f3f5ef;font-size:clamp(1rem,1.5vw,1.25rem);line-height:1.6;max-width:42ch;margin-top:1.25rem}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-btn{display:inline-flex;align-items:center;gap:1.4rem;min-height:48px;border:1px solid #f4f1e8;background:#f4f1e8;color:#12291e;padding:.85rem 1.3rem;border-radius:0}
+.university[data-page="home"] .npiub-flagship .campus-cover :is(.fh-index,.fh-deck,.fh-controls){z-index:3;position:absolute;inset:auto 1.25rem 1.25rem auto;max-width:calc(100% - 9rem);width:auto}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-index{display:flex;flex-wrap:wrap;background:#132b21;padding:.25rem .4rem}
+.university[data-page="home"] .npiub-flagship .campus-cover .fh-index button{min-width:44px;min-height:44px}
+.university[data-page="home"] .fh-pause-editorial{position:absolute;left:clamp(1.4rem,6vw,6.5rem);bottom:1.25rem;z-index:4;color:white;background:#132b21;border:1px solid #b8c6b9;min-height:44px;padding:.5rem .9rem}
+.university[data-page="home"] .npiub-study-index{background:var(--surface);color:var(--ink);padding:clamp(2rem,5vw,5rem) clamp(1.4rem,6vw,6.5rem);margin:0;border-top:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(1rem,5vw,5rem)}
+.university[data-page="home"] .npiub-study-index .front-place{color:var(--ink-soft)}
+.university[data-page="home"] .npiub-study-index h2{color:var(--ink);font-size:clamp(2.6rem,4.2vw,4.5rem)}
+.university[data-page="home"] .npiub-study-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;align-content:start}
+.university[data-page="home"] .npiub-study-index a{color:var(--ink);border-color:var(--line);min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:1rem 0;font-size:clamp(1rem,1.3vw,1.2rem)}
+.university[data-page="home"] .npiub-study-index .front-all{grid-column:1/-1;color:var(--ink)}
+.university main .section-mast .section-mast-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(1rem,4vw,4rem);align-items:end;padding-block:clamp(2.2rem,5vw,5.5rem);border-top:2px solid var(--ink)}
+.university main .section-mast h1{font-size:clamp(2.8rem,5.5vw,6.1rem);line-height:1.06;letter-spacing:-.035em}
+.university main .section-mast-body>p{margin:0;max-width:48ch}
+.np-finder{background:var(--surface);color:var(--ink);border-top:3px solid var(--ink);padding:clamp(1.3rem,3vw,3rem);margin-block:1.5rem 3rem}
+.np-finder-intro{display:grid;grid-template-columns:1.6fr 1fr;align-items:end;gap:2rem;margin-bottom:2rem}
+.np-kicker{text-transform:uppercase;font-size:.76rem;letter-spacing:.12em;font-weight:650;margin:0 0 .6rem}
+.np-finder h2{font-size:clamp(2.3rem,4vw,4rem);line-height:1.1;margin:0}
+.np-finder-form{display:grid;grid-template-columns:1.5fr 1fr auto;gap:1rem;align-items:end}
+.np-field{display:grid;gap:.45rem;min-width:0}.np-field label{font-weight:600;font-size:.9rem}
+.np-control{width:100%;min-height:52px;border:1px solid var(--line);background:var(--ground);color:var(--ink);padding:.8rem 1rem}
+.np-search-wrap{position:relative;display:flex;align-items:center}.np-search-wrap>svg{position:absolute;left:1rem;pointer-events:none}.np-search{padding-inline:2.8rem 3rem}
+.np-clear{position:absolute;right:.35rem;min-width:44px;min-height:44px;display:grid;place-items:center}
+.np-select-trigger,.np-submit,.np-explore-trigger{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.np-select-menu{z-index:1100;background:var(--surface);color:var(--ink);border:1px solid var(--line);min-width:var(--reka-select-trigger-width);box-shadow:0 14px 30px #0002}
+.np-select-option{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;min-height:44px;cursor:pointer;outline:none}
+.np-select-option[data-highlighted]{background:var(--ground-2)}
+.np-submit,.np-explore-search button{min-height:52px;background:var(--action);color:white;padding:.8rem 1.2rem;font-weight:600;border:1px solid transparent}
+.np-explore-trigger{min-height:44px;padding:.5rem .8rem;border:1px solid currentColor;font-size:.85rem}
+.np-explore-overlay{position:fixed;inset:0;z-index:1000;background:#061c16bb}
+.np-explore-dialog{position:fixed;z-index:1001;inset:5vh max(1rem,calc((100vw - 74rem)/2));display:flex;flex-direction:column;max-height:90dvh;background:var(--surface);color:var(--ink);box-shadow:0 20px 80px #0005;overflow:hidden}
+.np-explore-head{display:flex;justify-content:space-between;align-items:flex-start;padding:clamp(1rem,3vw,2.5rem);gap:1rem;background:var(--ground-2)}
+.np-explore-title{font:500 clamp(2rem,4vw,4rem)/1.08 var(--font-serif);margin:.5rem 0}
+.np-explore-close{min-width:44px;min-height:44px;display:grid;place-items:center;border:1px solid var(--line)}
+.np-explore-search{display:flex;align-items:center;gap:.8rem;padding:1rem clamp(1rem,3vw,2.5rem);border-block:1px solid var(--line)}
+.np-explore-search input{flex:1;min-width:0;min-height:44px;background:transparent;color:var(--ink);border:0}
+.np-explore-search button{display:flex;align-items:center;gap:.5rem}
+.np-explore-results{overflow:auto;min-height:0;flex:1;padding:clamp(1rem,3vw,2.5rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8rem;align-content:start}
+.np-explore-results>p{grid-column:1/-1}.np-explore-group h3{font:500 1.4rem/1.2 var(--font-serif);padding-bottom:.8rem;border-bottom:2px solid var(--ink)}
+.np-explore-group ul{list-style:none;margin:0;padding:0}.np-explore-group a{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:44px;padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.np-explore-group a svg{flex-shrink:0}
+.np-explore-footer{padding:1rem clamp(1rem,3vw,2.5rem);border-top:1px solid var(--line)}.np-explore-footer a{display:inline-flex;align-items:center;gap:.6rem;text-decoration:underline}
+:is(.np-finder,.np-explore-dialog,.np-select-menu,.np-explore-trigger) :is(a,button,input):focus-visible,.np-explore-trigger:focus-visible{outline:2px solid var(--action-bright);outline-offset:3px}
+@media(max-width:760px){.university[data-page="home"] .npiub-flagship .campus-cover .fh{min-height:max(29rem,calc(100svh - var(--mast-height,0px)))}.university[data-page="home"] .npiub-flagship .campus-cover .fh::after{background:linear-gradient(0deg,rgba(5,20,15,.94),rgba(5,20,15,.55) 65%,rgba(5,20,15,.14))}.university[data-page="home"] .npiub-flagship .campus-cover .fh-title{font-size:clamp(2.7rem,10vw,4rem)}.university[data-page="home"] .npiub-study-index,.university[data-page="home"] .npiub-study-links,.university main .section-mast .section-mast-body,.np-finder-intro,.np-finder-form,.np-explore-results{grid-template-columns:minmax(0,1fr)}.np-explore-dialog{inset:1rem;max-height:calc(100dvh - 2rem)}.np-explore-search{flex-wrap:wrap}.np-explore-search button{width:100%;justify-content:center}.np-explore-trigger{display:none}}
+@media(prefers-reduced-motion:reduce){.np-explore-dialog,.np-explore-overlay,.np-select-menu{animation:none!important;transition:none!important}}
