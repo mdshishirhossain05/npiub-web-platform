@@ -2,7 +2,8 @@
 import {ref} from 'vue'
 import {SelectRoot,SelectTrigger,SelectValue,SelectPortal,SelectContent,SelectViewport,SelectItem,SelectItemText,SelectItemIndicator} from 'reka-ui'
 import {Search,ChevronDown,Check,ArrowUpRight} from 'lucide-vue-next'
-const term=ref(''),level=ref('all')
+const props=withDefaults(defineProps<{initialTerm?:string;initialLevel?:string}>(),{initialTerm:'',initialLevel:''})
+const term=ref(props.initialTerm),level=ref(props.initialLevel||'all')
 const levels=[{value:'all',label:'All levels'},{value:'undergraduate',label:'Undergraduate'},{value:'graduate',label:'Graduate'},{value:'postgraduate',label:'Postgraduate'},{value:'diploma',label:'Diploma'},{value:'certificate',label:'Certificate'}]
 </script>
 <template>

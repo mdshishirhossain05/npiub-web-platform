@@ -25,7 +25,7 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view(match (request()->route()?->getName()) { 'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => 'pages.home' }, [
+        return view(match (request()->route()?->getName()) { 'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => config('atlas.enabled') ? 'pages.home-atlas' : 'pages.home' }, [
             'sliders' => Slider::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'heroImages' => $this->heroImages(),
             // with('album'): each tile on the home page links to the album its

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import {computed,ref,onMounted,onUnmounted} from 'vue'
 import AtlasProgrammeSearch from './AtlasProgrammeSearch.vue'
+import AtlasHeader from './AtlasHeader.vue'
+import AtlasFooter from './AtlasFooter.vue'
 import {motion,useReducedMotion} from 'motion-v'
 import {DialogRoot,DialogTrigger,DialogPortal,DialogOverlay,DialogContent,DialogTitle,DialogDescription,DialogClose} from 'reka-ui'
 import {ArrowUpRight,ArrowRight,ArrowLeft,Menu,Search,X,Pause,Play,ShieldCheck,Sun,Moon,MapPin,GraduationCap} from 'lucide-vue-next'
@@ -29,17 +31,7 @@ const shortDate=(date?:string)=>date||''
 <template>
 <div class="atlas" :class="{'atlas-dark':dark}">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="atlas-header">
-<a class="atlas-brand" href="/campus-design"><img :src="d.crest" alt="University crest" width="53" height="53"><div><strong>NPI UNIVERSITY</strong><span>OF BANGLADESH</span></div></a>
-<div class="atlas-header-right"><nav class="atlas-utilities" aria-label="Utility navigation"><a v-for="l in d.utilities" :key="l.label" :href="safeLink(l.url)" :target="l.target||undefined" rel="noopener">{{l.label}}</a><a href="https://npiub.pipilikasoft.com/" target="_blank" rel="noopener">i-EMS <ArrowUpRight :size="13"/></a></nav><div class="atlas-actions"><button class="icon-button" aria-label="Search university" @click="show()"><Search :size="23"/></button><button class="icon-button theme-button" aria-label="Toggle colour theme" @click="toggleTheme"><Sun v-if="dark" :size="21"/><Moon v-else :size="21"/></button><a class="apply-button" href="/admissions">Apply <ArrowUpRight :size="20"/></a>
-<DialogRoot v-model:open="open"><DialogTrigger as-child><button class="menu-button" aria-label="Open university menu"><Menu :size="24"/><span>Menu</span></button></DialogTrigger><DialogPortal><DialogOverlay class="atlas-overlay"/><DialogContent class="atlas-dialog" :class="{'atlas-dark':dark}">
-<div class="dialog-top"><div><span class="small-tag">UNIVERSITY DIRECTORY</span><DialogTitle>Explore NPIUB.</DialogTitle><DialogDescription>Find a place, programme, person or service.</DialogDescription></div><DialogClose class="icon-button" aria-label="Close menu"><X :size="26"/></DialogClose></div>
-<div class="dialog-search"><Search :size="24"/><input v-model="query" aria-label="Find university pages" placeholder="Search all published pages…"><a href="/search">Advanced search <ArrowUpRight :size="16"/></a></div>
-<div v-if="query.trim()" class="dialog-results"><a v-for="p in searchResults" :key="p.loc" :href="safeLink(p.loc)"><small>{{p.group}}</small>{{p.title}}<ArrowUpRight :size="19"/></a><p v-if="!searchResults.length">No matching pages.</p></div>
-<div v-else class="dialog-categories"><nav aria-label="Navigation categories"><button v-for="(g,i) in d.groups" :key="i" :class="{active:category===i}" @click="category=i">{{g.label}}<ArrowRight :size="20"/></button></nav><div class="dialog-results"><a v-if="selected" :href="safeLink(groupHref(selected,category))">{{selected.label}} overview <ArrowUpRight :size="18"/></a><template v-for="(l,i) in selected?.items||[]" :key="i"><h3 v-if="l.heading&&!l.url">{{l.heading}}</h3><a v-else-if="l.url" :href="safeLink(l.url)" :target="l.target||undefined" rel="noopener">{{l.label||l.heading}}<ArrowUpRight :size="18"/></a></template></div></div>
-<div class="dialog-foot"><a href="/navigation/pages">All pages <ArrowUpRight :size="16"/></a><a href="/navigation/directory">Site directory <ArrowUpRight :size="16"/></a><a v-for="l in d.utilities" :key="l.label" :href="safeLink(l.url)">{{l.label}}</a></div>
-</DialogContent></DialogPortal></DialogRoot></div></div></header>
-<nav class="atlas-main-nav" aria-label="Main navigation"><template v-for="(g,i) in d.groups" :key="i"><button v-if="g.items?.length" @click="show(i)">{{g.label}}<ArrowUpRight :size="15"/></button><a v-else :href="safeLink(groupHref(g,i))" :target="g.target||undefined" rel="noopener">{{g.label}}<ArrowUpRight :size="15"/></a></template></nav>
+<AtlasHeader :data="d" :dark="dark" @toggle-theme="toggleTheme" @menu-open="playing=false"/>
 <main id="main">
 <section class="atlas-hero" aria-label="Featured university stories">
 <img :key="current.image" class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:'center '+(current.focal||'center')}" :alt="current.title" fetchpriority="high">
@@ -68,6 +60,6 @@ const shortDate=(date?:string)=>date||''
 <section class="atlas-pad atlas-gallery" v-if="d.gallery.length"><div class="section-top"><div><span class="small-tag">08 / CAMPUS LIFE</span><h2>{{d.titles.gallery_title}}<span class="period">.</span></h2></div><a class="text-link" href="/galleries">View gallery <ArrowUpRight :size="20"/></a></div><div class="photo-grid"><a v-for="g in d.gallery" :key="g.image" :href="g.url"><img :src="g.image" :alt="g.title" loading="lazy"><span>{{g.title}} <ArrowUpRight :size="18"/></span></a></div></section>
 <section class="atlas-pad atlas-end"><svg class="end-mark" viewBox="0 0 160 160" fill="none" aria-hidden="true"><path d="M5 5H53L155 107V155H107L5 53Z" fill="currentColor"/><path d="M82 5H155V78Z" fill="currentColor"/></svg><div><span class="small-tag">Admissions</span><h2>{{d.titles.cta_title}}</h2><p>Explore entry requirements, fees and scholarship information for your programme.</p></div><div><a class="round-link" href="/admissions">Admissions guide<span><ArrowUpRight :size="27"/></span></a><a class="text-link" href="/downloads">Forms &amp; downloads <ArrowUpRight :size="20"/></a></div></section>
 </main>
-<footer class="atlas-footer atlas-pad"><div class="footer-top"><div><a class="atlas-brand" href="/campus-design"><img :src="d.crest" alt="University crest"><div><strong>NPI UNIVERSITY</strong><span>OF BANGLADESH</span></div></a><p>{{d.footerAbout}}</p><p>{{d.approval}}</p></div><div v-for="(links,key) in d.footerLinks" :key="key"><h3>{{key==='footer_explore'?'Explore':'Offices'}}</h3><a v-for="l in links" :key="l.label" :href="safeLink(l.url)">{{l.label}}<ArrowUpRight :size="15"/></a></div><div><h3>Contact</h3><p>{{d.contact.address}}</p><a :href="'mailto:'+d.contact.email">{{d.contact.email}}</a><a :href="'tel:'+d.contact.phone">{{d.contact.phone}}</a><a href="/contact">Contact us <ArrowUpRight :size="16"/></a></div></div><div class="footer-bottom"><span>© {{d.year}} NPI University of Bangladesh</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/navigation/pages">All pages</a><a href="/navigation/directory">Site directory</a><a href="/search">Search</a><span v-if="d.credit.developer">Developed by <a :href="safeLink(d.credit.developerUrl)">{{d.credit.developer}}</a> <template v-if="d.credit.studio">at <a :href="safeLink(d.credit.studioUrl)">{{d.credit.studio}}</a></template></span></div></footer>
+<AtlasFooter :data="d"/>
 </div>
 </template>

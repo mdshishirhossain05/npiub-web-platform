@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import {ArrowUpRight} from 'lucide-vue-next'
+import {safeLink,type AtlasChrome} from './chrome'
+const {data:d}=defineProps<{data:AtlasChrome}>()
+</script>
+<template>
+<footer class="atlas-footer atlas-pad"><div class="footer-top"><div><a class="atlas-brand" :href="d.homeUrl||'/campus-design'"><img :src="d.crest" alt="University crest"><div><strong>NPI UNIVERSITY</strong><span>OF BANGLADESH</span></div></a><p>{{d.footerAbout}}</p><p>{{d.approval}}</p></div><div v-for="(links,key) in d.footerLinks" :key="key"><h3>{{key==='footer_explore'?'Explore':'Offices'}}</h3><a v-for="l in links" :key="l.label" :href="safeLink(l.url)">{{l.label}}<ArrowUpRight :size="15"/></a></div><div><h3>Contact</h3><p>{{d.contact.address}}</p><a :href="'mailto:'+d.contact.email">{{d.contact.email}}</a><a :href="'tel:'+d.contact.phone">{{d.contact.phone}}</a><a href="/contact">Contact us <ArrowUpRight :size="16"/></a></div></div><div class="footer-bottom"><span>© {{d.year}} NPI University of Bangladesh</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/navigation/pages">All pages</a><a href="/navigation/directory">Site directory</a><a href="/search">Search</a><span v-if="d.credit.developer">Developed by <a :href="safeLink(d.credit.developerUrl)">{{d.credit.developer}}</a> <template v-if="d.credit.studio">at <a :href="safeLink(d.credit.studioUrl)">{{d.credit.studio}}</a></template></span></div></footer>
+</template>
