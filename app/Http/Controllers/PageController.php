@@ -23,7 +23,7 @@ class PageController extends Controller
             ? $sectionRoot->children()->get()->prepend($sectionRoot)
             : collect();
 
-        return view('pages.page', [
+        return view(config('atlas.enabled') ? 'pages.atlas.page' : 'pages.page', [
             'page' => $page,
             'sectionRoot' => $sectionRoot,
             'siblings' => $siblings,

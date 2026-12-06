@@ -27,7 +27,7 @@ class SitemapController extends Controller
         $pages->push(['loc' => route('search'), 'title' => 'Search the university', 'group' => 'University services', 'lastmod' => null, 'freq' => 'weekly', 'priority' => '0.5']);
         $matches = $pages->filter(fn ($entry) => $query === '' || Str::contains($entry['title'].' '.$entry['group'].' '.parse_url($entry['loc'], PHP_URL_PATH), $query, ignoreCase: true));
 
-        return view('navigation.pages', [
+        return view(config('atlas.enabled') ? 'pages.atlas.navigation.pages' : 'navigation.pages', [
             'query' => $query,
             'groups' => $matches->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('group')->sortKeys(),
             'count' => $matches->count(),

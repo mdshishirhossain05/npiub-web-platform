@@ -25,7 +25,7 @@ Route::get('/design-review', [HomeController::class, 'index'])->name('design.stu
 Route::get('/campus-design', [HomeController::class, 'index'])->name('design.atlas');
 
 Route::get('/navigation/pages', [SitemapController::class, 'directory'])->name('navigation.pages');
-Route::view('/navigation/directory', 'navigation.directory')->name('navigation.directory');
+Route::get('/navigation/directory', fn () => view(config('atlas.enabled') ? 'pages.atlas.navigation.directory' : 'navigation.directory'))->name('navigation.directory');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
