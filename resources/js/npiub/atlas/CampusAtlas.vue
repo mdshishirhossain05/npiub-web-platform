@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,onMounted,onUnmounted} from 'vue'
 import AtlasProgrammeSearch from './AtlasProgrammeSearch.vue'
+import AtlasNoticeStrip from './AtlasNoticeStrip.vue'
 import AtlasHeader from './AtlasHeader.vue'
 import AtlasFooter from './AtlasFooter.vue'
 import {motion,useReducedMotion} from 'motion-v'
@@ -41,7 +42,7 @@ const shortDate=(date?:string)=>date||''
 <div class="hero-dots" v-if="d.slides.length>1"><button v-for="(s,i) in d.slides" :key="i" :aria-label="'View '+s.title" :aria-pressed="i===index" @click="index=i;playing=false"><span></span></button></div>
 </section>
 
-<div class="atlas-notice" v-if="d.notices.length"><span class="notice-label"><i></i> Campus update</span><a :href="d.notices[0].url">{{d.notices[0].title}}</a><a class="text-link" href="/notices">Notice board <ArrowUpRight :size="18"/></a></div>
+<AtlasNoticeStrip :notices="d.notices"/>
 <section class="atlas-intro atlas-pad">
 <div class="intro-text"><span class="small-tag"><span class="chapter-dot"></span> Discover NPIUB</span><h2>What will you<br> <span class="intro-emphasis">make possible?</span></h2><p>{{d.welcome.lead}}</p><a href="/about" class="text-link">About the university <ArrowUpRight :size="19"/></a></div>
 <div class="path-grid"><a class="path-card path-lilac" href="/admissions"><span>For future students</span><svg class="path-mark" viewBox="0 0 160 160" fill="none" aria-hidden="true"><path d="M5 5H53L155 107V155H107L5 53Z" fill="currentColor"/><path d="M82 5H155V78Z" fill="currentColor"/></svg><h3>Become a<br>student.</h3><span class="path-arrow"><ArrowUpRight :size="28"/></span></a><a class="path-card path-peach" href="/academics"><span>Academic discovery</span><h3>Explore degrees.</h3><span class="path-arrow"><ArrowUpRight :size="28"/></span></a><a class="path-card path-light" href="/academic-calendar"><span>Student services</span><h3>Academic calendar</h3><span class="path-arrow"><ArrowUpRight :size="25"/></span></a><a class="path-card path-light" href="/downloads"><span>University resources</span><h3>Forms &amp; downloads</h3><span class="path-arrow"><ArrowUpRight :size="25"/></span></a></div>
