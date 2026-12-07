@@ -25,6 +25,7 @@ jobs:
           ready=0
           for i in {1..90}; do
             if curl -fsS http://127.0.0.1:10000/staging-health >/dev/null; then ready=1; break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' npiub-review)" != true ]; then docker logs npiub-review; exit 1; fi
             sleep 2
           done
           test "$ready" = 1

@@ -5,7 +5,8 @@ COPY . .
 RUN npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund && npm run typecheck && npm run build
 FROM php:8.2-apache-bookworm
 WORKDIR /var/www/html
-RUN apt-get update && apt-get install -y --no-install-recommends apache2-utils git unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libsqlite3-dev && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install -j2 bcmath exif gd intl pdo_sqlite zip opcache && a2enmod rewrite headers env setenvif && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends apache2-utils git unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libsqlite3-dev libwebp-dev && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && docker-php-ext-install -j2 bcmath exif gd intl pdo_sqlite zip opcache && a2enmod rewrite headers env setenvif && rm -rf /var/lib/apt/lists/*
+RUN php -r 'if (!function_exists("imagecreatefromwebp") || !gd_info()["WebP Support"]) exit(1);' && printf 'memory_limit=256M\n' > /usr/local/etc/php/conf.d/staging-memory.ini && printf '<IfModule mpm_prefork_module>\nStartServers 1\nMinSpareServers 1\nMaxSpareServers 2\nServerLimit 4\nMaxRequestWorkers 4\nMaxConnectionsPerChild 500\n</IfModule>\n' > /etc/apache2/mods-available/mpm_prefork.conf
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY . .
 COPY --from=frontend /app/public/build ./public/build

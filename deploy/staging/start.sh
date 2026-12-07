@@ -21,6 +21,7 @@ export LOG_CHANNEL=stderr
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 rm -f "$DB_DATABASE" "$DB_DATABASE-wal" "$DB_DATABASE-shm"
 touch "$DB_DATABASE"
+php -r 'if (!function_exists("imagecreatefromwebp")) exit(1);'
 php artisan optimize:clear
 php artisan migrate --force
 APP_ENV=local php artisan db:seed --class=ReviewDepartmentSeeder --force
@@ -31,4 +32,5 @@ printf 'ok\n' > public/staging-health
 chmod 644 public/staging-health
 chown -R www-data:www-data storage bootstrap/cache database
 chmod 664 "$DB_DATABASE"
+apache2ctl configtest
 exec apache2-foreground
