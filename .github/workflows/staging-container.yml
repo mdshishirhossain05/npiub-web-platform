@@ -1,0 +1,45 @@
+name: Staging container smoke test
+on:
+  push:
+    branches: ['redesign/campus-atlas']
+    paths: ['Dockerfile.staging', '.dockerignore', 'deploy/staging/**', 'render.yaml', '.github/workflows/staging-container.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -f Dockerfile.staging -t npiub-review:ci .
+      - name: Verify isolated service
+        shell: bash
+        run: |
+          set -euo pipefail
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name npiub-review -p 127.0.0.1:10000:10000 -e STAGING_REVIEW_PASSWORD="$password" npiub-review:ci
+          ready=0
+          for i in {1..90}; do
+            if curl -fsS http://127.0.0.1:10000/staging-health >/dev/null; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/)" = 401
+          curl -fsS -u "reviewer:$password" -D /tmp/staging-headers http://127.0.0.1:10000/ -o /tmp/staging-home
+          grep -qi 'x-robots-tag: noindex' /tmp/staging-headers
+          grep -q 'atlas-data' /tmp/staging-home
+          for path in /academics /admissions /convocation /contact; do
+            curl -fsS -u "reviewer:$password" "http://127.0.0.1:10000$path" -o /tmp/staging-page
+            grep -q 'atlas-chrome-data' /tmp/staging-page
+          done
+          test "$(curl -sS -u "reviewer:$password" -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/admin)" = 403
+      - name: Diagnostics
+        if: failure()
+        run: docker logs npiub-review 2>/dev/null || true
+      - name: Clean up
+        if: always()
+        run: docker rm -f npiub-review 2>/dev/null || true

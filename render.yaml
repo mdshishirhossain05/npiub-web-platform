@@ -1,0 +1,16 @@
+# Isolated free design-review service. Never attach production resources.
+services:
+  - type: web
+    name: npiub-open-fold-staging
+    runtime: docker
+    plan: free
+    branch: redesign/campus-atlas
+    dockerfilePath: ./Dockerfile.staging
+    dockerContext: .
+    healthCheckPath: /staging-health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: STAGING_REVIEW_PASSWORD
+        sync: false
+      - key: PORT
+        value: "10000"

@@ -1,0 +1,14 @@
+# Design review only, never the university production server.
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /app
+COPY . .
+RUN npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund && npm run typecheck && npm run build
+FROM php:8.2-apache-bookworm
+WORKDIR /var/www/html
+RUN apt-get update && apt-get install -y --no-install-recommends apache2-utils git unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libsqlite3-dev && docker-php-ext-configure gd --with-freetype --with-jpeg && docker-php-ext-install -j2 bcmath exif gd intl pdo_sqlite zip opcache && a2enmod rewrite headers env setenvif && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY . .
+COPY --from=frontend /app/public/build ./public/build
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache && composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader && rm -f public/hot && cp deploy/staging/apache.conf /etc/apache2/sites-available/000-default.conf && printf 'Listen 10000\n' > /etc/apache2/ports.conf && chmod +x deploy/staging/start.sh && chown -R www-data:www-data storage bootstrap/cache database
+EXPOSE 10000
+ENTRYPOINT ["/var/www/html/deploy/staging/start.sh"]
