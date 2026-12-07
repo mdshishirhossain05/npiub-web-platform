@@ -273,3 +273,33 @@
 .atlas-notice-rotator .notice-all-link{justify-self:start;font-size:.72rem;min-height:24px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-notice-rotator .notice-story,.atlas-notice-rotator .notice-controls button::before{transition:none}}
+
+/* Refinement 08: institutional gateway, not a second introduction. */
+.atlas-intro.atlas-gateway{display:block;padding:clamp(1.75rem,3.2vw,3.75rem) 4vw;background:var(--paper)}
+.atlas-gateway .gateway-heading{display:flex;align-items:center;gap:1rem;margin:0 0 1.25rem}
+.atlas-gateway .gateway-heading h2{font-size:clamp(1.65rem,2.6vw,2.6rem);line-height:1.15;letter-spacing:-.045em;font-weight:750;margin:0;color:var(--ink)}
+.atlas-gateway .gateway-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.atlas-gateway .gateway-item{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding:1.25rem clamp(.9rem,1.7vw,2rem);min-width:0;border-right:1px solid var(--line);transition:background .2s ease}
+.atlas-gateway .gateway-item:first-child{padding-left:0}
+.atlas-gateway .gateway-item:last-child{border-right:0;padding-right:0}
+.atlas-gateway .gateway-icon{color:var(--accent);flex-shrink:0;margin-bottom:.15rem}
+.atlas-gateway .gateway-item h3{font-size:clamp(1rem,1.35vw,1.35rem);line-height:1.3;letter-spacing:-.025em;font-weight:750;margin:0;overflow-wrap:anywhere}
+.atlas-gateway .gateway-item p{font-size:.83rem;line-height:1.55;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.atlas-gateway .gateway-action{display:flex;align-items:center;justify-content:space-between;gap:.5rem;align-self:stretch;margin-top:auto;padding-top:.65rem;color:var(--accent);font-size:.77rem;line-height:1.4;font-weight:700}
+.atlas-gateway .gateway-action svg{flex-shrink:0;transition:transform .2s ease}
+.atlas-gateway .gateway-item:hover h3,.atlas-gateway .gateway-item:focus-visible h3{color:var(--accent)}
+.atlas-gateway .gateway-item:hover .gateway-action svg{transform:translate(2px,-2px)}
+.atlas-gateway .gateway-item:focus-visible{outline-offset:-3px}
+@media(max-width:767px){
+.atlas-intro.atlas-gateway{padding-block:1.6rem}
+.atlas-gateway .gateway-heading{margin-bottom:.85rem}
+.atlas-gateway .gateway-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-gateway .gateway-item{padding:1rem .75rem;gap:.45rem}
+.atlas-gateway .gateway-item:nth-child(odd){padding-left:0}
+.atlas-gateway .gateway-item:nth-child(even){border-right:0;padding-right:0}
+.atlas-gateway .gateway-item:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.atlas-gateway .gateway-icon{width:25px;height:25px}
+.atlas-gateway .gateway-item p{font-size:.76rem}
+.atlas-gateway .gateway-action{font-size:.72rem;padding-top:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.atlas-gateway .gateway-item,.atlas-gateway .gateway-action svg{transition:none}}

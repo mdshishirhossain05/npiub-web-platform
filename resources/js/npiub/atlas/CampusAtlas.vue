@@ -6,13 +6,19 @@ import AtlasHeader from './AtlasHeader.vue'
 import AtlasFooter from './AtlasFooter.vue'
 import {motion,useReducedMotion} from 'motion-v'
 import {DialogRoot,DialogTrigger,DialogPortal,DialogOverlay,DialogContent,DialogTitle,DialogDescription,DialogClose} from 'reka-ui'
-import {ArrowUpRight,ArrowRight,ArrowLeft,Menu,Search,X,Pause,Play,ShieldCheck,Sun,Moon,MapPin,GraduationCap} from 'lucide-vue-next'
+import {ArrowUpRight,ArrowRight,ArrowLeft,Menu,Search,X,Pause,Play,ShieldCheck,Sun,Moon,MapPin,GraduationCap,Wallet,CalendarDays,FileDown} from 'lucide-vue-next'
 type Link={label?:string;heading?:string;url?:string;target?:string;divider?:boolean;items?:Link[]}
 type Story={title:string;url:string;date?:string;image?:string;excerpt?:string;category?:string;important?:boolean}
 type Slide={image:string;title:string;subtitle?:string;kicker?:string;label?:string;url?:string;focal?:string;srcset?:string}
 type Dept={name:string;url:string;image?:string;programmes:{name:string;url:string}[]}
 type Data={crest:string;slides:Slide[];groups:Link[];utilities:Link[];approval:string;faculties:{name:string;url:string;departments:Dept[]}[];stats:{value:string|number;suffix?:string;label:string}[];features:{title:string;description:string}[];welcome:Record<string,string>;leaders:{name:string;position:string;message:string;photo?:string;link:string}[];news:Story[];notices:Story[];events:Story[];research:Story[];alumni:{name:string;role?:string;photo?:string;quote?:string;url:string;batch?:string}[];gallery:Story[];titles:Record<string,string>;contact:Record<string,string>;directory:{loc:string;title:string;group:string}[];credentials:{title:string;note:string}[];credentialsLabel:string;footerLinks:Record<string,Link[]>;footerAbout:string;credit:Record<string,string>;year:number}
 const {data:d}=defineProps<{data:Data}>()
+const gatewayLinks=[
+ {title:'Admissions',description:'Requirements, application & eligibility.',action:'Explore admissions',href:'/admissions',icon:GraduationCap},
+ {title:'Tuition & Fees',description:'Programme costs and fee information.',action:'View fees',href:'/tuition-fees',icon:Wallet},
+ {title:'Academic Calendar',description:'Academic schedules & important dates.',action:'View calendar',href:'/academic-calendar',icon:CalendarDays},
+ {title:'Forms & Downloads',description:'University documents & resources.',action:'View resources',href:'/downloads',icon:FileDown},
+]
 const index=ref(0),playing=ref(false),open=ref(false),query=ref(''),category=ref(0),dark=ref(false),tab=ref('news')
 const reduced=useReducedMotion()
 const current=computed(()=>d.slides[index.value])
@@ -43,9 +49,16 @@ const shortDate=(date?:string)=>date||''
 </section>
 
 <AtlasNoticeStrip :notices="d.notices"/>
-<section class="atlas-intro atlas-pad">
-<div class="intro-text"><span class="small-tag"><span class="chapter-dot"></span> Discover NPIUB</span><h2>What will you<br> <span class="intro-emphasis">make possible?</span></h2><p>{{d.welcome.lead}}</p><a href="/about" class="text-link">About the university <ArrowUpRight :size="19"/></a></div>
-<div class="path-grid"><a class="path-card path-lilac" href="/admissions"><span>For future students</span><svg class="path-mark" viewBox="0 0 160 160" fill="none" aria-hidden="true"><path d="M5 5H53L155 107V155H107L5 53Z" fill="currentColor"/><path d="M82 5H155V78Z" fill="currentColor"/></svg><h3>Become a<br>student.</h3><span class="path-arrow"><ArrowUpRight :size="28"/></span></a><a class="path-card path-peach" href="/academics"><span>Academic discovery</span><h3>Explore degrees.</h3><span class="path-arrow"><ArrowUpRight :size="28"/></span></a><a class="path-card path-light" href="/academic-calendar"><span>Student services</span><h3>Academic calendar</h3><span class="path-arrow"><ArrowUpRight :size="25"/></span></a><a class="path-card path-light" href="/downloads"><span>University resources</span><h3>Forms &amp; downloads</h3><span class="path-arrow"><ArrowUpRight :size="25"/></span></a></div>
+<section class="atlas-intro atlas-gateway" aria-labelledby="gateway-heading">
+  <div class="gateway-heading"><h2 id="gateway-heading">Explore NPIUB</h2></div>
+  <div class="gateway-links">
+    <a class="gateway-item" v-for="item in gatewayLinks" :key="item.href" :href="item.href">
+      <component :is="item.icon" class="gateway-icon" :size="30" :stroke-width="1.6" aria-hidden="true"/>
+      <h3>{{item.title}}</h3>
+      <p>{{item.description}}</p>
+      <span class="gateway-action">{{item.action}} <ArrowUpRight :size="17" aria-hidden="true"/></span>
+    </a>
+  </div>
 </section>
 <section class="atlas-pad atlas-academics" v-if="d.faculties.length"><div class="section-top"><div><span class="small-tag">02 / ACADEMICS</span><h2>{{d.titles.academics_title}}<span class="period">.</span></h2></div><a class="text-link" href="/academics">All programmes <ArrowUpRight :size="20"/></a></div><AtlasProgrammeSearch/><div class="faculty-stack"><details v-for="(faculty,i) in d.faculties" :key="faculty.url" :open="i===0"><summary><span class="faculty-num">{{String(i+1).padStart(2,'0')}}</span><span>{{faculty.name}}</span><ArrowUpRight :size="28"/></summary><div class="faculty-content"><article v-for="dept in faculty.departments" :key="dept.url"><img v-if="dept.image" :src="dept.image" :alt="dept.name" loading="lazy"><h3><a :href="dept.url">{{dept.name}} <ArrowUpRight :size="18"/></a></h3><a class="programme-link" v-for="p in dept.programmes" :key="p.url" :href="p.url">{{p.name}}<ArrowRight :size="16"/></a></article><a class="text-link" :href="faculty.url">Faculty overview <ArrowUpRight :size="18"/></a></div></details></div></section>
 <section class="atlas-identity"><figure><img :src="'/images/convocation/procession.webp'" alt="NPIUB convocation procession" loading="lazy"><figcaption>From the university archive / Convocation</figcaption></figure><div class="identity-copy"><span class="small-tag">03 / OUR UNIVERSITY</span><h2>{{d.welcome.eyebrow||'Welcome to NPIUB'}}<span class="period">.</span></h2><p>{{d.welcome.body_1}}</p><p>{{d.welcome.body_2}}</p><a href="/about" class="round-link">Our story<span><ArrowUpRight :size="23"/></span></a></div></section>
