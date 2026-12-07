@@ -13,20 +13,20 @@ const wordmarkTitle=shallowRef<HTMLElement|null>(null),wordmarkSubtitle=shallowR
 function fitWordmark(){
  const title=wordmarkTitle.value,subtitle=wordmarkSubtitle.value
  if(!title||!subtitle)return
- for(const el of [title,subtitle]){el.style.removeProperty('font-size');el.style.removeProperty('letter-spacing')}
+ title.style.removeProperty('--atlas-title-fit');subtitle.style.removeProperty('--atlas-subtitle-fit');subtitle.style.removeProperty('--atlas-subtitle-spacing')
  const compact=matchMedia('(max-width:1100px)').matches
  const range=document.createRange()
  const measure=(el:HTMLElement)=>{range.selectNodeContents(el);return range.getBoundingClientRect().width}
  if(compact){
   const available=title.parentElement?.clientWidth||0
   const width=measure(title),size=parseFloat(getComputedStyle(title).fontSize)
-  if(available>0&&width>available)title.style.fontSize=(size*available/width*.995).toFixed(3)+'px'
+  if(available>0&&width>available)title.style.setProperty('--atlas-title-fit',(size*available/width*.995).toFixed(3)+'px')
  }
  const target=measure(title),natural=measure(subtitle),size=parseFloat(getComputedStyle(subtitle).fontSize)
  if(target>0&&natural>0&&size>0){
-  subtitle.style.fontSize=(size*target/natural*(compact?.97:.89)).toFixed(3)+'px'
+  subtitle.style.setProperty('--atlas-subtitle-fit',(size*target/natural*(compact?.97:.89)).toFixed(3)+'px')
   const width=measure(subtitle)
-  subtitle.style.letterSpacing=((target-width)/Math.max(1,(subtitle.textContent||'').length)).toFixed(3)+'px'
+  subtitle.style.setProperty('--atlas-subtitle-spacing',((target-width)/Math.max(1,(subtitle.textContent||'').length)).toFixed(3)+'px')
  }
 }
 const portal='https://npiub.pipilikasoft.com/'
