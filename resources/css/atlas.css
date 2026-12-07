@@ -249,30 +249,27 @@
 .atlas-brand-full .atlas-brand-expansion{font-size:var(--atlas-subtitle-fit,clamp(.9rem,1.4vw,1.3rem));letter-spacing:var(--atlas-subtitle-spacing,normal)}
 }
 
-/* Refinement 06: the cinematic hero's controls, reduced for the notice strip. */
-.atlas-notice.atlas-notice-rotator{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"label story all" "dots dots controls";align-items:center;column-gap:1.2rem;row-gap:0;padding:.65rem 4vw .3rem;min-height:0}
-.atlas-notice-rotator .notice-label{grid-area:label;width:auto;gap:.4rem;font-size:.76rem;letter-spacing:.045em}
+/* Refinement 07: compact editorial notice strip, outline arrows below label. */
+.atlas-notice.atlas-notice-rotator{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lead story all";align-items:center;column-gap:1.15rem;row-gap:0;padding:.45rem 4vw;min-height:0}
+.notice-leading{grid-area:lead;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-right:1rem;border-right:1px solid var(--line);min-width:0}
+.atlas-notice-rotator .notice-label{width:auto;gap:.35rem;font-size:.76rem;letter-spacing:.045em;white-space:nowrap}
 .atlas-notice-rotator .notice-label svg{flex-shrink:0}
 .notice-story-stack{grid-area:story;display:grid;min-width:0;align-items:center}
-.notice-story{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.12rem;min-width:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s}
+.notice-story{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.2rem;min-width:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s}
 .notice-story.is-current{opacity:1;visibility:visible;pointer-events:auto;z-index:1}
-.notice-story-title{font-size:.88rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.notice-story-title{font-size:.95rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
 .notice-story:hover .notice-story-title{text-decoration:underline;text-underline-offset:3px}
-.notice-story-date{font-size:.7rem;color:var(--muted);line-height:1.4}
-.atlas-notice-rotator .notice-all-link{grid-area:all;justify-self:end;display:flex;align-items:center;gap:.3rem;margin:0;font-size:.76rem;white-space:nowrap}
-.atlas-notice-rotator .notice-dots{grid-area:dots;position:relative;inset:auto;justify-self:start;isolation:isolate;display:flex;align-items:center;gap:2px;padding:0 5px;background:none;border-radius:30px}
-.atlas-notice-rotator .notice-dots::before{content:"";position:absolute;z-index:-1;inset:50% 0 auto;height:25px;transform:translateY(-50%);border-radius:30px;background:#211a2a99}
-.atlas-notice-rotator .notice-dots button{width:24px;height:44px;display:grid;place-items:center;border-radius:30px}
-.atlas-notice-rotator .notice-dots button span{width:6px;height:6px;border-radius:50%;background:#fff;transition:width .2s,background .2s}
-.atlas-notice-rotator .notice-dots button[aria-pressed=true] span{width:14px;border-radius:10px;background:#e3d8fb}
-.atlas-notice-rotator .notice-controls{grid-area:controls;position:static;justify-self:end;display:flex;align-items:center;gap:0}
-.atlas-notice-rotator .notice-controls button{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;background:transparent;color:#fff;border-radius:50%}
-.atlas-notice-rotator .notice-controls button::before{content:"";position:absolute;inset:5px;z-index:-1;border-radius:50%;background:#211a2abf;border:1px solid #ffffffb8;transition:background .2s}
-.atlas-notice-rotator .notice-controls button:hover{background:transparent;color:#251d30}
-.atlas-notice-rotator .notice-controls button:hover::before{background:#e7def7}
+.notice-story-date{font-size:.72rem;color:var(--muted);line-height:1.4}
+.atlas-notice-rotator .notice-all-link{grid-area:all;justify-self:end;display:flex;align-items:center;gap:.3rem;margin:0;font-size:.76rem;white-space:nowrap;color:var(--accent)}
+.atlas-notice-rotator .notice-controls{display:flex;align-items:center;gap:0}
+.atlas-notice-rotator .notice-controls button{position:relative;isolation:isolate;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;background:transparent;color:var(--ink);border-radius:50%}
+.atlas-notice-rotator .notice-controls button::before{content:"";position:absolute;inset:8px;z-index:-1;border-radius:50%;background:transparent;border:1px solid var(--line);transition:background .2s,border-color .2s}
+.atlas-notice-rotator .notice-controls button:hover{background:transparent;color:var(--accent)}
+.atlas-notice-rotator .notice-controls button:hover::before{background:var(--soft);border-color:var(--accent)}
 @media(max-width:650px){
-.atlas-notice.atlas-notice-rotator{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label all" "story story" "dots controls";column-gap:.45rem;row-gap:.28rem;padding:.6rem 4vw .2rem}
+.atlas-notice.atlas-notice-rotator{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"lead story" "lead all";column-gap:.65rem;row-gap:.2rem;padding:.55rem 4vw}
+.notice-leading{padding-right:.45rem;align-self:stretch}
 .atlas-notice-rotator .notice-story-title{font-size:.85rem}
-.atlas-notice-rotator .notice-all-link{font-size:.72rem}
+.atlas-notice-rotator .notice-all-link{justify-self:start;font-size:.72rem;min-height:24px}
 }
-@media(prefers-reduced-motion:reduce){.atlas-notice-rotator .notice-story,.atlas-notice-rotator .notice-dots button span,.atlas-notice-rotator .notice-controls button::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.atlas-notice-rotator .notice-story,.atlas-notice-rotator .notice-controls button::before{transition:none}}
