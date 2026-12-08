@@ -140,7 +140,7 @@ for(const width of [390,1440]){
  await page.keyboard.press('Escape');await lens.locator('dialog[open]').waitFor({state:'detached'});
 }
 
-for(const path of ['/about','/board-of-trustees','/advisory-body','/syndicate','/academic-council','/chairmans-message','/vice-chancellors-message'])for(const width of [390,1440]){
+for(const path of ['/about','/board-of-trustees','/advisory-body','/syndicate','/academic-council','/chairmans-message','/vice-chancellors-message','/vision-mission','/committees','/convocation'])for(const width of [390,1440]){
  await page.setViewportSize({width,height:900});
  await page.goto(base+path);
  await page.locator('.institution-review').waitFor();
@@ -157,6 +157,7 @@ for(const path of ['/about','/board-of-trustees','/advisory-body','/syndicate','
    await page.getByText('No matching members. Try another name or role.').waitFor();
    assert.equal(await page.locator('[data-member-search]:visible').count(),0);
    await input.fill('');
+   await page.waitForFunction(()=>[...document.querySelectorAll('[data-member-search]')].every(el=>!el.hidden));
    assert.equal(await page.locator('[data-member-search]:visible').count(),await page.locator('[data-member-search]').count());
  }
  await page.screenshot({path:'design-review/atlas/reference-'+path.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
