@@ -147,6 +147,9 @@ for(const path of ['/about','/board-of-trustees'])for(const width of [390,1440])
  await page.locator('.institution-review').waitFor();
  assert.equal(await page.locator('main h1').count(),1);
  await page.evaluate(()=>document.fonts.ready);
+ const fonts=await page.evaluate(()=>[getComputedStyle(document.querySelector('main h1')).fontFamily,getComputedStyle(document.querySelector('.atlas-header')).fontFamily]);
+ assert.equal(fonts[0],fonts[1],'Reference typography diverged from approved header');
+ assert.ok(fonts[0].includes('Manrope'),'Approved Manrope font missing');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Reference page overflow '+path+' '+width);
  if(path==='/board-of-trustees'&&await page.locator('[data-member-search]').count()){
    const input=page.getByRole('searchbox',{name:'Search board members'});
