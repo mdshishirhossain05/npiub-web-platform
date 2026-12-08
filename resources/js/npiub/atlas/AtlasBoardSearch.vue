@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from 'vue'
+import {computed, onMounted, ref, shallowRef, watch} from 'vue'
 import {Search, X} from 'lucide-vue-next'
 
 const term=ref('')
-const entries=ref<HTMLElement[]>([])
+const entries=shallowRef<HTMLElement[]>([])
 const normalized=computed(()=>term.value.trim().toLocaleLowerCase())
 const matches=(entry:HTMLElement)=>!normalized.value||(entry.dataset.memberSearch||'').toLocaleLowerCase().includes(normalized.value)
 const count=computed(()=>entries.value.filter(matches).length)
