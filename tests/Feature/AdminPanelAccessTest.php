@@ -9,6 +9,7 @@ use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Notices\NoticeResource;
 use App\Filament\Resources\Sliders\SliderResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\LatestInquiries;
 use App\Filament\Widgets\MediaReviewStats;
 use App\Filament\Widgets\OverviewStats;
 use App\Models\Department;
@@ -178,4 +179,19 @@ it('does not expose submission counts to department editors on the dashboard', f
 
     $user->update(['is_active' => false]);
     expect(OverviewStats::canView())->toBeFalse();
+});
+
+it('only exposes the dashboard inquiry table to staff with submission access', function () {
+    $this->actingAs(makeUser('super_admin'));
+    expect(LatestInquiries::canView())->toBeTrue();
+
+    $user = makeUser('department_admin');
+    $this->actingAs($user);
+    expect(LatestInquiries::canView())->toBeFalse();
+
+    $user = makeUser('editor');
+    $user->update(['is_active' => false]);
+    $this->actingAs($user);
+    expect(LatestInquiries::canView())->toBeFalse()
+        ->and(NewsResource::canAccess())->toBeFalse();
 });

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Concerns;
 
+use App\Models\User;
+
 /**
  * Gates an entire Filament resource behind a single Spatie permission.
  * super_admin bypasses all checks via the Gate::before rule in
@@ -19,7 +21,7 @@ trait HasPanelAccess
     {
         $user = auth()->user();
 
-        if (! $user?->can(static::$accessPermission ?? 'manage_content')) {
+        if (! $user instanceof User || ! $user->is_active || ! $user->can(static::$accessPermission ?? 'manage_content')) {
             return false;
         }
 

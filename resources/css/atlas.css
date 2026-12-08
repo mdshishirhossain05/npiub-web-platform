@@ -962,9 +962,3 @@
 .atlas-fallback-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .atlas-home-fallback .atlas-fallback nav a{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:600px){.atlas-fallback-header{padding:10px 3vw;gap:8px;min-height:64px}.atlas-fallback-brand{gap:7px}.atlas-fallback-brand img{width:36px;height:36px}.atlas-fallback-menu{padding:8px 10px}.atlas-fallback-hero{min-height:max(27rem,calc(100svh - 64px))}}
-/* Preserve the approved grid and palette; improve touch targets, readable
-   text rhythm and actual image geometry without altering uploaded files. */
-.atlas-hero-cinematic .hero-controls button{width:44px;height:44px}
-.atlas-home .leaders-grid p{line-height:1.7}
-.atlas-home .alumni-feature-copy blockquote{overflow-wrap:anywhere;line-height:1.5}
-@media(max-width:600px){.atlas-home .leaders-grid article{gap:12px}.atlas-home .leaders-grid p{font-size:.92rem;line-height:1.65}.atlas-home .leaders-grid h3{line-height:1.25}.atlas-home .alumni-feature-copy{min-width:0}}
