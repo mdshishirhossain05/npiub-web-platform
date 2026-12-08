@@ -1151,3 +1151,15 @@
 .institution-message-person .institution-message-links{display:grid;justify-items:start;gap:.45rem;margin-top:.8rem}
 .atlas-interior .institution-message-reading .institution-prose>p:first-child{font-size:clamp(1.1rem,1.5vw,1.35rem);line-height:1.75;font-weight:600}
 @media(max-width:767px){.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,1fr);gap:1.6rem}.institution-message-person{max-width:none;display:grid;grid-template-columns:minmax(90px,.75fr) minmax(0,1fr);align-items:start;gap:1rem}.institution-message-person .board-member-information{padding-top:0}.atlas-interior .institution-message-person h2{font-size:clamp(1.15rem,4.8vw,1.7rem)}.institution-section-reading .institution-story-rail nav{display:grid}.institution-section-reading .institution-story-rail nav a{min-height:44px}.institution-purpose-photo{max-height:280px}}
+
+/* Interior title contract. The homepage hero is intentionally excluded.
+   Use a restrained, readable title scale across every Atlas interior route. */
+.atlas-interior{--interior-title-size:clamp(1.75rem,2.8vw,2.75rem);--interior-title-weight:750}
+.atlas-interior #main h1{font-family:inherit;font-size:var(--interior-title-size);font-weight:var(--interior-title-weight);letter-spacing:-.035em;line-height:1.18;overflow-wrap:break-word;text-wrap:pretty;max-width:none;margin-block:.65rem .85rem}
+.atlas-interior .board-heading{padding-block:clamp(1.5rem,2.7vw,2.75rem);gap:clamp(1rem,3vw,3rem)}
+.atlas-interior .institution-message .board-heading{grid-template-columns:minmax(0,1fr);align-items:start;gap:.5rem}
+.atlas-interior .institution-message .board-heading-intro{max-width:76ch}
+.atlas-interior .institution-message .board-heading-intro p{margin:0;font-size:1rem;line-height:1.65}
+.atlas-interior .atlas-interior-hero.atlas-cover-text{padding-block:clamp(1.5rem,3vw,3rem)}
+.atlas-interior .institution-spread-title{gap:.85rem}
+@media(max-width:767px){.atlas-interior{--interior-title-size:clamp(1.5rem,5.9vw,2rem)}.atlas-interior .board-heading{padding-block:1.5rem;gap:.65rem}.atlas-interior .institution-message .board-heading{gap:.5rem}.atlas-interior .atlas-interior-hero.atlas-cover-text{padding-block:1.5rem}}
