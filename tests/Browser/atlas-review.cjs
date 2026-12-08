@@ -112,7 +112,7 @@ for(const width of [390,1440]){
  await exhibition.waitFor();
  assert.equal(await page.locator('.campus-editorial').count(),0);
  assert.equal(await exhibition.locator('.exhibition-wall .exhibition-photo').count(),3);
- for(const image of await exhibition.locator('.exhibition-wall img').all())await image.evaluate(img=>Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Image decode timeout')),10000))]));
+ for(const image of await exhibition.locator('.exhibition-wall img').all()){await image.scrollIntoViewIfNeeded();await image.evaluate(img=>Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Image decode timeout')),10000))]));}
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Exhibition overflow '+width);
  await exhibition.screenshot({path:'design-review/atlas/exhibition-'+width+'.png'});
  await exhibition.getByRole('button',{name:'View graduates photograph'}).click();
@@ -127,6 +127,7 @@ for(const width of [390,1440]){
  await page.goto(base+'/campus-design?moments=lens');
  const lens=page.locator('#moments-lens');await lens.waitFor();
  assert.equal(await page.locator('.campus-editorial,#moments-exhibition').count(),0);
+ await lens.locator('.lens-photo img').scrollIntoViewIfNeeded();
  await lens.locator('.lens-photo img').evaluate(img=>Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Image decode timeout')),10000))]));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Lens overflow '+width);
  await lens.screenshot({path:'design-review/atlas/lens-'+width+'.png'});

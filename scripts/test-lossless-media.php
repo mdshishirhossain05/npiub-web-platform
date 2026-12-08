@@ -72,6 +72,29 @@ try {
     checkMedia($identical, 'independent GD pixel-by-pixel equality');
     checkMedia(Jpeg::optimize($raw.'trailing') === null, 'trailing bytes rejected');
     checkMedia(Jpeg::optimize('not JPEG') === null, 'unsupported input rejected');
+
+    // A full-resolution camera-sized synthetic fixture. The optimizer checks
+    // the complete decoded PNM hashes without allocating both rasters in PHP.
+    $row = '';
+    for ($x = 0; $x < 6000; $x++) {
+        $row .= chr($x % 256).chr(($x * 3) % 256).chr(($x * 7) % 256);
+    }
+    $ppmHandle = fopen($dir.'/camera.ppm', 'wb');
+    fwrite($ppmHandle, "P6\n6000 4000\n255\n");
+    for ($y = 0; $y < 4000; $y++) {
+        fwrite($ppmHandle, $row);
+    }
+    fclose($ppmHandle);
+    $encoder = new \Symfony\Component\Process\Process([
+        'cjpeg', '-quality', '95', '-outfile', $dir.'/camera.jpg', $dir.'/camera.ppm',
+    ]);
+    $encoder->setTimeout(30);
+    $encoder->mustRun();
+    $camera = file_get_contents($dir.'/camera.jpg');
+    $candidate = Jpeg::optimize($camera);
+    checkMedia(is_string($candidate) && strlen($candidate) < strlen($camera), '24 MP JPEG lossless optimization');
+    $dimensions = getimagesizefromstring($candidate);
+    checkMedia($dimensions[0] === 6000 && $dimensions[1] === 4000, '24 MP original dimensions preserved');
 } finally {
     foreach (glob($dir.'/*') as $file) {
         unlink($file);

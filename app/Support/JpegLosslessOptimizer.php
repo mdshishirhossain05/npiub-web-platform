@@ -12,7 +12,9 @@ use Throwable;
 final class JpegLosslessOptimizer
 {
     private const MAX_BYTES = 12 * 1024 * 1024;
-    private const MAX_PIXELS = 12_000_000;
+    // A 6000 × 4000 camera JPEG is 24 MP. Keep the decoder's temporary
+    // PNM output bounded (at most 96 MB per RGB file) and retain timeouts.
+    private const MAX_PIXELS = 32_000_000;
 
     public static function optimize(string $original): ?string
     {
