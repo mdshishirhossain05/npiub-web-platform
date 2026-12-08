@@ -1,5 +1,5 @@
 <div class="institution-review institution-section institution-section-{{ $kind }}">
-    <div class="institution-path"><nav aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/about">About</a><span aria-hidden="true">/</span><span aria-current="page">{{ $page->title }}</span></nav></div>
+    @include('pages.atlas.partials.institution-path')
     @if($kind === 'convocation')
         <header class="institution-spread">
             <div class="institution-spread-title"><span class="institution-eyebrow"><i></i>{{ $label }}</span><h1>{{ $page->title }}</h1>@if($page->excerpt)<p>{{ $page->excerpt }}</p>@endif
@@ -8,7 +8,7 @@
             <figure class="institution-spread-photo"><img src="{{ $banner ?: asset('images/convocation/ceremony.webp') }}" alt="{{ $banner ? $page->title : 'NPIUB first convocation ceremony' }}" fetchpriority="high" decoding="async"><figcaption><span>{{ $banner ? $page->title : 'University archive · First convocation, 2025' }}</span></figcaption></figure>
         </header>
     @else
-        <header class="board-heading"><div><span class="institution-eyebrow"><i></i>{{ $label }}</span><h1>{{ $page->title }}</h1></div>@if($page->excerpt)<div class="board-heading-intro"><p>{{ $page->excerpt }}</p></div>@endif</header>
+        @include('pages.atlas.partials.institution-heading')
     @endif
     @if($kind === 'purpose' && $banner)<figure class="institution-purpose-photo"><img src="{{ $banner }}" alt="{{ $page->title }}" decoding="async"></figure>@endif
     <section id="section-content" class="institution-story institution-section-reading">
@@ -27,5 +27,5 @@
         </aside>
         <article class="institution-prose atlas-rich {{ $kind === 'committees' ? 'institution-committee-list' : '' }}">{!! $content !!}</article>
     </section>
-    <nav class="board-related" aria-label="More about NPIUB"><h2>Explore the university</h2><div><a href="/about">About NPIUB <span aria-hidden="true">↗</span></a>@foreach($related->where('slug','!=','about') as $item)<a href="{{ url('/'.$item->slug) }}">{{ $item->title }} <span aria-hidden="true">↗</span></a>@endforeach</div></nav>
+    @include('pages.atlas.partials.institution-related')
 </div>
