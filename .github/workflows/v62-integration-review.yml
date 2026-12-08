@@ -51,7 +51,7 @@ jobs:
       - name: Database compatibility and isolated regression tests
         run: |
           php artisan npiub:database-review
-          ./vendor/bin/pest tests/Feature/DatabaseCompatibilityReviewTest.php tests/Feature/PublicPagesTest.php tests/Feature/PublicPageIndexTest.php
+          APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/DatabaseCompatibilityReviewTest.php tests/Feature/PublicPagesTest.php tests/Feature/PublicPageIndexTest.php
       - name: Studio browser review
         run: |
           npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
