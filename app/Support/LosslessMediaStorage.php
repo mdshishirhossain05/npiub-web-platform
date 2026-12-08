@@ -11,6 +11,11 @@ class LosslessMediaStorage
 {
     public function snapshot(Media $media): string
     {
+        return $this->archive('originals')->store($this->readOriginal($media));
+    }
+
+    public function readOriginal(Media $media): string
+    {
         $stream = Storage::disk($media->disk)->readStream($media->getPathRelativeToRoot());
         if (! is_resource($stream)) {
             throw new RuntimeException('Cannot read media original.');
@@ -25,7 +30,7 @@ class LosslessMediaStorage
             fclose($stream);
         }
 
-        return $this->archive('originals')->store($bytes);
+        return $bytes;
     }
 
     public function process(string $sha): array
@@ -33,6 +38,11 @@ class LosslessMediaStorage
         $originals = $this->archive('originals');
         return (new LosslessMediaPipeline($originals, $this->archive('derivatives')))
             ->process($originals->read($sha));
+    }
+
+    public function readDerivative(string $sha): string
+    {
+        return $this->archive('derivatives')->read($sha);
     }
 
     private function archive(string $kind): OriginalMediaArchive
