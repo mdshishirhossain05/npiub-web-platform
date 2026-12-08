@@ -1140,3 +1140,11 @@
 .board-search-status,.board-no-results{font-size:.85rem;color:var(--muted);line-height:1.5}
 .board-no-results{padding:1rem 0 2rem}.board-member[hidden]{display:none!important}
 @media(max-width:767px){.atlas-interior .institution-review :is(.institution-spread,.board-heading) h1{font-size:clamp(2rem,8.7vw,3.5rem)}.atlas-interior .institution-review .board-chair{grid-template-columns:minmax(0,1fr)}.atlas-interior .institution-review .board-chair-photo{aspect-ratio:4/5;min-height:0;max-width:280px;width:100%;margin:auto}.atlas-interior .institution-review .board-chair-content{padding:1.5rem}.atlas-interior .institution-review .board-chair-content h2{font-size:clamp(1.5rem,5vw,2.2rem)}.atlas-interior .institution-review .board-member h3{font-size:1.05rem}.board-directory-tools{align-items:flex-start;flex-direction:column;gap:.5rem}.board-search-field{width:100%}}
+
+/* Leadership and governance inherit the same reference language. */
+.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,.75fr) minmax(0,1.65fr);align-items:start}
+.institution-message-person{max-width:350px;min-width:0}
+.institution-message-person .board-member-photo{aspect-ratio:4/5}
+.atlas-interior .institution-message-person h2{font-size:clamp(1.5rem,2.6vw,2.6rem);letter-spacing:-.04em;line-height:1.2;margin:.65rem 0}
+.institution-message-reading>.institution-prose:only-child{grid-column:1/-1;margin-inline:auto;width:100%}
+@media(max-width:767px){.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,1fr)}.institution-message-person{max-width:260px}}

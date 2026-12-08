@@ -141,7 +141,7 @@ for(const width of [390,1440]){
  await page.keyboard.press('Escape');await lens.locator('dialog[open]').waitFor({state:'detached'});
 }
 
-for(const path of ['/about','/board-of-trustees'])for(const width of [390,1440]){
+for(const path of ['/about','/board-of-trustees','/advisory-body','/syndicate','/academic-council','/chairmans-message','/vice-chancellors-message'])for(const width of [390,1440]){
  await page.setViewportSize({width,height:900});
  await page.goto(base+path);
  await page.locator('.institution-review').waitFor();
@@ -151,8 +151,8 @@ for(const path of ['/about','/board-of-trustees'])for(const width of [390,1440])
  assert.equal(fonts[0],fonts[1],'Reference typography diverged from approved header');
  assert.ok(fonts[0].includes('Manrope'),'Approved Manrope font missing');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Reference page overflow '+path+' '+width);
- if(path==='/board-of-trustees'&&await page.locator('[data-member-search]').count()){
-   const input=page.getByRole('searchbox',{name:'Search board members'});
+ if(await page.locator('[data-member-search]').count()){
+   const input=page.getByRole('searchbox',{name:'Search members'});
    await input.waitFor();
    await input.fill('no-such-test-member-123');
    await page.getByText('No matching members. Try another name or role.').waitFor();

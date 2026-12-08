@@ -16,7 +16,7 @@ watch(normalized,update)
   <div class="board-directory-tools">
     <div class="board-search-field">
       <Search :size="18" aria-hidden="true"/>
-      <label class="sr-only" for="board-member-search">Search board members</label>
+      <label class="sr-only" for="board-member-search">Search members</label>
       <input id="board-member-search" v-model="term" type="search" placeholder="Find a member by name or role" autocomplete="off" aria-controls="board-member-directory">
       <button v-if="term" type="button" aria-label="Clear member search" @click="term=''"><X :size="17" aria-hidden="true"/></button>
     </div>
