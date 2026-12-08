@@ -32,19 +32,26 @@ try {
     }
     checkMedia($refused && file_get_contents($dir.'/'.$sha) === 'damaged', 'refuses to overwrite corrupt object');
 
-    $image = imagecreatetruecolor(512, 512);
+    // cjpeg without -optimize intentionally uses standard Huffman tables.
+    // A GD-generated JPEG can already be entropy-optimized by its encoder.
+    $ppm = "P6\n512 512\n255\n";
     for ($y = 0; $y < 512; $y++) {
         for ($x = 0; $x < 512; $x++) {
-            imagesetpixel($image, $x, $y, (($x % 256) << 16) | (($y % 256) << 8) | (($x + $y) % 256));
+            $ppm .= chr($x % 256).chr($y % 256).chr(($x + $y) % 256);
         }
     }
-    ob_start();
-    imagejpeg($image, null, 90);
-    $raw = ob_get_clean();
-    imagedestroy($image);
-    // Valid comment marker appended before the first original marker.
+    file_put_contents($dir.'/fixture.ppm', $ppm);
+    $encoder = new \Symfony\Component\Process\Process([
+        'cjpeg', '-quality', '90', '-outfile', $dir.'/fixture.jpg', $dir.'/fixture.ppm',
+    ]);
+    $encoder->setTimeout(15);
+    $encoder->mustRun();
+    $raw = file_get_contents($dir.'/fixture.jpg');
+    // Add COM immediately after JFIF; jpegtran writes the JFIF marker first.
+    checkMedia(substr($raw, 2, 2) === "\xff\xe0", 'standard JFIF fixture');
+    $app0End = 4 + unpack('n', substr($raw, 4, 2))[1];
     $comment = 'NPIUB metadata preservation';
-    $raw = substr($raw, 0, 2)."\xff\xfe".pack('n', strlen($comment) + 2).$comment.substr($raw, 2);
+    $raw = substr($raw, 0, $app0End)."\xff\xfe".pack('n', strlen($comment) + 2).$comment.substr($raw, $app0End);
     $originalSha = hash('sha256', $raw);
     $candidate = Jpeg::optimize($raw);
     checkMedia(is_string($candidate) && strlen($candidate) < strlen($raw), 'real JPEG entropy optimization');
