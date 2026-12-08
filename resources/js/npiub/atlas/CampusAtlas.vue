@@ -36,7 +36,7 @@ let timer:ReturnType<typeof setInterval>|undefined
 const heroInteracting=ref(false)
 onMounted(()=>{try{dark.value=localStorage.getItem('npiub-theme')==='dark'}catch{};playing.value=!reduced.value;timer=setInterval(()=>{if(playing.value&&!reduced.value&&!document.hidden&&!open.value&&!heroInteracting.value&&d.slides.length>1)turn(1)},5000)})
 onUnmounted(()=>{if(timer)clearInterval(timer)})
-function toggleTheme(){dark.value=!dark.value;localStorage.setItem('npiub-theme',dark.value?'dark':'light')}
+function toggleTheme(){dark.value=!dark.value;try{localStorage.setItem('npiub-theme',dark.value?'dark':'light')}catch{}}
 function safeLink(url?:string){if(!url)return '#';try{const u=new URL(url,location.origin);return ['http:','https:','mailto:','tel:'].includes(u.protocol)?url:'#'}catch{return '#'}}
 const shortDate=(date?:string)=>date||''
 const heading=(value?:string)=>String(value||'').trim().replace(/[.]+$/,'')

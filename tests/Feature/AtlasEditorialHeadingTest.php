@@ -29,4 +29,6 @@ it('renders editorial section text from the CMS in the Atlas design', function (
     ['faculty', '/faculty'],
     ['faculty-deans', '/faculty/deans'],
     ['administration', '/administration'],
+    ['academics', '/academics'],
+    ['contact', '/contact'],
 ]);
