@@ -8,6 +8,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    config(['app.key' => 'base64:'.base64_encode(str_repeat('t', 32))]);
+});
+
 function deliveryFixture(): Media
 {
     $media = new Media;

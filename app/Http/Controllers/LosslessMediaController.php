@@ -25,7 +25,7 @@ final class LosslessMediaController
             }
             unset($original);
             $bytes = $storage->readDerivative($sha);
-            if (strlen($bytes) !== $manifest['delivery_bytes']) {
+            if (strlen($bytes) !== $manifest['delivery_bytes'] || ! hash_equals($sha, hash('sha256', $bytes))) {
                 return redirect()->away($record->getUrl())->header('Cache-Control', 'private, no-store');
             }
         } catch (Throwable $e) {
