@@ -30,7 +30,7 @@ class HomeController extends Controller
             'heroImages' => $this->heroImages(),
             // with('album'): each tile on the home page links to the album its
             // photograph belongs to, so this is four more queries without it.
-            'galleryImages' => GalleryImage::query()->with('album')->latest('id')->take(8)->get(),
+            'galleryImages' => GalleryImage::query()->with(['album', 'media'])->latest('id')->take(8)->get(),
             'alumni' => $this->alumniSpotlight(),
             'departments' => Department::query()->where('is_active', true)->orderBy('priority')->orderBy('name')->get(),
             'faculties' => Faculty::activeNav(),
@@ -146,7 +146,7 @@ class HomeController extends Controller
                 : Str::limit(trim(strip_tags((string) $p->biography)), 220),
             'message' => $teaser !== '' ? $teaser : null,
             'link' => $messagePage ? url('/'.$messagePage->slug) : url('/offices/'.$p->slug),
-            'photo' => $p->getFirstMediaUrl('photo') ?: null,
+            'photo' => \App\Support\Picture::from($p, 'photo'),
         ];
     }
 
