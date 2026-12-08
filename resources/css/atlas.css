@@ -1047,3 +1047,74 @@
 .atlas-about .about-committee-body{max-width:1200px;margin-inline:auto}
 @media(max-width:1050px){.atlas-about .governance-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.atlas-about .governance-directory{grid-template-columns:minmax(0,1fr)}.atlas-about .governance-person{grid-template-columns:minmax(70px,30%) minmax(0,1fr)}.atlas-about .governance-featured{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:1rem}.atlas-about .about-mast h1{font-size:clamp(2rem,8vw,3rem)}}
+
+/* Reference art direction: bespoke editorial profile and portrait-led Board.
+   Deliberately scoped to these two routes, not the shared chrome or Homepage. */
+.institution-review{--inst-gutter:clamp(20px,5vw,90px);--inst-dark:#291f38;--inst-light:#f2ebf8;--inst-accent:#6842a5;min-width:0}
+.institution-review .institution-path{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem var(--inst-gutter);border-bottom:1px solid var(--line);font-size:.78rem;font-weight:650;color:var(--muted)}
+.institution-path nav{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.institution-path-label{letter-spacing:.03em}
+.institution-review .institution-eyebrow{display:flex;gap:.55rem;align-items:center;font-size:.68rem;font-weight:750;text-transform:uppercase;letter-spacing:.13em;line-height:1.6}
+.institution-eyebrow i{display:inline-block;width:9px;height:9px;background:currentColor;flex:none;transform:rotate(45deg)}
+.institution-review h1,.institution-review h2,.institution-review h3{overflow-wrap:anywhere}
+.institution-review .institution-spread{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);background:var(--inst-dark);color:#fff;min-height:clamp(460px,42vw,690px)}
+.institution-spread-title{padding:clamp(2rem,4.5vw,5rem) 2.5vw clamp(2rem,4.5vw,5rem) var(--inst-gutter);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.2rem;min-width:0}
+.institution-review .institution-spread h1{font-size:clamp(3.15rem,6.3vw,7.5rem);font-weight:760;line-height:.99;letter-spacing:-.067em;margin:.2rem 0;color:#fff}
+.institution-spread-title>p{max-width:36ch;font-size:clamp(1rem,1.35vw,1.22rem);line-height:1.75;color:#e8deef}
+.institution-spread-title .institution-eyebrow{color:#d6c1ef}
+.institution-primary-link{display:inline-flex;align-items:center;justify-content:space-between;gap:2rem;border-bottom:1px solid #ad97c8;padding:1rem 0 .75rem;margin-top:1.1rem;font-weight:700;font-size:.85rem;color:#fff}
+.institution-spread-photo{position:relative;margin:0;min-width:0;min-height:100%;display:flex;flex-direction:column;overflow:hidden;background:#41354d}
+.institution-spread-photo img{width:100%;height:100%;min-height:0;position:absolute;inset:0;object-fit:cover}
+.institution-spread-photo figcaption{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#17131add);padding:3rem 1.5rem 1.25rem;display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;color:#fff;font-size:.72rem;font-weight:650}
+.institution-rule{display:flex;align-items:center;gap:1.5rem;padding:1.05rem var(--inst-gutter);border-bottom:1px solid var(--line);color:var(--muted);font-size:.77rem;font-weight:700}
+.institution-rule>span:nth-child(2){height:1px;flex:1;background:var(--line)}.institution-rule a{color:var(--accent)}
+.institution-story{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.65fr);gap:clamp(2rem,7vw,8rem);padding:clamp(3rem,6vw,6.6rem) var(--inst-gutter)}
+.institution-review .institution-story-rail h2,.institution-review .institution-explore-head h2,.institution-review .board-mandate h2{font-size:clamp(2rem,3.5vw,3.7rem);line-height:1.08;letter-spacing:-.05em;margin:1rem 0 1.75rem}
+.institution-story-rail nav{margin-top:2rem;display:grid}.institution-story-rail nav a{display:flex;gap:1rem;justify-content:space-between;align-items:center;font-size:.83rem;font-weight:650;min-height:48px;border-top:1px solid var(--line);padding:.75rem 0}
+.institution-story-rail nav a:last-child{border-bottom:1px solid var(--line)}
+.institution-prose{min-width:0;max-width:78ch;color:var(--ink);overflow-wrap:anywhere}
+.institution-review .institution-prose{font-size:clamp(1rem,1.18vw,1.12rem);line-height:1.85}
+.institution-review .institution-story .institution-prose>p:first-child{font-size:clamp(1.25rem,2vw,1.9rem);line-height:1.55;font-weight:550;letter-spacing:-.027em;margin-top:0}
+.institution-review .institution-prose h2{font-size:clamp(1.5rem,2.4vw,2.5rem);line-height:1.2;letter-spacing:-.04em;margin:2rem 0 .8rem}
+.institution-explore{background:var(--soft);border-block:1px solid var(--line);padding:clamp(3rem,6vw,6rem) var(--inst-gutter)}
+.institution-explore-head{display:flex;flex-direction:column;max-width:52rem;margin-bottom:2rem}
+.institution-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3rem}
+.institution-index>a{min-width:0;display:grid;grid-template-columns:2rem minmax(0,1fr) 1.5rem;gap:.9rem;align-items:start;border-top:1px solid var(--line);padding:1.4rem 0;min-height:104px}
+.institution-index-id{font-size:.72rem;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:.35rem}
+.institution-index strong{font-size:clamp(1.08rem,1.65vw,1.6rem);font-weight:700;line-height:1.25;display:block}
+.institution-index small{font-size:.83rem;color:var(--muted);display:block;line-height:1.6;margin-top:.45rem}.institution-index-arrow{color:var(--accent)}
+.institution-index>a:hover strong,.institution-story-rail a:hover,.board-member h3 a:hover,.board-related a:hover{color:var(--accent)}
+.board-heading{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.75fr);align-items:end;gap:clamp(2rem,5vw,6rem);padding:clamp(2.5rem,5vw,5rem) var(--inst-gutter);border-bottom:1px solid var(--line)}
+.institution-review .board-heading h1{font-size:clamp(3rem,6vw,6.6rem);line-height:1.01;letter-spacing:-.06em;font-weight:760;margin:1rem 0 0;max-width:15ch}
+.board-heading-intro{padding-bottom:.15rem}.board-heading-intro p{font-size:clamp(1rem,1.4vw,1.2rem);color:var(--muted);line-height:1.7;margin:0 0 1.2rem}
+.board-heading-intro a{display:inline-flex;gap:1.2rem;align-items:center;border-bottom:1px solid var(--accent);padding:.65rem 0;color:var(--accent);font-size:.85rem;font-weight:700}
+.board-leadership{padding:clamp(1.5rem,3vw,3.2rem) var(--inst-gutter) 0}
+.board-chair{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);background:var(--inst-dark);color:#fff;min-height:350px;margin-bottom:1rem}
+.board-chair-photo{background:#e8e0eb;display:grid;place-items:center;min-height:0;position:relative;overflow:hidden;aspect-ratio:4/4.4}
+.board-chair-photo img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0}.board-chair-photo>span{font-size:clamp(2.5rem,7vw,6rem);font-weight:650;color:#655477}
+.board-chair-content{padding:clamp(2rem,5vw,5rem);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.board-chair-content .institution-eyebrow{color:#e0c9ff}
+.institution-review .board-chair-content h2{font-size:clamp(2rem,4vw,4.65rem);line-height:1.08;letter-spacing:-.05em;color:#fff;margin:1.2rem 0}
+.board-chair-content>p{color:#e3d9eb;font-size:1rem;line-height:1.6;max-width:42ch}
+.board-chair-links{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2rem}.board-chair-links a{border-bottom:1px solid #a995be;display:inline-flex;gap:1.1rem;min-height:44px;align-items:center;color:#fff;font-size:.85rem;font-weight:700}
+.board-members{padding:clamp(3rem,5vw,5rem) var(--inst-gutter)}
+.board-members-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:1.3rem;margin-bottom:2rem}
+.institution-review .board-members-heading h2{font-size:clamp(1.85rem,3.3vw,3.6rem);letter-spacing:-.05em;line-height:1.1;margin:.65rem 0 0}
+.board-count{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.board-portrait-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1rem,2.5vw,2.8rem)}
+.board-member{min-width:0;border-bottom:1px solid var(--line);padding-bottom:1.2rem}
+.board-member-photo{position:relative;display:grid;place-items:center;aspect-ratio:4/4.65;background:var(--soft);overflow:hidden;color:var(--accent);font-size:clamp(1.7rem,3vw,3rem);font-weight:650}
+.board-member-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.board-member-arrow{position:absolute;bottom:0;right:0;width:40px;height:40px;display:grid;place-items:center;background:var(--inst-dark);color:#fff;font-size:1.15rem;font-weight:500}
+.board-member-information{padding:1rem 0 0;min-width:0}.board-member-information>p:first-child{font-size:.72rem;font-weight:750;color:var(--accent);line-height:1.5}
+.institution-review .board-member h3{font-size:clamp(1.05rem,1.45vw,1.45rem);line-height:1.28;font-weight:730;letter-spacing:-.025em;margin:.4rem 0 .3rem}
+.board-member-designation{color:var(--muted);font-size:.84rem;line-height:1.55;overflow-wrap:anywhere}
+.board-mandate{background:var(--soft);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:clamp(2rem,6vw,6rem);padding:clamp(3rem,6vw,6rem) var(--inst-gutter);border-block:1px solid var(--line)}
+.board-related{padding:clamp(2rem,4vw,4rem) var(--inst-gutter);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr);gap:2rem}
+.institution-review .board-related h2{font-size:clamp(1.5rem,2.5vw,2.4rem);letter-spacing:-.04em;margin:0}
+.board-related>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.8rem}
+.board-related a{display:flex;justify-content:space-between;gap:1rem;min-height:48px;align-items:center;border-top:1px solid var(--line);font-size:.87rem;font-weight:650;padding:.8rem 0}
+.institution-review a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.institution-review .institution-spread a:focus-visible,.board-chair a:focus-visible{outline-color:#e0c9ff}
+.institution-review [id]{scroll-margin-top:100px}
+@media(max-width:1050px){.board-portrait-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.institution-review .institution-path-label{display:none}.institution-review .institution-spread,.institution-review .institution-story,.board-heading,.board-mandate,.board-related{grid-template-columns:minmax(0,1fr);gap:1.5rem}.institution-review .institution-spread{gap:0;min-height:0}.institution-spread-title{padding:2.6rem var(--inst-gutter);gap:1rem}.institution-review .institution-spread h1,.institution-review .board-heading h1{font-size:clamp(2.5rem,9.6vw,4.4rem)}.institution-spread-photo{aspect-ratio:16/10;min-height:0}.institution-rule{gap:.65rem;font-size:.67rem}.institution-story-rail nav{display:none}.institution-review .institution-story-rail h2{margin-bottom:0}.institution-index{grid-template-columns:1fr;gap:0}.institution-index>a{min-height:0}.board-heading{padding-block:2.2rem}.board-heading-intro p{margin-bottom:.75rem}.board-chair{grid-template-columns:minmax(0,.82fr) minmax(0,1fr);min-height:0}.board-chair-content{padding:1.3rem;justify-content:center}.institution-review .board-chair-content h2{font-size:clamp(1.3rem,4vw,2.15rem);margin:.6rem 0}.board-chair-photo{aspect-ratio:auto;min-height:240px}.board-chair-links{margin-top:.7rem;gap:0}.board-chair-links a{font-size:.75rem;min-height:38px}.board-portrait-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem .85rem}.board-members-heading{align-items:flex-start;flex-wrap:wrap}.board-related>div{grid-template-columns:1fr}}
+@media(max-width:360px){.board-chair{grid-template-columns:1fr}.board-chair-photo{aspect-ratio:4/4;max-height:290px}.board-chair-content{padding:1.4rem}.board-member-arrow{width:32px;height:32px}}

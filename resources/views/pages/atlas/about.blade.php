@@ -29,6 +29,11 @@
         'governance'=>'University governance', 'committees'=>'Institutional committees', 'convocation'=>'University ceremonies',
     };
 @endphp
+@if($page->slug === 'about')
+<div data-about-page="{{ $page->slug }}" class="atlas-about-overview">@include('pages.atlas.partials.institution-overview')</div>
+@elseif($page->slug === 'board-of-trustees')
+<div data-about-page="{{ $page->slug }}" class="atlas-about-governance">@include('pages.atlas.partials.institution-board')</div>
+@else
 <div class="atlas-about atlas-about-{{ $kind }}" data-about-page="{{ $page->slug }}">
     <header class="about-mast {{ $banner && !in_array($kind, ['message', 'governance', 'committees'], true) ? 'about-mast-photo' : 'about-mast-text' }}">
         <div class="about-mast-copy">
@@ -84,4 +89,5 @@
     <nav class="atlas-pad about-related" aria-label="More about NPIUB"><div><span class="small-tag">Explore NPIUB</span><h2>In this section.</h2></div><div class="about-related-links"><a href="/about">About NPIUB ↗</a>@foreach($related->where('slug','!=','about') as $item)<a href="{{ url('/'.$item->slug) }}">{{ $item->title }} ↗</a>@endforeach</div></nav>
     @endif
 </div>
+@endif
 </x-atlas.layout>
