@@ -136,5 +136,5 @@ it('prefers a live count to a number typed once and left', function () {
         ->and($controller)->toContain("Alumnus::where('is_active', true)->count()")
         ->and($controller)->not->toContain('?: 5');
 
-    expect($this->get('/')->getContent())->toContain('Graduates');
+    expect($this->get('/')->getContent())->toContain('Alumni Profiles');
 });

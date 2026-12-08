@@ -723,7 +723,7 @@
                         // What a screen reader hears. The caption if there is one,
                         // then the album's name — never five identical strings,
                         // which is what the single fallback produced.
-                        $gAlt = $img->caption ?: ($album->title ?? 'A photograph from NPIUB');
+                        $gAlt = $img->title ?: ($album->title ?? 'A photograph from NPIUB');
                     @endphp
                     @if ($g)
                         <a href="{{ $gHref }}" class="galx-tile {{ $loop->first ? 'is-latest' : '' }}">
@@ -733,10 +733,10 @@
                             {{-- Only when there is something to say. The fallback printed
                                  "Campus life at NPIUB" under all five photographs,
                                  because not one of them has a caption yet. --}}
-                            @if (filled($img->caption))
+                            @if (filled($img->title))
                                 <span class="galx-cap">
                                     <span class="galx-cap-line"></span>
-                                    {{ $img->caption }}
+                                    {{ $img->title }}
                                 </span>
                             @endif
                         </a>

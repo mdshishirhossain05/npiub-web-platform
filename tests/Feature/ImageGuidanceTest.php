@@ -25,7 +25,8 @@ it('asks for a 4K original where the picture fills a screen', function () {
         ->and($help)->toContain('at least 1920 pixels wide')
         // The reason a bigger file is never wasted, which is what stops
         // somebody helpfully shrinking it first.
-        ->and($help)->toContain('makes its own smaller copies');
+        ->and($help)->toContain('Keep the original camera file unchanged')
+        ->and($help)->toContain('lossless mode retains the source resolution');
 });
 
 it('names the thing that actually made the pictures small', function () {

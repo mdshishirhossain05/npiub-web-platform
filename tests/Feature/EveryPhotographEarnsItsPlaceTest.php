@@ -32,7 +32,7 @@ function anAlbumWithPhotographs(int $count = 4, bool $captions = false): Gallery
     for ($i = 0; $i < $count; $i++) {
         GalleryImage::create([
             'gallery_album_id' => $album->id,
-            'caption' => $captions ? "A caption for photograph {$i}" : null,
+            'title' => $captions ? "A caption for photograph {$i}" : null,
         ]);
     }
 
@@ -63,8 +63,8 @@ it('prints no caption when the photograph has none', function () {
     // different photographs is worse than four photographs with no line.
     $view = file_get_contents(resource_path('views/pages/home.blade.php'));
 
-    expect($view)->not->toContain("\$img->caption ?: 'Campus life at NPIUB'")
-        ->and($view)->toContain('@if (filled($img->caption))');
+    expect($view)->not->toContain("\$img->title ?: 'Campus life at NPIUB'")
+        ->and($view)->toContain('@if (filled($img->title))');
 });
 
 it('gives a screen reader something different to hear for each one', function () {
@@ -77,14 +77,14 @@ it('gives a screen reader something different to hear for each one', function ()
     // back by the fix. Checked against the migration before pushing.
     $view = file_get_contents(resource_path('views/pages/home.blade.php'));
 
-    expect($view)->toContain("\$gAlt = \$img->caption ?: (\$album->title ?? 'A photograph from NPIUB');")
-        ->and($view)->not->toContain("alt=\"{{ \$img->caption ?? 'NPIUB campus' }}\"");
+    expect($view)->toContain("\$gAlt = \$img->title ?: (\$album->title ?? 'A photograph from NPIUB');")
+        ->and($view)->not->toContain("alt=\"{{ \$img->title ?? 'NPIUB campus' }}\"");
 });
 
 it('asks for the albums in one query rather than one per tile', function () {
     $controller = file_get_contents(app_path('Http/Controllers/HomeController.php'));
 
-    expect($controller)->toContain("GalleryImage::query()->with('album')");
+    expect($controller)->toContain("->with(['album', 'media'])->latest('id')");
 });
 
 it('gives the feature a different shape from the rest, not just a bigger one', function () {

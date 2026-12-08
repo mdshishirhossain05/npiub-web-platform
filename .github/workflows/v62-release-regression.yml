@@ -1,0 +1,91 @@
+name: V6.2 release regression
+on:
+  push:
+    branches: ['feature/lossless-media-engine']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  complete-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: testing
+      ATLAS_EXPERIENCE: 'false'
+      LOSSLESS_MEDIA_AUTOMATIC: 'false'
+      LOSSLESS_MEDIA_DELIVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd, exif, bcmath, intl, zip, pdo_sqlite, pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y libjpeg-turbo-progs
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund
+      - run: npm run typecheck && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: ./vendor/bin/pest
+      - name: Code style and static analysis
+        if: ${{ !cancelled() }}
+        run: |
+          result=0
+          ./vendor/bin/pint --test -v || result=1
+          php -d memory_limit=1G ./vendor/bin/phpstan analyse --no-progress || result=1
+          exit "$result"
+  mysql-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-ci-root
+          MYSQL_DATABASE: npiub_review
+          MYSQL_USER: review
+          MYSQL_PASSWORD: disposable-ci-review
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      APP_ENV: local
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: npiub_review
+      DB_USERNAME: review
+      DB_PASSWORD: disposable-ci-review
+      DB_CHARSET: utf8mb4
+      DB_COLLATION: utf8mb4_unicode_ci
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      LOSSLESS_MEDIA_AUTOMATIC: 'false'
+      LOSSLESS_MEDIA_DELIVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd, exif, bcmath, intl, zip, pdo_mysql
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Rehearse pre-editorial MySQL schema and additive upgrade
+        run: |
+          php artisan migrate --force
+          php scripts/rehearse-editorial-migration.php
+          php artisan npiub:database-review

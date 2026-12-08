@@ -148,3 +148,18 @@ it('keeps users without a role out of the panel entirely', function () {
 
     expect($user->canAccessPanel(filament()->getPanel('admin')))->toBeFalse();
 });
+
+
+it('limits institution-wide media review statistics to active owners and super admins', function () {
+    $this->actingAs(makeUser('super_admin'));
+    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeTrue();
+
+    $this->actingAs(makeUser('editor'));
+    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+
+    $this->actingAs(makeUser('admin'));
+    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+
+    $this->actingAs(makeUser('department_admin'));
+    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+});
