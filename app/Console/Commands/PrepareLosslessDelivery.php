@@ -28,7 +28,7 @@ final class PrepareLosslessDelivery extends Command
             $media = Media::query()->findOrFail($id);
             if ($media->disk !== 'public' || ! MediaDisk::isServedToTheWeb('public')
                 || ! in_array($media->mime_type, ['image/jpeg', 'image/png'], true)
-                || ! is_string($media->uuid) || $media->uuid === '') {
+                || ! filled($media->uuid)) {
                 $this->error('Only reviewed public JPEG/PNG records with a UUID are eligible.');
                 return self::FAILURE;
             }

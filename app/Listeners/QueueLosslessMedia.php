@@ -20,7 +20,7 @@ final class QueueLosslessMedia
 
         $media = $event->media;
         if (! in_array($media->mime_type, ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'], true)
-            || ! is_string($media->uuid) || $media->uuid === ''
+            || ! filled($media->uuid)
             || ! $media->getKey()) {
             return;
         }

@@ -18,7 +18,7 @@ final class LosslessMediaDelivery
         }
         $m = $media->getCustomProperty(self::KEY);
         if (! is_array($m) || ($m['status'] ?? null) !== 'optimized'
-            || ($m['uuid'] ?? null) !== $media->uuid || ! is_string($media->uuid) || $media->uuid === ''
+            || ($m['uuid'] ?? null) !== $media->uuid || ! filled($media->uuid)
             || ($m['path'] ?? null) !== $media->getPathRelativeToRoot()
             || ($m['mime'] ?? null) !== $media->mime_type
             || ($m['original_bytes'] ?? null) !== (int) $media->size

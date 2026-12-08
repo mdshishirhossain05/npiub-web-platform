@@ -158,8 +158,15 @@ class PreflightCheck extends Command
                 '/', '/academics', '/faculty', '/faculty/deans', '/administration', '/notices', '/news',
                 '/events', '/research', '/alumni', '/galleries', '/downloads', '/contact', '/admissions',
                 '/search', '/academic-calendar', '/tuition-fees', '/financial-aid',
-                '/admission-undergraduate', '/admission-graduate', '/navigation/pages', '/navigation/directory',
+                '/navigation/pages', '/navigation/directory',
             ];
+
+            // These detail routes require a published CMS page.
+            foreach (['admission-undergraduate', 'admission-graduate'] as $slug) {
+                if (! Page::query()->where('slug', $slug)->where('is_published', true)->exists()) {
+                    $this->gaps[] = '/'.$slug.' — admission information is not published';
+                }
+            }
 
             foreach ($fixed as $path) {
                 $this->visit($http, $path, 'section page');
