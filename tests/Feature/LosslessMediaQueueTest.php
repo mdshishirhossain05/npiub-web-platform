@@ -29,7 +29,8 @@ it('queues eligible images after commit on a dedicated database queue', function
         'queue.connections.database.retry_after' => 90,
         'queue.default' => 'sync',
     ]);
-    app(QueueLosslessMedia::class)->handle(losslessUploadEvent());
+    event(losslessUploadEvent());
+    Bus::assertDispatchedTimes(ProcessUploadedLosslessMedia::class, 1);
     Bus::assertDispatched(ProcessUploadedLosslessMedia::class, fn ($job) =>
         $job->mediaId === 123 && $job->connection === 'database'
         && $job->queue === 'lossless-media' && $job->afterCommit === true

@@ -65,10 +65,6 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(User::class, UserPolicy::class);
 
-        Event::listen(
-            \Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent::class,
-            \App\Listeners\QueueLosslessMedia::class,
-        );
 
         // A department editor's records always belong to their own department,
         // whatever the submitted form says. Locking the field in the interface
