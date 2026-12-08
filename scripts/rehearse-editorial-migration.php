@@ -1,15 +1,15 @@
 <?php
 
-// Disposable MySQL CI rehearsal only. Never run on production or a real backup.
-require __DIR__.'/../vendor/autoload.php';
-$app = require __DIR__.'/../bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-
 use App\Models\Page;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+
+// Disposable MySQL CI rehearsal only. Never run on production or a real backup.
+require __DIR__.'/../vendor/autoload.php';
+$app = require __DIR__.'/../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 if (getenv('GITHUB_ACTIONS') !== 'true' || config('database.default') !== 'mysql'
     || config('database.connections.mysql.database') !== 'npiub_review'
