@@ -35,3 +35,7 @@ for(const wall of document.querySelectorAll('[data-atlas-gallery],#department-ga
  dialog.append(foot);document.body.append(dialog);dialog.addEventListener('close',()=>trigger?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)})
  links.forEach((link,i)=>link.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();trigger=link;active=i;render();dialog.showModal()}))
 }
+
+// Keep the complete server-rendered roster available without JavaScript.
+const directoryControls=document.getElementById('board-directory-controls')
+if(directoryControls)import('./atlas/AtlasBoardSearch.vue').then(({default:BoardSearch})=>createApp(BoardSearch).mount(directoryControls))
