@@ -3,11 +3,13 @@
 // Disposable MySQL CI rehearsal only. Never run on production or a real backup.
 require __DIR__.'/../vendor/autoload.php';
 $app = require __DIR__.'/../bootstrap/app.php';
-$app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
+use App\Models\Page;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Artisan;
 
 if (getenv('GITHUB_ACTIONS') !== 'true' || config('database.default') !== 'mysql'
     || config('database.connections.mysql.database') !== 'npiub_review'
@@ -17,7 +19,7 @@ if (getenv('GITHUB_ACTIONS') !== 'true' || config('database.default') !== 'mysql
 
 $name = '2026_11_26_000001_add_public_editorial_fields';
 $migration = require database_path('migrations/'.$name.'.php');
-$page = \App\Models\Page::create([
+$page = Page::create([
     'title' => 'সিনথেটিক পরীক্ষার পৃষ্ঠা',
     'slug' => 'synthetic-mysql-upgrade',
     'is_published' => true,

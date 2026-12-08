@@ -1,10 +1,10 @@
 <?php
 
+use App\Filament\Widgets\MediaReviewStats;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryImage;
 use App\Models\SiteSetting;
 use App\Support\MediaReviewSummary;
-use App\Filament\Widgets\MediaReviewStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

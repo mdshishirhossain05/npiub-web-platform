@@ -33,8 +33,7 @@ it('queues eligible images after commit on a dedicated database queue', function
     $this->mock(LosslessMediaStorage::class)->shouldReceive('snapshot')->once()->andReturn(str_repeat('a', 64));
     event(losslessUploadEvent());
     Bus::assertDispatchedTimes(ProcessUploadedLosslessMedia::class, 1);
-    Bus::assertDispatched(ProcessUploadedLosslessMedia::class, fn ($job) =>
-        $job->mediaId === 123 && $job->originalSha256 === str_repeat('a', 64) && $job->connection === 'database'
+    Bus::assertDispatched(ProcessUploadedLosslessMedia::class, fn ($job) => $job->mediaId === 123 && $job->originalSha256 === str_repeat('a', 64) && $job->connection === 'database'
         && $job->queue === 'lossless-media' && $job->afterCommit === true
         && $job->timeout < 90);
 });

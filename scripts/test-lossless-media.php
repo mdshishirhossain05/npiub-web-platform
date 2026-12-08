@@ -4,6 +4,7 @@ require __DIR__.'/../vendor/autoload.php';
 
 use App\Support\JpegLosslessOptimizer as Jpeg;
 use App\Support\OriginalMediaArchive as Archive;
+use Symfony\Component\Process\Process;
 
 function checkMedia(bool $condition, string $label): void
 {
@@ -41,7 +42,7 @@ try {
         }
     }
     file_put_contents($dir.'/fixture.ppm', $ppm);
-    $encoder = new \Symfony\Component\Process\Process([
+    $encoder = new Process([
         'cjpeg', '-quality', '90', '-outfile', $dir.'/fixture.jpg', $dir.'/fixture.ppm',
     ]);
     $encoder->setTimeout(15);
@@ -85,7 +86,7 @@ try {
         fwrite($ppmHandle, $row);
     }
     fclose($ppmHandle);
-    $encoder = new \Symfony\Component\Process\Process([
+    $encoder = new Process([
         'cjpeg', '-quality', '95', '-outfile', $dir.'/camera.jpg', $dir.'/camera.ppm',
     ]);
     $encoder->setTimeout(30);

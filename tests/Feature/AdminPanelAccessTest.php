@@ -9,6 +9,7 @@ use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Notices\NoticeResource;
 use App\Filament\Resources\Sliders\SliderResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\MediaReviewStats;
 use App\Models\Department;
 use App\Models\Person;
 use App\Models\User;
@@ -149,17 +150,16 @@ it('keeps users without a role out of the panel entirely', function () {
     expect($user->canAccessPanel(filament()->getPanel('admin')))->toBeFalse();
 });
 
-
 it('limits institution-wide media review statistics to active owners and super admins', function () {
     $this->actingAs(makeUser('super_admin'));
-    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeTrue();
+    expect(MediaReviewStats::canView())->toBeTrue();
 
     $this->actingAs(makeUser('editor'));
-    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+    expect(MediaReviewStats::canView())->toBeFalse();
 
     $this->actingAs(makeUser('admin'));
-    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+    expect(MediaReviewStats::canView())->toBeFalse();
 
     $this->actingAs(makeUser('department_admin'));
-    expect(\App\Filament\Widgets\MediaReviewStats::canView())->toBeFalse();
+    expect(MediaReviewStats::canView())->toBeFalse();
 });

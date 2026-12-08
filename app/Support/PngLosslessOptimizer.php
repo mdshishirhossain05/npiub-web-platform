@@ -6,7 +6,9 @@ namespace App\Support;
 final class PngLosslessOptimizer
 {
     private const SIGNATURE = "\x89PNG\r\n\x1a\n";
+
     private const MAX_FILE = 12 * 1024 * 1024;
+
     private const MAX_RAW = 32 * 1024 * 1024;
 
     /** Return a strictly smaller verified copy, or null (serve original). */

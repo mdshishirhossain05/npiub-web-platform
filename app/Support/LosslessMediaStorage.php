@@ -36,6 +36,7 @@ class LosslessMediaStorage
     public function process(string $sha): array
     {
         $originals = $this->archive('originals');
+
         return (new LosslessMediaPipeline($originals, $this->archive('derivatives')))
             ->process($originals->read($sha));
     }

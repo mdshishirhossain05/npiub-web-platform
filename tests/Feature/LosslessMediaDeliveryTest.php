@@ -1,8 +1,8 @@
 <?php
 
+use App\Models\Person;
 use App\Support\LosslessMediaDelivery as Delivery;
 use App\Support\LosslessMediaStorage;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -16,7 +16,7 @@ function deliveryFixture(): Media
 {
     $media = new Media;
     $media->forceFill([
-        'model_type' => App\Models\Person::class, 'model_id' => 1,
+        'model_type' => Person::class, 'model_id' => 1,
         'uuid' => '59395f00-608d-49df-bbf0-60501505086a',
         'collection_name' => 'photo', 'name' => 'test', 'file_name' => 'test.png',
         'mime_type' => 'image/png', 'disk' => 'public', 'conversions_disk' => 'public',

@@ -32,6 +32,7 @@ final class PrepareLosslessDelivery extends Command
                 || ! in_array($media->mime_type, ['image/jpeg', 'image/png'], true)
                 || ! filled($media->uuid)) {
                 $this->error('Only reviewed public JPEG/PNG records with a UUID are eligible.');
+
                 return self::FAILURE;
             }
 

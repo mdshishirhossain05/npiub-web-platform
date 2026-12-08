@@ -12,6 +12,7 @@ use Throwable;
 final class JpegLosslessOptimizer
 {
     private const MAX_BYTES = 12 * 1024 * 1024;
+
     // A 6000 × 4000 camera JPEG is 24 MP. Keep the decoder's temporary
     // PNM output bounded (at most 96 MB per RGB file) and retain timeouts.
     private const MAX_PIXELS = 32_000_000;
@@ -105,22 +106,22 @@ final class JpegLosslessOptimizer
             $data = substr($bytes, $p + 2, $len - 2);
             $p += $len;
 
-            if ($marker >= 0xe0 && $marker <= 0xef) {
+            if ($marker >= 0xE0 && $marker <= 0xEF) {
                 $known = match ($marker) {
-                    0xe0 => str_starts_with($data, "JFIF\0") || str_starts_with($data, "JFXX\0"),
-                    0xe1 => str_starts_with($data, "Exif\0\0") || str_starts_with($data, "http://ns.adobe.com/xap/1.0/\0") || str_starts_with($data, "http://ns.adobe.com/xmp/extension/\0"),
-                    0xe2 => str_starts_with($data, "ICC_PROFILE\0"),
-                    0xed => str_starts_with($data, "Photoshop 3.0\0"),
-                    0xee => str_starts_with($data, 'Adobe'),
+                    0xE0 => str_starts_with($data, "JFIF\0") || str_starts_with($data, "JFXX\0"),
+                    0xE1 => str_starts_with($data, "Exif\0\0") || str_starts_with($data, "http://ns.adobe.com/xap/1.0/\0") || str_starts_with($data, "http://ns.adobe.com/xmp/extension/\0"),
+                    0xE2 => str_starts_with($data, "ICC_PROFILE\0"),
+                    0xED => str_starts_with($data, "Photoshop 3.0\0"),
+                    0xEE => str_starts_with($data, 'Adobe'),
                     default => false,
                 };
                 if (! $known) {
                     return null;
                 }
                 $metadata[] = [$marker, $data];
-            } elseif ($marker === 0xfe) {
+            } elseif ($marker === 0xFE) {
                 $metadata[] = [$marker, $data];
-            } elseif ($marker === 0xc0) {
+            } elseif ($marker === 0xC0) {
                 if ($frame !== null || strlen($data) < 6 || ord($data[0]) !== 8) {
                     return null;
                 }
@@ -131,7 +132,7 @@ final class JpegLosslessOptimizer
                     return null;
                 }
                 $frame = $data;
-            } elseif ($marker === 0xda) {
+            } elseif ($marker === 0xDA) {
                 if ($frame === null || strlen($data) !== 4 + 2 * $components || ord($data[0]) !== $components) {
                     return null;
                 }
@@ -149,16 +150,16 @@ final class JpegLosslessOptimizer
                         return null;
                     }
                     $m = ord($bytes[$p++]);
-                    if ($m === 0xd9) {
+                    if ($m === 0xD9) {
                         return $p === $n ? [$frame, $data, $metadata] : null;
                     }
-                    if ($m !== 0 && ($m < 0xd0 || $m > 0xd7)) {
+                    if ($m !== 0 && ($m < 0xD0 || $m > 0xD7)) {
                         return null;
                     }
                 }
 
                 return null;
-            } elseif (! in_array($marker, [0xdb, 0xc4, 0xdd], true)) {
+            } elseif (! in_array($marker, [0xDB, 0xC4, 0xDD], true)) {
                 return null;
             }
         }
