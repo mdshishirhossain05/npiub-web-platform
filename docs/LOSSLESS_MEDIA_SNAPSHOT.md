@@ -1,0 +1,3 @@
+# Original snapshot before queue
+
+Opt-in automatic processing is still disabled by default. The media-added listener makes a bounded SHA-256 snapshot of the stored file before dispatching the dedicated job. The job uses the verified private archive bytes rather than the CMS file. A failed snapshot is reported and no job is scheduled. This is not a guarantee of all upload-time preservation: a failed snapshot leaves the existing upload usable, and the event occurs after the media library accepts a file. No public file, CMS record, route, or media delivery is changed. Test on persistent isolated storage before enabling; never activate with old serialized jobs from previous development versions. Keep independent backups.

@@ -5,9 +5,7 @@ namespace App\Jobs;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Support\Facades\Artisan;
-use RuntimeException;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use App\Support\LosslessMediaStorage;
 
 final class ProcessUploadedLosslessMedia implements ShouldQueue
 {
@@ -21,24 +19,18 @@ final class ProcessUploadedLosslessMedia implements ShouldQueue
     public function __construct(
         public readonly int $mediaId,
         public readonly string $mediaUuid,
+        public readonly string $originalSha256,
     ) {
         $this->onConnection('database')->onQueue('lossless-media')->afterCommit();
     }
 
-    public function handle(): void
+    public function handle(LosslessMediaStorage $storage): void
     {
         // Recheck the kill switch when a queued job starts.
         if (! config('lossless-media.automatic')) {
             return;
         }
 
-        $media = Media::query()->find($this->mediaId);
-        if (! $media || $media->uuid !== $this->mediaUuid) {
-            return;
-        }
-
-        if (Artisan::call('media:lossless-process', ['id' => $this->mediaId, '--write' => true]) !== 0) {
-            throw new RuntimeException('Lossless media preparation failed.');
-        }
+        $storage->process($this->originalSha256);
     }
 }

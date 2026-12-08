@@ -26,3 +26,4 @@ jobs:
       - run: php -l app/Support/LosslessMediaPipeline.php && php -l app/Console/Commands/ProcessLosslessMedia.php
       - run: php scripts/test-lossless-pipeline.php
       - run: ./vendor/bin/pest tests/Feature/LosslessMediaQueueTest.php
+      - run: php -l app/Support/LosslessMediaStorage.php

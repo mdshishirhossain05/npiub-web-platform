@@ -68,6 +68,22 @@ final class OriginalMediaArchive
         }
     }
 
+    /** Read a bounded original and verify the exact returned bytes. */
+    public function read(string $sha): string
+    {
+        $path = $this->path($sha);
+        if (! is_file($path) || is_link($path)) {
+            throw new RuntimeException('Original archive object is missing.');
+        }
+        $bytes = @file_get_contents($path, false, null, 0, 12 * 1024 * 1024 + 1);
+        if (! is_string($bytes) || strlen($bytes) > 12 * 1024 * 1024
+            || ! hash_equals($sha, hash('sha256', $bytes))) {
+            throw new RuntimeException('Original archive object failed integrity verification.');
+        }
+
+        return $bytes;
+    }
+
     public function verify(string $sha): bool
     {
         $path = $this->path($sha);

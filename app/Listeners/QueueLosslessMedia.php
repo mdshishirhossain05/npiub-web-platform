@@ -3,12 +3,15 @@
 namespace App\Listeners;
 
 use App\Jobs\ProcessUploadedLosslessMedia;
+use App\Support\LosslessMediaStorage;
 use Illuminate\Support\Facades\Bus;
 use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
 use Throwable;
 
 final class QueueLosslessMedia
 {
+    public function __construct(private readonly LosslessMediaStorage $storage) {}
+
     public function handle(MediaHasBeenAddedEvent $event): void
     {
         if (! config('lossless-media.automatic')) {
@@ -30,9 +33,11 @@ final class QueueLosslessMedia
         }
 
         try {
-            Bus::dispatch(new ProcessUploadedLosslessMedia((int) $media->getKey(), $media->uuid));
+            $sha = $this->storage->snapshot($media);
+            Bus::dispatch(new ProcessUploadedLosslessMedia((int) $media->getKey(), $media->uuid, $sha));
         } catch (Throwable $e) {
-            // Existing upload behaviour must survive an unavailable queue.
+            // Do not schedule unarchived media. Existing uploads remain usable;
+            // failure is reported and requires operator reconciliation.
             report($e);
         }
     }
