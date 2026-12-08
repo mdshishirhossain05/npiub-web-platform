@@ -34,15 +34,16 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
     if(path!=='/'&&await page.locator('.atlas-cover-person .atlas-cover-photo').count())assert.ok(await page.locator('.atlas-cover-person .atlas-cover-photo img').count(),'Profile portrait missing');
     if(['/tuition-fees','/financial-aid'].includes(path)){const links=await page.locator('.atlas-fee-jump a').count();const sheets=await page.locator('.atlas-fee-sheet[id]').count();assert.equal(links,sheets,'Fee navigation parity');}
     if(path==='/academic-calendar')assert.equal(await page.locator('.atlas-calendar-events article').count(),await page.locator('.atlas-calendar-date').count(),'Calendar event parity');
-    for(const width of [1440,390]){
+    for(const width of [1440,1024,768,390]){
       await page.setViewportSize({width,height:900});
       await page.evaluate(()=>document.fonts.ready);
       const report=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:document.documentElement.clientWidth,missing:[...document.querySelectorAll('#main a[href^="#"]')].map(a=>a.getAttribute('href')).filter(x=>x&&x.length>1&&!document.getElementById(decodeURIComponent(x.slice(1))))}));
       if(report.scroll>report.view+2)row.failures.push('Overflow '+width+': '+(report.scroll-report.view));
       if(width===1440&&report.missing.length)row.failures.push('Missing internal anchors: '+[...new Set(report.missing)].join(', '));
-      if(take)await page.screenshot({path:dir+'/'+key.replace(/[^a-z0-9-]/gi,'-')+'-'+width+'.png',fullPage:true,timeout:15000});
+      if(take&&[1440,390].includes(width))await page.screenshot({path:dir+'/'+key.replace(/[^a-z0-9-]/gi,'-')+'-'+width+'.png',fullPage:true,timeout:15000});
       if(width===390&&report.scroll>report.view+2)console.log('OVERFLOW_DETAIL',path,await page.evaluate(()=>[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+2&&e.getBoundingClientRect().width>0).slice(0,12).map(e=>({tag:e.tagName,cls:String(e.className),right:e.getBoundingClientRect().right}))));
     }
+    row.resources=await page.evaluate(()=>{const sameOrigin=performance.getEntriesByType('resource').filter(e=>new URL(e.name,location.href).origin===location.origin);const nav=performance.getEntriesByType('navigation')[0];return {documentResponseMs:nav?Math.round(nav.responseEnd-nav.startTime):null,observedResourceCount:sameOrigin.length,observedTransferBytes:sameOrigin.reduce((sum,e)=>sum+(e.transferSize||0),0),imageRequests:sameOrigin.filter(e=>e.initiatorType==='img').length};});
     captured.add(key);
     if(errors.length)row.failures.push('JS: '+errors.join('; '));
   }catch(e){row.failures.push(String(e.message||e).slice(0,700))}
