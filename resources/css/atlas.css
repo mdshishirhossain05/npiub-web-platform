@@ -655,3 +655,65 @@
 .atlas-home .fact-grid>div{overflow-wrap:anywhere}
 .atlas-home .credential-band>div,.atlas-home .research-row h3,.atlas-home .research-row p,.atlas-home .identity-copy,.atlas-home .leaders-grid h3,.atlas-home .leaders-grid p{overflow-wrap:anywhere}
 .atlas-home .update-tabs button{min-width:0}
+
+/* Correct intrinsic aspect-ratio transfer on the Welcome photograph at small widths.
+   The min-height plus aspect-ratio previously resolved to 400px even at 320px. */
+@media(max-width:767px){.atlas-home .atlas-identity figure{width:100%;max-width:100%;min-width:0;min-height:0;aspect-ratio:16/10}}
+/* Review-only photographic exhibition: not a carousel, bento, or numbered grid. */
+.atlas-home .atlas-exhibition{--exhibit-ground:#f1ece5;--exhibit-ink:#30243d;--exhibit-muted:#65586c;background:var(--exhibit-ground);color:var(--exhibit-ink);padding:clamp(2.75rem,5.8vw,6rem) 4vw;min-width:0}
+.atlas-home .exhibition-masthead{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.55fr);gap:2rem;align-items:end;padding-bottom:clamp(1.5rem,3vw,3rem)}
+.atlas-home .exhibition-mast-copy .small-tag{color:#6842a5;letter-spacing:.16em}
+.atlas-home .exhibition-mast-copy h2{font-size:clamp(3rem,7.8vw,8.8rem);line-height:.94;letter-spacing:-.078em;font-weight:750;margin:1rem 0 0;max-width:none;text-wrap:initial}
+.atlas-home .exhibition-mast-copy h2 span{color:#6842a5}
+.atlas-home .exhibition-mast-aside{border-top:1px solid #c7bacd;padding-top:1rem}
+.atlas-home .exhibition-mast-aside p{font-size:clamp(.88rem,1.2vw,1.1rem);line-height:1.65;max-width:26ch;color:var(--exhibit-muted)}
+.atlas-home .exhibition-mast-aside a,.atlas-home .exhibition-edition a{display:inline-flex;align-items:center;gap:.65rem;font-weight:750;font-size:.83rem;min-height:44px;border-bottom:1px solid currentColor;margin-top:.5rem}
+.atlas-home .exhibition-wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,11%);gap:clamp(.8rem,2vw,2rem);min-width:0}
+.atlas-home .exhibition-hero{grid-column:1;margin:0}
+.atlas-home .exhibition-photo{display:block;position:relative;width:100%;padding:0;border:0;background:#d6cbd8;overflow:hidden;text-align:left;min-width:0}
+.atlas-home .exhibition-photo img{width:100%;height:auto;display:block;transition:transform .6s cubic-bezier(.2,.65,.3,1)}
+.atlas-home .exhibition-hero .exhibition-photo img{aspect-ratio:2.25;object-fit:cover;object-position:center 42%}
+.atlas-home .exhibition-photo:hover img{transform:scale(1.025)}
+.atlas-home .exhibition-enlarge{position:absolute;bottom:1rem;right:1rem;background:#30243de6;color:#fff;width:44px;height:44px;border:1px solid #ffffff85;display:grid;place-items:center;border-radius:50%}
+.atlas-home .exhibition-wall figure figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding-top:.65rem;color:var(--exhibit-muted);font-size:.76rem;border-top:1px solid #c7bacd}
+.atlas-home .exhibition-wall figure figcaption span{color:var(--exhibit-ink);font-weight:700}
+.atlas-home .exhibition-wall figure figcaption small{font-size:.71rem;text-align:right}
+.atlas-home .exhibition-margin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;writing-mode:vertical-rl;font-size:.72rem;letter-spacing:.17em;font-weight:750;color:#6842a5}
+.atlas-home .exhibition-rule{height:clamp(3rem,9vw,9rem);width:1px;background:#b7a2c9}
+.atlas-home .exhibition-pair{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.65fr);gap:clamp(1.25rem,5vw,6rem);align-items:start;margin:clamp(1rem,3vw,3rem) 0 0 clamp(0px,8vw,140px)}
+.atlas-home .exhibition-procession{margin:0;align-self:end}
+.atlas-home .exhibition-procession .exhibition-photo img{aspect-ratio:4/3;object-fit:cover}
+.atlas-home .exhibition-side{min-width:0}
+.atlas-home .exhibition-edition{padding:.5rem 0 clamp(1rem,3vw,2.7rem)}
+.atlas-home .exhibition-edition>span{font-size:.74rem;color:#6842a5;font-weight:750}
+.atlas-home .exhibition-edition h3{font-size:clamp(1.7rem,3vw,3.5rem);letter-spacing:-.055em;line-height:1.06;font-weight:750;margin:.6rem 0}
+.atlas-home .exhibition-ceremony{margin:0}
+.atlas-home .exhibition-ceremony .exhibition-photo img{aspect-ratio:3/2;object-fit:cover}
+.atlas-home .exhibition-bottom{border-top:1px solid #c7bacd;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;margin-top:clamp(1.6rem,4vw,4rem);padding-top:1rem}
+.atlas-home .exhibition-bottom>span{font-size:.75rem;color:var(--exhibit-muted)}
+.atlas-home .exhibition-bottom a{display:inline-flex;align-items:center;gap:1rem;font-size:1rem;font-weight:750;min-height:44px}
+.atlas-home .exhibition-bottom a svg{flex-shrink:0}
+.atlas-home .exhibition-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1200px);max-width:94vw;max-height:92dvh;background:#251d30;color:#fff;border:1px solid #b7a2c9;padding:clamp(.8rem,2vw,1.8rem);overflow:auto}
+.atlas-home .exhibition-dialog::backdrop{background:#211a2ade}
+.atlas-home .exhibition-dialog-head,.atlas-home .exhibition-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.65rem 0}
+.atlas-home .exhibition-dialog-head span{font-size:.8rem;color:#e7def7}
+.atlas-home .exhibition-dialog button{width:44px;height:44px;border:1px solid #ffffff80;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.atlas-home .exhibition-dialog-photo{width:100%;max-height:62dvh;object-fit:contain;background:#1c1624}
+.atlas-home .exhibition-dialog-foot strong{display:block;font-size:1.1rem}
+.atlas-home .exhibition-dialog-foot p,.atlas-home .exhibition-dialog-foot a{font-size:.8rem;color:#e7def7}
+.atlas-home .exhibition-dialog-foot a{display:inline-flex;gap:.4rem;align-items:center;min-height:44px}
+.atlas-home .exhibition-viewer-nav{display:flex;gap:.6rem}
+@media(max-width:767px){
+.atlas-home .exhibition-masthead{grid-template-columns:minmax(0,1fr);gap:1rem}
+.atlas-home .exhibition-mast-copy h2{font-size:clamp(3rem,12vw,5rem)}
+.atlas-home .exhibition-mast-aside{max-width:100%}
+.atlas-home .exhibition-wall{grid-template-columns:minmax(0,1fr)}
+.atlas-home .exhibition-margin{grid-column:1;writing-mode:horizontal-tb;flex-direction:row;justify-content:flex-start;font-size:.65rem;gap:.7rem}
+.atlas-home .exhibition-rule{width:3rem;height:1px}
+.atlas-home .exhibition-hero .exhibition-photo img{aspect-ratio:4/3}
+.atlas-home .exhibition-pair{grid-template-columns:minmax(0,1fr);margin:0;gap:1.6rem}
+.atlas-home .exhibition-side{padding-left:12%}
+.atlas-home .exhibition-bottom{flex-direction:column;align-items:flex-start;gap:.45rem}
+.atlas-home .exhibition-wall figure figcaption{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.atlas-home .exhibition-photo img{transition:none}}
