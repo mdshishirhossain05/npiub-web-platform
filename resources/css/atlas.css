@@ -578,3 +578,80 @@
 
 .atlas-home .filmstrip-window{scroll-padding-inline:0}
 .atlas-home .alumni-nearby:has(>button:only-child){grid-template-rows:1fr}
+
+/* V5.2: four equal interaction states, twin alumni stories, editorial contact sheet. */
+.atlas-home .atlas-gateway .gateway-item:nth-child(n):is(:hover,:focus-visible){border-color:#6842a5;box-shadow:inset 0 0 0 1px #6842a5;z-index:1}
+.atlas-dark.atlas-home .atlas-gateway .gateway-item:nth-child(n+3):is(:hover,:focus-visible){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.atlas-home .atlas-gateway .gateway-item .gateway-icon{transition:transform .2s ease}
+.atlas-home .atlas-gateway .gateway-item:is(:hover,:focus-visible) .gateway-icon{transform:translateY(-2px)}
+.atlas-home .alumni-stage.alumni-duet{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,1.8vw,1.8rem);align-items:stretch}
+.atlas-home .alumni-stage.alumni-duet.alumni-single{grid-template-columns:minmax(0,1fr)}
+.atlas-home .alumni-duet .alumni-story-card{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-height:clamp(350px,27vw,510px)}
+.atlas-home .alumni-duet .alumni-feature-copy{padding:clamp(1.15rem,2.1vw,2.35rem);justify-content:flex-start;gap:.6rem}
+.atlas-home .alumni-duet .alumni-quote-icon{margin-top:.25rem}
+.atlas-home .alumni-duet blockquote{font-size:clamp(1.05rem,1.35vw,1.5rem);line-height:1.5;margin:0 0 .5rem}
+.atlas-home .alumni-person{margin-top:auto}
+.atlas-home .alumni-person h3{font-size:clamp(1.1rem,1.45vw,1.6rem)}
+.atlas-home .alumni-duet .alumni-story-link{margin-top:.6rem}
+.atlas-home .alumni-feature-portrait img{transition:transform .35s ease}
+.atlas-home .alumni-feature-portrait{overflow:hidden}
+.atlas-home .alumni-feature-portrait:hover img{transform:scale(1.035)}
+.atlas-home .atlas-gallery{background:#352448;color:#fff;padding-inline:4vw}
+.atlas-home .atlas-gallery .section-top{padding-inline:0}
+.atlas-home .campus-editorial{min-width:0}
+.atlas-home .campus-editorial-stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,.75vw,14px);height:clamp(390px,33vw,640px)}
+.atlas-home .moment-frame{position:relative;isolation:isolate;overflow:hidden;min-height:0;min-width:0;background:#271c37}
+.atlas-home .moment-lead{grid-row:span 2}
+.atlas-home .moments-count-1{grid-template-columns:minmax(0,1fr)}
+.atlas-home .moments-count-2 .moment-frame{grid-row:span 2}
+.atlas-home .moment-frame img,.atlas-home .moment-thumb-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.65,.3,1)}
+.atlas-home .moment-frame:is(:hover,:focus-visible) img,.atlas-home .moment-thumbnail:is(:hover,:focus-visible) img{transform:scale(1.045)}
+.atlas-home .moment-index{position:absolute;top:clamp(.6rem,1vw,1rem);left:clamp(.6rem,1vw,1rem);background:#251d30e8;color:#fff;padding:.4rem .6rem;font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.atlas-home .moment-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:clamp(2rem,5vw,6rem) clamp(.9rem,1.7vw,2rem) clamp(.9rem,1.5vw,1.8rem);background:linear-gradient(transparent,#211a2aee);color:#fff}
+.atlas-home .moment-caption>span:first-child{min-width:0}
+.atlas-home .moment-caption small{display:block;color:#eee0ff;font-size:.68rem;letter-spacing:.12em;font-weight:700;margin-bottom:.55rem}
+.atlas-home .moment-caption strong{display:block;font-size:clamp(1rem,1.45vw,1.6rem);line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+.atlas-home .moment-lead .moment-caption strong{font-size:clamp(1.35rem,2.5vw,2.8rem);letter-spacing:-.035em}
+.atlas-home .moment-arrow{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border:1px solid #ffffffa0;border-radius:50%;transition:background .2s,color .2s}
+.atlas-home .moment-frame:is(:hover,:focus-visible) .moment-arrow{background:#fff;color:#352448}
+.atlas-home .moments-contact-sheet{margin-top:clamp(1.2rem,2.5vw,2.5rem)}
+.atlas-home .moments-sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid #ffffff45;padding:.9rem 0;font-size:.77rem;color:#e7def7}
+.atlas-home .moments-sheet-heading .small-tag{color:#e7def7}
+.atlas-home .moments-sheet-grid{display:grid;grid-template-columns:repeat(var(--moment-columns),minmax(0,1fr));gap:clamp(.6rem,.9vw,1rem)}
+.atlas-home .moment-thumbnail{display:flex;flex-direction:column;min-width:0;border-bottom:1px solid #ffffff45;padding-bottom:.6rem}
+.atlas-home .moment-thumb-image{position:relative;overflow:hidden;aspect-ratio:16/10;background:#271c37}
+.atlas-home .moment-thumb-image .moment-index{font-size:.65rem;top:.5rem;left:.5rem;padding:.3rem .45rem}
+.atlas-home .moment-thumb-caption{display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;font-size:.81rem;line-height:1.45;padding:.7rem 0;overflow-wrap:anywhere}
+.atlas-home .moment-thumb-caption strong{font-weight:650;min-width:0}
+.atlas-home .moment-thumb-caption svg{flex-shrink:0;color:#e7def7}
+.atlas-home .moment-thumbnail:hover .moment-thumb-caption{color:#e7def7}
+.atlas-home .moments-footer{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:1.25rem;color:#e7def7;font-size:.85rem}
+.atlas-home .moments-footer a{display:inline-flex;align-items:center;gap:.65rem;font-weight:750;color:white;border-bottom:1px solid #ffffff75;padding:.6rem 0;min-height:44px}
+.atlas-home .moments-footer a svg{flex-shrink:0}
+@media(min-width:768px) and (max-width:1100px){
+.atlas-home .alumni-duet .alumni-story-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+.atlas-home .alumni-duet .alumni-feature-portrait{aspect-ratio:4/3;min-height:0}
+.atlas-home .moments-sheet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:767px){
+.atlas-home .alumni-stage.alumni-duet{grid-template-columns:minmax(0,1fr)}
+.atlas-home .alumni-duet .alumni-story-card{grid-template-columns:minmax(0,1fr);min-height:0}
+.atlas-home .alumni-duet .alumni-feature-portrait{aspect-ratio:4/3;min-height:0}
+.atlas-home .alumni-duet .alumni-feature-copy{padding:1.4rem}
+.atlas-home .campus-editorial-stage{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:8px}
+.atlas-home .campus-editorial-stage .moment-frame{grid-row:auto;aspect-ratio:1}
+.atlas-home .campus-editorial-stage .moment-lead{grid-column:1/-1;aspect-ratio:4/3}
+.atlas-home .moment-caption{gap:.45rem;padding:2rem .6rem .6rem}
+.atlas-home .moment-caption strong{font-size:.82rem}
+.atlas-home .moment-lead .moment-caption strong{font-size:1.25rem}
+.atlas-home .moment-arrow{width:30px;height:30px}
+.atlas-home .moment-arrow svg{width:16px;height:16px}
+.atlas-home .moments-sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-home .moments-footer{flex-wrap:wrap;gap:.35rem}
+}
+@media(prefers-reduced-motion:reduce){.atlas-home .gateway-icon,.atlas-home .alumni-feature-portrait img,.atlas-home .moment-frame img,.atlas-home .moment-thumb-image img,.atlas-home .moment-arrow{transition:none}}
+/* Explicit intrinsic sizing for the shared homepage flex/grid sections. */
+.atlas-home main,.atlas-home main>section,.atlas-home .gateway-links,.atlas-home .faculty-stack,.atlas-home .faculty-content,.atlas-home .fact-grid>div,.atlas-home .credential-band>div,.atlas-home .update-copy,.atlas-home .leaders-grid article>div,.atlas-home .footer-top>div{min-width:0;max-width:100%}
+.atlas-home .fact-grid>div{overflow-wrap:anywhere}
+.atlas-home .credential-band>div,.atlas-home .research-row h3,.atlas-home .research-row p,.atlas-home .identity-copy,.atlas-home .leaders-grid h3,.atlas-home .leaders-grid p{overflow-wrap:anywhere}
+.atlas-home .update-tabs button{min-width:0}

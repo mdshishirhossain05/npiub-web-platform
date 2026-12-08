@@ -3,7 +3,7 @@ import {computed,ref,onMounted,onUnmounted} from 'vue'
 import AtlasProgrammeSearch from './AtlasProgrammeSearch.vue'
 import AtlasNoticeStrip from './AtlasNoticeStrip.vue'
 import AtlasAlumniShowcase from './AtlasAlumniShowcase.vue'
-import AtlasCampusFilmstrip from './AtlasCampusFilmstrip.vue'
+import AtlasCampusGallery from './AtlasCampusGallery.vue'
 import AtlasStatCount from './AtlasStatCount.vue'
 import AtlasHeader from './AtlasHeader.vue'
 import AtlasFooter from './AtlasFooter.vue'
@@ -72,7 +72,7 @@ const heading=(value?:string)=>String(value||'').trim().replace(/[.]+$/,'')
 
 <section class="atlas-pad atlas-research" v-if="d.research.length"><div class="section-top"><div><span class="small-tag">RESEARCH & INNOVATION</span><h2>{{heading(d.titles.research_title)}}<span class="period">.</span></h2></div><a class="text-link" href="/research">Explore research <ArrowUpRight :size="20"/></a></div><a v-for="(r,i) in d.research" :key="r.url" :href="r.url" class="research-row"><span class="research-date"><small>{{r.date||'Research'}}</small></span><h3>{{r.title}}</h3><p>{{r.excerpt}}</p><ArrowUpRight :size="25"/></a></section>
 <section class="atlas-pad atlas-alumni" v-if="d.alumni.length"><div class="section-top"><div><span class="small-tag">OUR GRADUATES</span><h2>{{heading(d.titles.alumni_title)}}<span class="period">.</span></h2></div><a class="text-link" href="/alumni">All alumni <ArrowUpRight :size="20"/></a></div><AtlasAlumniShowcase :items="d.alumni" :crest="d.crest"/></section>
-<section class="atlas-pad atlas-gallery" v-if="d.gallery.length"><div class="section-top"><div><span class="small-tag">CAMPUS LIFE</span><h2>{{heading(d.titles.gallery_title)}}<span class="period">.</span></h2></div><a class="text-link" href="/galleries">View gallery <ArrowUpRight :size="20"/></a></div><AtlasCampusFilmstrip :items="d.gallery"/></section>
+<section class="atlas-pad atlas-gallery" v-if="d.gallery.length"><div class="section-top"><div><span class="small-tag">CAMPUS LIFE</span><h2>{{heading(d.titles.gallery_title)}}<span class="period">.</span></h2></div><a class="text-link" href="/galleries">View gallery <ArrowUpRight :size="20"/></a></div><AtlasCampusGallery :items="d.gallery"/></section>
 <section class="atlas-pad atlas-end"><div><span class="small-tag">Admissions</span><h2>{{d.titles.cta_title}}</h2><p>Explore entry requirements, fees and scholarship information for your programme.</p></div><div><a class="round-link" href="/admissions">Admissions guide<span><ArrowUpRight :size="27"/></span></a><a class="text-link" href="/downloads">Forms &amp; downloads <ArrowUpRight :size="20"/></a></div></section>
 </main>
 <AtlasFooter :data="d"/>
