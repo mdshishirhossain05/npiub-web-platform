@@ -31,6 +31,7 @@
         'titles' => collect(['academics_title'=>'Faculties & Programmes','lead_title'=>'Messages from Our Leadership','news_title'=>'Newsroom','research_title'=>'Research & Publications','alumni_title'=>'Alumni Spotlight','gallery_title'=>'Moments from NPIUB','cta_title'=>'Begin your journey at NPIUB.'])->map(fn ($default,$key) => $ht($key,$default))->all(),
         'contact' => \App\Support\AtlasChrome::data()['contact'],
     ];
+    $data['lensPreview'] = request()->routeIs('design.atlas') && request()->query('moments') === 'lens';
     $data['exhibitionPreview'] = request()->routeIs('design.atlas') && request()->query('moments') === 'exhibition';
     $data['directory'] = \App\Support\PublicPageIndex::entries();
     $data['credentials'] = filter_var($ht('creds_show','1'), FILTER_VALIDATE_BOOLEAN) ? collect([

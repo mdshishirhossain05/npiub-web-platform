@@ -717,3 +717,63 @@
 .atlas-home .exhibition-wall figure figcaption{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.atlas-home .exhibition-photo img{transition:none}}
+
+/* Review-only NPIUB Lens: the Open Fold mark becomes a photographic aperture,
+   not a decorative logo or a conventional card grid. */
+.atlas-home .atlas-lens{--lens-ink:#30213f;--lens-paper:#f8f5ef;--lens-accent:#6842a5;--lens-rule:#cfc4d3;background:var(--lens-paper);color:var(--lens-ink);padding:clamp(2rem,4.5vw,5rem) 4vw;min-width:0;overflow:hidden}
+.atlas-home .lens-topline{display:flex;align-items:center;gap:1.3rem;border-bottom:1px solid var(--lens-rule);padding-bottom:1rem}
+.atlas-home .lens-kicker,.atlas-home .lens-eyebrow,.atlas-home .lens-index-label{font-size:.68rem;letter-spacing:.16em;font-weight:800;color:var(--lens-accent)}
+.atlas-home .lens-topline-rule{flex:1}
+.atlas-home .lens-topline a,.atlas-home .lens-bottom a{display:inline-flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:750;min-height:44px}
+.atlas-home .lens-composition{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);align-items:center;gap:clamp(1rem,3vw,3.5rem);padding-block:clamp(1.6rem,4vw,4rem)}
+.atlas-home .lens-heading{position:relative;z-index:2;min-width:0}
+.atlas-home .lens-heading h2{font-size:clamp(3rem,6.2vw,7.1rem);letter-spacing:-.085em;font-weight:760;line-height:.98;margin:.8rem 0 1.15rem;text-wrap:initial}
+.atlas-home .lens-heading h2 span{color:var(--lens-accent)}
+.atlas-home .lens-heading>p{font-size:clamp(.9rem,1.12vw,1.08rem);line-height:1.7;color:#65586c;max-width:30ch}
+.atlas-home .lens-caption{margin-top:clamp(2rem,5vw,5rem);max-width:36ch}
+.atlas-home .lens-caption-rule{display:block;width:52px;height:3px;background:#8061ab;margin-bottom:1.1rem}
+.atlas-home .lens-caption small{color:var(--lens-accent);font-size:.74rem;font-weight:750}
+.atlas-home .lens-caption h3{font-size:clamp(1.35rem,2.2vw,2.5rem);letter-spacing:-.04em;font-weight:750;line-height:1.15;margin:.55rem 0 .8rem}
+.atlas-home .lens-caption a{display:inline-flex;align-items:center;gap:.7rem;font-size:.84rem;font-weight:750;min-height:44px;border-bottom:1px solid currentColor}
+.atlas-home .lens-photo-field{position:relative;min-width:0;padding:0 0 0 clamp(.3rem,1.4vw,1.3rem)}
+.atlas-home .lens-fold{position:absolute;inset:-1.2rem -1.2rem 5.6rem 2.2rem;background:#e3d8fb;clip-path:polygon(0 0,100% 0,100% 82%,82% 100%,0 100%);pointer-events:none}
+.atlas-home .lens-photo{position:relative;display:block;isolation:isolate;width:100%;aspect-ratio:1.58;min-height:0;background:#30213f;overflow:hidden;border:0;padding:0;clip-path:polygon(0 0,91% 0,100% 13%,100% 100%,10% 100%,0 87%)}
+.atlas-home .lens-photo img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s ease}
+.atlas-home .lens-photo:hover img{transform:scale(1.025)}
+.atlas-home .lens-photo:focus-visible{outline-offset:-5px}
+.atlas-home .lens-enlarge{position:absolute;bottom:1rem;right:1rem;width:44px;height:44px;display:grid;place-items:center;border:1px solid #fff9;background:#30213ee6;color:#fff;border-radius:50%}
+.atlas-home .lens-index-label{position:relative;margin:1.3rem 0 .55rem;font-size:.62rem}
+.atlas-home .lens-index{position:relative;display:flex;gap:.6rem;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#a997ba transparent;padding:.25rem .2rem .75rem}
+.atlas-home .lens-choice{display:flex;flex:0 0 clamp(94px,10vw,155px);flex-direction:column;gap:.35rem;min-width:0;text-align:left;padding:0 0 .5rem;border-bottom:2px solid transparent;color:var(--lens-ink)}
+.atlas-home .lens-choice img{width:100%;aspect-ratio:1.7;object-fit:cover;opacity:.68;transition:opacity .2s}
+.atlas-home .lens-choice span{font-size:.69rem;line-height:1.4;font-weight:650;overflow-wrap:anywhere}
+.atlas-home .lens-choice:is(:hover,[aria-pressed=true]) img{opacity:1}
+.atlas-home .lens-choice[aria-pressed=true]{border-color:#6842a5}
+.atlas-home .lens-choice:focus-visible{outline-offset:-2px}
+.atlas-home .lens-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1rem;border-top:1px solid var(--lens-rule)}
+.atlas-home .lens-bottom>span{font-size:.75rem;color:#65586c}
+.atlas-home .lens-bottom a{font-size:.98rem}
+.atlas-home .lens-image-enter-active,.atlas-home .lens-image-leave-active{transition:opacity .22s ease,transform .22s ease}
+.atlas-home .lens-image-enter-from,.atlas-home .lens-image-leave-to{opacity:0;transform:scale(1.015)}
+.atlas-home .lens-dialog{position:fixed;inset:0;margin:auto;width:min(94vw,1200px);max-width:94vw;max-height:92dvh;background:#251d30;color:#fff;border:1px solid #b7a2c9;padding:clamp(.8rem,2vw,1.8rem);overflow:auto}
+.atlas-home .lens-dialog::backdrop{background:#211a2ae8}
+.atlas-home .lens-dialog>img{width:100%;max-height:65dvh;object-fit:contain;background:#191421}
+.atlas-home .lens-dialog-top,.atlas-home .lens-dialog-bottom{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.65rem 0}
+.atlas-home .lens-dialog-top span,.atlas-home .lens-dialog-bottom p{font-size:.8rem;color:#e7def7}
+.atlas-home .lens-dialog-bottom strong{font-size:1.1rem}
+.atlas-home .lens-dialog-bottom a{display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;min-height:44px}
+.atlas-home .lens-dialog button{width:44px;height:44px;border:1px solid #ffffff80;display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.atlas-home .lens-dialog-nav{display:flex;gap:.5rem}
+@media(max-width:767px){
+.atlas-home .lens-topline{gap:.5rem;flex-wrap:wrap}
+.atlas-home .lens-kicker{font-size:.61rem}
+.atlas-home .lens-composition{grid-template-columns:minmax(0,1fr);gap:1.4rem}
+.atlas-home .lens-heading h2{font-size:clamp(2.9rem,11vw,5.2rem)}
+.atlas-home .lens-caption{margin-top:1.4rem}
+.atlas-home .lens-photo-field{padding:0}
+.atlas-home .lens-fold{inset:-.5rem -.5rem 5rem .7rem}
+.atlas-home .lens-photo{aspect-ratio:1.25}
+.atlas-home .lens-choice{flex-basis:106px}
+.atlas-home .lens-bottom{align-items:flex-start;flex-direction:column;gap:.45rem}
+}
+@media(prefers-reduced-motion:reduce){.atlas-home .lens-image-enter-active,.atlas-home .lens-image-leave-active,.atlas-home .lens-photo img,.atlas-home .lens-choice img{transition:none}}

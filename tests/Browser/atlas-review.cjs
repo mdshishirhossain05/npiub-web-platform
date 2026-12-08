@@ -122,5 +122,22 @@ for(const width of [390,1440]){
  await page.keyboard.press('Escape');
  await exhibition.locator('dialog[open]').waitFor({state:'detached'});
 }
+for(const width of [390,1440]){
+ await page.setViewportSize({width,height:900});
+ await page.goto(base+'/campus-design?moments=lens');
+ const lens=page.locator('#moments-lens');await lens.waitFor();
+ assert.equal(await page.locator('.campus-editorial,#moments-exhibition').count(),0);
+ await lens.locator('.lens-photo img').evaluate(img=>img.decode());
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Lens overflow '+width);
+ await lens.screenshot({path:'design-review/atlas/lens-'+width+'.png'});
+ await lens.getByRole('button',{name:'Select The academic procession',exact:true}).click();
+ await lens.locator('.lens-photo img[alt="The academic procession"]').waitFor();
+ assert.equal(await lens.locator('.lens-caption h3').innerText(),'The academic procession');
+ await lens.getByRole('button',{name:'Enlarge The academic procession'}).click();
+ await lens.locator('dialog[open]').waitFor();
+ await lens.getByRole('button',{name:'Next photograph',exact:true}).click();
+ assert.equal(await lens.locator('.lens-dialog-bottom strong').innerText(),'The ceremony');
+ await page.keyboard.press('Escape');await lens.locator('dialog[open]').waitFor({state:'detached'});
+}
 assert.deepEqual(errors,[]);console.log('Independent design assets, home sections, full-page search and viewport checks passed');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
