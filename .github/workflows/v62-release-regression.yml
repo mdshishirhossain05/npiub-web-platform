@@ -89,3 +89,58 @@ jobs:
           php artisan migrate --force
           php scripts/rehearse-editorial-migration.php
           php artisan npiub:database-review
+
+  candidate-package:
+    needs: [complete-suite, mysql-rehearsal]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd, exif, bcmath, intl, zip, pdo_mysql, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build clean release assets
+        run: |
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run build
+      - name: Assemble candidate without private runtime state
+        run: |
+          set -eu
+          target="$RUNNER_TEMP/npiub-candidate"
+          mkdir -p "$target"/database "$target"/bootstrap/cache "$target"/storage/app/public "$target"/storage/framework/{cache/data,sessions,views} "$target"/storage/logs
+          cp -a app config resources routes vendor artisan composer.json composer.lock package.json package-lock.json "$target/"
+          cp -a bootstrap/app.php bootstrap/providers.php "$target/bootstrap/"
+          cp -a database/migrations "$target/database/"
+          cp -a public "$target/"
+          rm -f "$target/public/hot"
+          if [ -L "$target/public/storage" ]; then rm "$target/public/storage"; fi
+          test ! -e "$target/public/storage"
+          test -s "$target/public/build/manifest.json"
+          test -s "$target/vendor/autoload.php"
+          printf '%s\n' "$GITHUB_SHA" > "$target/RELEASE_COMMIT"
+          cp docs/V62-RELEASE-GATES.md "$target/RELEASE-GATES.md"
+          if find "$target" -path "$target/vendor" -prune -o -type f \( -name '.env' -o -name '*.sql' -o -name '*.sql.gz' -o -name '*.sqlite' -o -name '*.sqlite3' -o -name '*.dump' -o -name '*.pem' -o -name '*.key' \) -print | grep -q .; then
+            echo "Unexpected sensitive file in candidate; refusing packaging" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/release"
+          cd "$target"
+          tar -czf "$RUNNER_TEMP/release/npiub-v62-candidate.tar.gz" .
+          cd "$RUNNER_TEMP/release"
+          sha256sum npiub-v62-candidate.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npiub-v62-candidate
+          path: ${{ runner.temp }}/release/
+          retention-days: 14
+          if-no-files-found: error
