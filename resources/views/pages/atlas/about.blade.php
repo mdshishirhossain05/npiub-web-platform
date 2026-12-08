@@ -18,14 +18,14 @@
     $portrait = $person ? \App\Support\Picture::from($person,'photo') : null;
     $related = \App\Models\Page::query()->published()->where('menu_group', \App\Models\Page::GROUP_ABOUT)
         ->where('show_in_menu',true)->where('id','!=',$page->id)->orderBy('sort_order')->orderBy('title')->get(['id','title','slug','excerpt']);
-    $content = filled($page->content) ? $page->content : ($person?->home_message ?? '');
+    $content = $kind === 'message' && filled($person?->home_message) ? $person->home_message : $page->content;
     $label = $page->eyebrow ?: match($kind) {
         'overview'=>'The university', 'purpose'=>'Our purpose', 'message'=>'University leadership',
         'governance'=>'University governance', 'committees'=>'Institutional committees', 'convocation'=>'University ceremonies',
     };
 @endphp
 <div class="atlas-about atlas-about-{{ $kind }}" data-about-page="{{ $page->slug }}">
-    <header class="about-mast {{ $banner && $kind !== 'message' ? 'about-mast-photo' : '' }}">
+    <header class="about-mast {{ $banner && !in_array($kind, ['message', 'governance', 'committees'], true) ? 'about-mast-photo' : 'about-mast-text' }}">
         <div class="about-mast-copy">
             <nav class="atlas-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>@if($kind !== 'overview')<a href="/about">About</a><span>/</span>@endif<span aria-current="page">{{ $page->title }}</span></nav>
             <span class="small-tag">{{ $label }}</span>
@@ -33,7 +33,7 @@
             @if(filled($page->excerpt))<p>{{ $page->excerpt }}</p>@endif
             @if($kind === 'convocation')<div class="about-actions"><a class="hero-cta" href="/notices">Latest notices ↗</a><a class="text-link" href="/galleries">Photo albums ↗</a></div>@endif
         </div>
-        @if($banner && $kind !== 'message')
+        @if($banner && !in_array($kind, ['message', 'governance', 'committees'], true))
             <figure class="about-mast-image"><img src="{{ $banner }}" alt="{{ $page->title }}" fetchpriority="high" decoding="async"></figure>
         @elseif($kind === 'overview' || $kind === 'purpose')
             <div class="about-fold" aria-hidden="true"><span>NPIUB</span><i></i><i></i></div>
@@ -43,7 +43,7 @@
     </header>
     @if($kind === 'overview')
         <section class="atlas-pad about-overview-body">
-            <div class="about-kicker"><span class="small-tag">University profile</span><h2>Discover NPIUB.</h2><a class="text-link" href="/academics">Explore our academics ↗</a></div>
+            <div class="about-kicker"><span class="small-tag">University profile</span><h2>Our institution</h2><a class="text-link" href="/academics">Explore our academics ↗</a></div>
             <div class="atlas-rich about-editorial">{!! $content !!}</div>
         </section>
         <section class="atlas-pad about-index"><div class="about-index-heading"><span class="small-tag">University information</span><h2>Explore the university.</h2></div>
@@ -62,10 +62,20 @@
             <article class="about-letter-text"><span class="small-tag">Message</span><div class="atlas-rich">{!! $content !!}</div></article>
         </section>
     @elseif($kind === 'governance')
-        <section class="atlas-pad about-governance-intro"><div><span class="small-tag">Role &amp; responsibilities</span><h2>{{ $page->title }}</h2></div><div class="atlas-rich">{!! $content !!}</div></section>
-        @if($roster->isNotEmpty())<section class="atlas-pad about-governance-members"><div class="section-top"><div><span class="small-tag">University directory</span><h2>Members.</h2></div></div><x-atlas.roster :people="$roster"/></section>@endif
+        <section class="atlas-pad about-governance-members" aria-labelledby="governance-members">
+            <div class="governance-section-heading"><h2 id="governance-members">Membership</h2>@if($roster->isNotEmpty())<span>{{ $roster->count() }} {{ \Illuminate\Support\Str::plural('member', $roster->count()) }}</span>@endif</div>
+            @if($roster->isNotEmpty())
+                @php
+                    $executives = $roster->filter(fn($p) => preg_match('/\\b(chairman|chairperson|chair|chief adviser|chief advisor|president)\\b/i', (string)$p->position) && !preg_match('/\\b(vice|deputy)\\b/i', (string)$p->position));
+                    $members = $roster->reject(fn($p) => $executives->contains('id', $p->id));
+                @endphp
+                @if($executives->isNotEmpty())<div class="governance-executives">@foreach($executives as $member)@include('pages.atlas.partials.governance-person',['member'=>$member,'featured'=>true])@endforeach</div>@endif
+                @if($members->isNotEmpty())<div class="governance-directory">@foreach($members as $member)@include('pages.atlas.partials.governance-person',['member'=>$member,'featured'=>false])@endforeach</div>@endif
+            @else<p class="governance-empty">Membership information has not been published.</p>@endif
+        </section>
+        @if(filled($content))<section class="atlas-pad about-governance-intro"><div><span class="small-tag">Governance</span><h2>Role &amp; responsibilities</h2></div><div class="atlas-rich">{!! $content !!}</div></section>@endif
     @elseif($kind === 'committees')
-        <section class="atlas-pad about-committee-body"><div class="about-index-heading"><span class="small-tag">University directory</span><h2>Committees.</h2></div><div class="atlas-rich about-committee-list">{!! $content !!}</div></section>
+        <section class="atlas-pad about-committee-body"><div class="atlas-rich about-committee-list">{!! $content !!}</div></section>
     @elseif($kind === 'convocation')
         <section class="atlas-pad about-ceremony"><article class="atlas-rich">{!! $content !!}</article><aside class="about-ceremony-links"><span class="small-tag">Ceremony information</span><h2>Plan your visit.</h2><a href="/notices">Registration &amp; announcements ↗</a><a href="/galleries">Convocation photographs ↗</a><a href="/contact">Contact the university ↗</a></aside></section>
     @endif

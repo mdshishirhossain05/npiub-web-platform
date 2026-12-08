@@ -113,6 +113,23 @@ class MenuItem extends Model
                 }
             }
 
+            // A manual link may also be included by a dynamic page group.
+            // Keep the first rendered link to each exact destination per dropdown.
+            $seen = [];
+            $items = array_values(array_filter($items, function (array $item) use (&$seen): bool {
+                if (! isset($item['url']) || isset($item['heading']) || $item['url'] === '#') {
+                    return true;
+                }
+
+                $key = rtrim($item['url'], '/');
+                if (isset($seen[$key])) {
+                    return false;
+                }
+                $seen[$key] = true;
+
+                return true;
+            }));
+
             $menus[] = [
                 'label' => $top->label,
                 'url' => static::resolveUrl($top->url),
