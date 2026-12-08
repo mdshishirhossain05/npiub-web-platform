@@ -1,6 +1,8 @@
 <x-atlas.layout :title="$page?->meta_title ?: $page?->title ?: 'Tuition Fees'" description="Programme costs, payment schedule and per-credit fees.">
 <x-atlas.cover :title="$page?->title ?: 'Tuition Fees'" :label="$page?->eyebrow ?: 'Admissions'" :intro="$page?->excerpt ?: 'Programme costs, payment schedule and per-credit fees.'" parent="Admissions" :parent-url="route('admissions')" tone="peach"/>
-<section class="atlas-pad atlas-fee-index">@if($page&&filled($page->content))<div class="atlas-rich atlas-reading-lead">{!! $page->content !!}</div>@endif
+<section class="atlas-pad atlas-fee-index">
+@php $jumpDepartments=$faculties->flatMap(fn($f)=>$f->departments)->filter(fn($d)=>filled($d->fee_intake)&&(!empty($d->fee_items)||filled($d->fee_structure))); @endphp
+@if($jumpDepartments->isNotEmpty())<nav class="atlas-fee-jump" aria-label="Jump to department"><span class="small-tag">Find your department</span><div>@foreach($jumpDepartments as $d)<a href="#fees-{{ $d->slug }}">{{ $d->short_name ?: $d->name }} <span aria-hidden="true">↓</span></a>@endforeach</div></nav>@endif@if($page&&filled($page->content))<div class="atlas-rich atlas-reading-lead">{!! $page->content !!}</div>@endif
 
 @php $any=false; @endphp
 @foreach($faculties as $faculty)@php $depts=$faculty->departments->filter(fn($d)=>filled($d->fee_intake)&&(!empty($d->fee_items)||filled($d->fee_structure))); @endphp @continue($depts->isEmpty()) @php $any=true; @endphp
