@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
         $this->call(FeatureSeeder::class);
         // Fills demo values into any still-empty fields (alumni, programmes,
         // people) so the complete design is visible. Strictly fill-if-empty.
-        if (app()->environment(['local', 'testing'])) {
+        if (app()->environment(['local', 'testing']) && config('database.default') === 'sqlite') {
             $this->call(DemoContentSeeder::class);
         }
 

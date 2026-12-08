@@ -21,7 +21,12 @@
 
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
-<link rel="canonical" href="{{ $url }}">
+@if (request()->routeIs('design.atlas', 'design.studio'))
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="{{ url('/') }}">
+@else
+    <link rel="canonical" href="{{ $url }}">
+@endif
 
 {{-- Open Graph --}}
 <meta property="og:site_name" content="{{ $siteName }}">

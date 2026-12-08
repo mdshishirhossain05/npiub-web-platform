@@ -10,9 +10,10 @@
     if ($slides->isEmpty()) {
         $slides = collect([['image' => asset('images/convocation/graduates.webp'), 'title' => 'The first convocation', 'subtitle' => 'NPI University of Bangladesh, 2025', 'kicker' => 'Campus life', 'label' => 'Explore the gallery', 'url' => url('/galleries'), 'focal' => 'center', 'srcset' => '']]);
     }
-    $groups = \App\Models\MenuItem::tree('primary');
-    $utilities = \App\Models\MenuItem::tree('topbar');
-    $vc = collect($leaders)->first(fn ($l) => str_contains(strtolower($l['position']), 'vice') && str_contains(strtolower($l['position']), 'chancellor') && !str_contains(strtolower($l['position']), 'pro')) ?? ($leaders[0] ?? null);
+    $chrome = \App\Support\AtlasChrome::data();
+    $groups = $chrome['groups'];
+    $utilities = $chrome['utilities'];
+    $vc = collect($leaders)->first(fn ($l) => str_contains(strtolower($l['position']), 'vice') && str_contains(strtolower($l['position']), 'chancellor') && !str_contains(strtolower($l['position']), 'pro'));
     $data = [
         'crest' => \App\Support\Crest::at(150),
         'slides' => $slides->all(),
@@ -29,11 +30,11 @@
         'alumni' => $alumni->map(fn ($a) => ['name' => $a->name, 'role' => $a->designation ?: $a->current_position, 'photo' => $picture($a,'photo','thumb'), 'quote' => \App\Support\OwnWords::quote($a->testimonial,$a->name), 'url' => url('/alumni/'.$a->slug), 'department' => $a->department?->name, 'featured' => $a->is_featured, 'batch' => $a->batch ? 'Batch '.$a->batch : ($a->graduation_year ? 'Class of '.$a->graduation_year : '')])->values()->all(),
         'gallery' => $galleryImages->take(8)->map(fn ($g) => ['image' => $picture($g,'image','large'), 'full' => \App\Support\Picture::from($g,'image'), 'title' => $g->title ?: trim(strip_tags((string) $g->description)) ?: $g->album?->title ?: 'Campus life', 'url' => $g->album?->slug ? url('/galleries/'.$g->album->slug) : url('/galleries')])->filter(fn ($g) => filled($g['image']))->values()->all(),
         'titles' => collect(['academics_title'=>'Faculties & Programmes','lead_title'=>'Messages from Our Leadership','news_title'=>'Newsroom','research_title'=>'Research & Publications','alumni_title'=>'Alumni Spotlight','gallery_title'=>'Moments from NPIUB','cta_title'=>'Begin your journey at NPIUB.'])->map(fn ($default,$key) => $ht($key,$default))->all(),
-        'contact' => \App\Support\AtlasChrome::data()['contact'],
+        'contact' => $chrome['contact'],
     ];
     $data['lensPreview'] = request()->routeIs('design.atlas') && request()->query('moments') === 'lens';
     $data['exhibitionPreview'] = request()->routeIs('design.atlas') && request()->query('moments') === 'exhibition';
-    $data['directory'] = \App\Support\PublicPageIndex::entries();
+    $data['directory'] = $chrome['directory'];
     $data['credentials'] = filter_var($ht('creds_show','1'), FILTER_VALIDATE_BOOLEAN) ? collect([
         ['title'=>$ht('creds_1_title','UGC & Govt. Approved'),'note'=>$ht('creds_1_note','Approved by the Government of the People’s Republic of Bangladesh and recognized by the University Grants Commission.')],
         ['title'=>$ht('creds_2_title',''),'note'=>$ht('creds_2_note','')]
