@@ -19,6 +19,11 @@
     $related = \App\Models\Page::query()->published()->where('menu_group', \App\Models\Page::GROUP_ABOUT)
         ->where('show_in_menu',true)->where('id','!=',$page->id)->orderBy('sort_order')->orderBy('title')->get(['id','title','slug','excerpt']);
     $content = $kind === 'message' && filled($person?->home_message) ? $person->home_message : $page->content;
+    // These three legacy CMS pages contain historical membership tables.
+    // Keep the original records intact; the live roster is authoritative.
+    if ($roster->isNotEmpty() && in_array($page->slug, ['board-of-trustees', 'advisory-body', 'syndicate'], true)) {
+        $content = preg_replace('/<table\b[^>]*>.*?<\/table>/is', '', (string) $content);
+    }
     $label = $page->eyebrow ?: match($kind) {
         'overview'=>'The university', 'purpose'=>'Our purpose', 'message'=>'University leadership',
         'governance'=>'University governance', 'committees'=>'Institutional committees', 'convocation'=>'University ceremonies',
