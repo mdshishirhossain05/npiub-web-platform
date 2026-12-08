@@ -70,10 +70,10 @@ if(await alumni.getByRole('button',{name:'Next alumnus',exact:true}).count()){
  await alumni.getByRole('button',{name:'Previous alumnus',exact:true}).click();
  assert.equal(await featured.innerText(),nameBefore);
 }
-const gallery=page.locator('.campus-editorial');
-assert.equal(await gallery.locator('.moment-lead').count(),1);
-assert.ok(await gallery.locator('.moment-frame,.moment-thumbnail').count()>=3);
-assert.equal(await gallery.locator('a[href="/galleries"]').count(),1);
+const gallery=page.locator('#moments-lens');
+assert.equal(await gallery.locator('.lens-photo').count(),1);
+assert.ok(await gallery.locator('.lens-choice').count()>=3);
+assert.ok(await gallery.locator('a[href="/galleries"]').count()>=1);
 const hoverColors=[];
 for(const card of await gateway.locator('.gateway-item').all()){await card.hover();hoverColors.push(await card.evaluate(e=>getComputedStyle(e).borderTopColor));}
 assert.ok(hoverColors.every(c=>c===hoverColors[0]),'Gateway hover border '+JSON.stringify(hoverColors));

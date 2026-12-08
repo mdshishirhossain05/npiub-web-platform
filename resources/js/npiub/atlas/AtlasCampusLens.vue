@@ -19,7 +19,7 @@ function close(){dialog.value?.close()}
 function restore(){open.value=false;opener?.focus({preventScroll:true})}
 </script>
 <template>
-<section id="moments-lens" class="atlas-lens" aria-labelledby="lens-title">
+<section id="moments-lens" class="atlas-lens atlas-gallery" aria-labelledby="lens-title">
   <div class="lens-topline"><span class="lens-kicker">NPIUB / CAMPUS LIFE</span><span class="lens-topline-rule"></span><a href="/galleries">University gallery <ArrowUpRight :size="17" aria-hidden="true"/></a></div>
   <div class="lens-composition">
     <div class="lens-heading">
