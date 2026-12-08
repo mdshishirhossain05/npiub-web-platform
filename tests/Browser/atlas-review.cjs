@@ -140,5 +140,24 @@ for(const width of [390,1440]){
  assert.equal(await lens.locator('.lens-dialog-bottom strong').innerText(),'The ceremony');
  await page.keyboard.press('Escape');await lens.locator('dialog[open]').waitFor({state:'detached'});
 }
+
+for(const path of ['/about','/board-of-trustees'])for(const width of [390,1440]){
+ await page.setViewportSize({width,height:900});
+ await page.goto(base+path);
+ await page.locator('.institution-review').waitFor();
+ assert.equal(await page.locator('main h1').count(),1);
+ await page.evaluate(()=>document.fonts.ready);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Reference page overflow '+path+' '+width);
+ if(path==='/board-of-trustees'&&await page.locator('[data-member-search]').count()){
+   const input=page.getByRole('searchbox',{name:'Search board members'});
+   await input.waitFor();
+   await input.fill('no-such-test-member-123');
+   await page.getByText('No matching members. Try another name or role.').waitFor();
+   assert.equal(await page.locator('[data-member-search]:visible').count(),0);
+   await input.fill('');
+   assert.equal(await page.locator('[data-member-search]:visible').count(),await page.locator('[data-member-search]').count());
+ }
+ await page.screenshot({path:'design-review/atlas/reference-'+path.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
+}
 assert.deepEqual(errors,[]);console.log('Independent design assets, home sections, full-page search and viewport checks passed');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

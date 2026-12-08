@@ -24,9 +24,10 @@
     <section id="board-members" class="board-members">
         <div class="board-members-heading"><div><span class="institution-eyebrow"><i></i>University governance</span><h2>{{ $executives->isNotEmpty() ? 'Members of the Board' : 'Board membership' }}</h2></div>@if($roster->isNotEmpty())<span class="board-count">{{ $roster->count() }} {{ \Illuminate\Support\Str::plural('member',$roster->count()) }}</span>@endif</div>
         @if($members->isNotEmpty())
-            <div class="board-portrait-grid">@foreach($members as $member)
+            <div id="board-directory-controls"></div>
+            <div id="board-member-directory" class="board-portrait-grid">@foreach($members as $member)
                 @php $photo=\App\Support\Picture::from($member,'photo'); @endphp
-                <article class="board-member"><a href="{{ $member->profileUrl() }}" class="board-member-photo" aria-label="{{ $member->name }}">@if($photo)<img src="{{ $photo }}" alt="" loading="lazy" decoding="async">@else<span aria-hidden="true">{{ \App\Support\Initials::of($member->name) }}</span>@endif<span class="board-member-arrow" aria-hidden="true">↗</span></a>
+                <article class="board-member" data-member-search="{{ $member->name }} {{ $member->position }} {{ $member->designation }}"><a href="{{ $member->profileUrl() }}" class="board-member-photo" aria-label="{{ $member->name }}">@if($photo)<img src="{{ $photo }}" alt="" loading="lazy" decoding="async">@else<span aria-hidden="true">{{ \App\Support\Initials::of($member->name) }}</span>@endif<span class="board-member-arrow" aria-hidden="true">↗</span></a>
                     <div class="board-member-information">@if($member->position)<p>{{ $member->position }}</p>@endif<h3><a href="{{ $member->profileUrl() }}">{{ $member->name }}</a></h3>@if($member->designation && $member->designation!==$member->position)<p class="board-member-designation">{{ $member->designation }}</p>@endif</div>
                 </article>
             @endforeach</div>
