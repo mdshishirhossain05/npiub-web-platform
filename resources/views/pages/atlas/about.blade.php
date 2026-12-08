@@ -12,7 +12,7 @@
     $person = $kind === 'message' && $page->featurePerson?->is_active ? $page->featurePerson : null;
     $roster = $kind === 'governance' ? $page->rosterPeople() : collect();
     if ($roster instanceof \Illuminate\Database\Eloquent\Collection) {
-        $roster->load('media');
+        $roster->load(['media', 'samePerson.media']);
     }
     $banner = \App\Support\Picture::from($page,'banner');
     $portrait = $person ? \App\Support\Picture::from($person,'photo') : null;
@@ -31,8 +31,10 @@
 @endphp
 @if($page->slug === 'about')
 <div data-about-page="{{ $page->slug }}" class="atlas-about-overview">@include('pages.atlas.partials.institution-overview')</div>
-@elseif($page->slug === 'board-of-trustees')
+@elseif($kind === 'governance')
 <div data-about-page="{{ $page->slug }}" class="atlas-about-governance">@include('pages.atlas.partials.institution-board')</div>
+@elseif($kind === 'message')
+<div data-about-page="{{ $page->slug }}" class="atlas-about-message">@include('pages.atlas.partials.institution-message')</div>
 @else
 <div class="atlas-about atlas-about-{{ $kind }}" data-about-page="{{ $page->slug }}">
     <header class="about-mast {{ $banner && !in_array($kind, ['message', 'governance', 'committees'], true) ? 'about-mast-photo' : 'about-mast-text' }}">
