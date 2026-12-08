@@ -12,7 +12,11 @@ jobs:
   review:
     if: github.ref == 'refs/heads/feature/lossless-media-engine'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [home, routes-0, routes-1, routes-2, routes-3]
     env:
       APP_ENV: local
       ATLAS_EXPERIENCE: 'true'
@@ -54,8 +58,8 @@ jobs:
           APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/DatabaseCompatibilityReviewTest.php tests/Feature/PublicPagesTest.php tests/Feature/PublicPageIndexTest.php
       - name: Extended isolated functional regression
         run: |
-          APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/SeoAndHardeningTest.php tests/Feature/MediaDiskTest.php tests/Feature/UploadLimitReviewTest.php tests/Feature/ReleaseHardeningReviewTest.php
-      - name: Studio browser review
+          APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/SeoAndHardeningTest.php tests/Feature/MediaDiskTest.php tests/Feature/UploadLimitReviewTest.php tests/Feature/ReleaseHardeningReviewTest.php tests/Feature/ImageResolutionReviewTest.php
+      - name: Browser review ${{ matrix.task }}
         run: |
           npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
           export NODE_PATH="$RUNNER_TEMP/ui-tools/node_modules"
@@ -63,14 +67,18 @@ jobs:
           php artisan serve --host=127.0.0.1 --port=8173 > "$RUNNER_TEMP/studio-web.log" 2>&1 &
           for i in {1..30}; do curl -fsS "$APP_URL/campus-design" -o /dev/null && break; sleep 1; done
           curl -fsS "$APP_URL/campus-design" -o /dev/null
-          result=0
-          node tests/Browser/atlas-review.cjs || result=1
-          node tests/Browser/atlas-site-audit.cjs || result=1
-          exit "$result"
+          task="${{ matrix.task }}"
+          if [ "$task" = home ]; then
+            timeout 900 node tests/Browser/atlas-review.cjs
+          else
+            export ATLAS_SHARDS=4
+            export ATLAS_SHARD="${task#routes-}"
+            timeout 1500 node tests/Browser/atlas-site-audit.cjs
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v62-design-preview
+          name: v62-design-preview-${{ matrix.task }}
           path: |
             design-review/atlas/
             ${{ runner.temp }}/studio-web.log
@@ -78,6 +86,6 @@ jobs:
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
-          name: v62-resolved-lockfile
+          name: v62-resolved-lockfile-${{ matrix.task }}
           path: package-lock.json
           retention-days: 7

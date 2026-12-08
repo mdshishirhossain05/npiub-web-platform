@@ -29,7 +29,6 @@ class SliderForm
                             ->disk(MediaDisk::name())
                             ->collection('image')
                             ->image()
-                            ->imageEditor()
                             ->required()
                             ->columnSpanFull(),
                         Select::make('focal')
@@ -37,7 +36,7 @@ class SliderForm
                             ->options(Masthead::FOCUS)
                             ->default('center')
                             ->native(false)
-                            ->helperText('The banner runs the full width of the screen, so it is trimmed to fit and the trimming is not the same on a phone as on a desktop. Tell it which end matters and that end is never cut.')
+                            ->helperText('The banner runs the full width of the screen, so it is trimmed to fit and the trimming is not the same on a phone as on a desktop. Choose the focal point for the display crop; the uploaded source file itself is not cropped.')
                             ->columnSpanFull(),
                     ]),
 
