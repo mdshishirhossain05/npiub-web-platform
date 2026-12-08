@@ -23,3 +23,5 @@ jobs:
       - run: php -l app/Support/JpegLosslessOptimizer.php && php -l app/Support/OriginalMediaArchive.php
       - run: php scripts/test-lossless-png.php
       - run: php scripts/test-lossless-media.php
+      - run: php -l app/Support/LosslessMediaPipeline.php && php -l app/Console/Commands/ProcessLosslessMedia.php
+      - run: php scripts/test-lossless-pipeline.php
