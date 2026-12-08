@@ -150,6 +150,8 @@ for(const path of ['/about','/board-of-trustees','/advisory-body','/syndicate','
  const fonts=await page.evaluate(()=>[getComputedStyle(document.querySelector('main h1')).fontFamily,getComputedStyle(document.querySelector('.atlas-header')).fontFamily]);
  assert.equal(fonts[0],fonts[1],'Reference typography diverged from approved header');
  assert.ok(fonts[0].includes('Manrope'),'Approved Manrope font missing');
+ const titleSize=await page.locator('main h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+ assert.ok(titleSize<=(width<=767?32:44)+0.1&&titleSize>=24,'Interior title scale '+path+' '+width+': '+titleSize);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Reference page overflow '+path+' '+width);
  if(await page.locator('[data-member-search]').count()){
    const input=page.getByRole('searchbox',{name:'Search members'});
