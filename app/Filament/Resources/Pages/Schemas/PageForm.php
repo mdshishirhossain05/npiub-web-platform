@@ -6,9 +6,11 @@ use App\Models\Page;
 use App\Models\Person;
 use App\Rules\WebAddressIsFree;
 use App\Support\IconChoices;
+use App\Support\ImageGuidance;
 use App\Support\MediaDisk;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -49,6 +51,21 @@ class PageForm
                             ->fileAttachmentsDisk(MediaDisk::name())
                             ->columnSpanFull()
                             ->helperText('The body of the page — everything below the heading. On an office page this is the description of the office; the holder’s message is written on their own message page, not here.'),
+                    ]),
+
+                Section::make('Page photography')
+                    ->description('Optional original photograph for the About, Mission & Vision or Convocation page. Upload only an approved university photograph; do not resize or crop the source.')
+                    ->visible(fn (?Page $record): bool => $record !== null && in_array($record->slug, ['about', 'vision-mission', 'convocation'], true))
+                    ->schema([
+                        ImageGuidance::apply(
+                            SpatieMediaLibraryFileUpload::make('banner'),
+                            ImageGuidance::BANNER,
+                        )
+                            ->label('Original page photograph')
+                            ->disk(MediaDisk::name())
+                            ->collection('banner')
+                            ->image()
+                            ->columnSpanFull(),
                     ]),
 
                 Section::make('Navigation & hierarchy')
@@ -107,7 +124,7 @@ class PageForm
                             ->searchable()
                             ->preload()
                             ->helperText(fn ($get) => $get('template') === 'leadership-message'
-                                ? 'The photo, name, role, contacts AND the message text all come from this person — edit the message under People → this person → Leadership message. (The content box above is ignored for this layout.)'
+                                ? 'The photo, name, role, contacts AND the message text all come from this person — edit the message under People → this person → Leadership message. (The content box above is used only if the selected person has no leadership message.)'
                                 : 'The one person this page puts above the rest — the Adviser on Advisor & Dean, whose card stands centred above the deans. Leave blank and no card is drawn. Add the person first under People.'),
                         Select::make('message_page_id')
                             ->label('Also show this message on the page')
