@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: v62-review-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   review:
     if: github.ref == 'refs/heads/feature/lossless-media-engine'
@@ -54,7 +54,7 @@ jobs:
           APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/DatabaseCompatibilityReviewTest.php tests/Feature/PublicPagesTest.php tests/Feature/PublicPageIndexTest.php
       - name: Extended isolated functional regression
         run: |
-          APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/SeoAndHardeningTest.php tests/Feature/MediaDiskTest.php tests/Feature/UploadLimitReviewTest.php
+          APP_ENV=testing DB_DATABASE=:memory: ATLAS_EXPERIENCE=false ./vendor/bin/pest tests/Feature/SeoAndHardeningTest.php tests/Feature/MediaDiskTest.php tests/Feature/UploadLimitReviewTest.php tests/Feature/ReleaseHardeningReviewTest.php
       - name: Studio browser review
         run: |
           npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
