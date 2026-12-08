@@ -521,8 +521,8 @@
 .atlas-home .atlas-gallery{background:#352448;color:#fff;padding-inline:0;min-width:0}
 .atlas-home .atlas-gallery .section-top{padding-inline:4vw}
 .atlas-home .atlas-gallery .section-top .small-tag,.atlas-home .atlas-gallery .period{color:#e7def7}
-.atlas-home .filmstrip-window{position:relative;display:flex;gap:12px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#a58abf #352448;padding:12px max(4vw,calc((100% - min(76%,900px))/2)) 18px;scroll-padding-inline:max(4vw,calc((100% - min(76%,900px))/2));min-width:0}
-.atlas-home .filmstrip-frame{position:relative;flex:0 0 min(76%,900px);min-width:0;aspect-ratio:16/10;scroll-snap-align:center;overflow:hidden;background:#251d30;isolation:isolate}
+.atlas-home .filmstrip-window{position:relative;display:flex;gap:12px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#a58abf #352448;padding:12px max(4vw,calc((100% - min(76vw,900px))/2)) 18px;scroll-padding-inline:max(4vw,calc((100% - min(76vw,900px))/2));min-width:0}
+.atlas-home .filmstrip-frame{position:relative;flex:0 0 min(76vw,900px);min-width:0;aspect-ratio:16/10;scroll-snap-align:center;overflow:hidden;background:#251d30;isolation:isolate}
 .atlas-home .filmstrip-frame img{width:100%;height:100%;object-fit:cover}
 .atlas-home .filmstrip-frame:not(.is-current){opacity:.72}
 .atlas-home .filmstrip-frame.is-current{opacity:1}
@@ -560,8 +560,8 @@
 .atlas-home .alumni-feature-portrait{aspect-ratio:4/3;min-height:0}
 .atlas-home .alumni-feature-copy{padding:1.4rem}
 .atlas-home .alumni-feature-copy blockquote{font-size:1.15rem}
-.atlas-home .filmstrip-window{padding-inline:4vw;scroll-padding-inline:4vw;gap:8px}
-.atlas-home .filmstrip-frame{flex-basis:92%;aspect-ratio:4/3}
+.atlas-home .filmstrip-window{padding-inline:6vw;scroll-padding-inline:6vw;gap:8px}
+.atlas-home .filmstrip-frame{flex-basis:88vw;aspect-ratio:4/3}
 .atlas-home .filmstrip-caption{grid-template-columns:minmax(0,1fr) auto;gap:.8rem}
 .atlas-home .filmstrip-current{grid-column:1/-1}
 .atlas-home .filmstrip-overlay{padding:1.6rem .8rem .7rem}
@@ -575,3 +575,6 @@
 .atlas-home .atlas-end>div,.atlas-home .section-top>div,.atlas-home .update-tabs,.atlas-home .programme-field{min-width:0}
 .atlas-home .update-tabs{max-width:100%;flex-wrap:wrap}
 @media(max-width:400px){.atlas-footer-final .footer-wayfinding-new{flex-wrap:wrap}.atlas-footer-final .footer-wayfinding-new nav{flex:1 1 160px}.atlas-home .atlas-programme-search{min-width:0}.atlas-home .programme-submit{white-space:normal}}
+
+.atlas-home .filmstrip-window{scroll-padding-inline:0}
+.atlas-home .alumni-nearby:has(>button:only-child){grid-template-rows:1fr}
