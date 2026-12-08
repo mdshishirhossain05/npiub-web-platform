@@ -10,7 +10,10 @@
         default => 'overview',
     };
     $person = $kind === 'message' && $page->featurePerson?->is_active ? $page->featurePerson : null;
-    $roster = $kind === 'governance' ? $page->rosterPeople()->load('media') : collect();
+    $roster = $kind === 'governance' ? $page->rosterPeople() : collect();
+    if ($roster instanceof \Illuminate\Database\Eloquent\Collection) {
+        $roster->load('media');
+    }
     $banner = \App\Support\Picture::from($page,'banner');
     $portrait = $person ? \App\Support\Picture::from($person,'photo') : null;
     $related = \App\Models\Page::query()->published()->where('menu_group', \App\Models\Page::GROUP_ABOUT)
