@@ -73,7 +73,7 @@ class HomeController extends Controller
      */
     private function alumniSpotlight(): Collection
     {
-        $active = Alumnus::query()->where('is_active', true)->with('media')->get();
+        $active = Alumnus::query()->where('is_active', true)->with(['media', 'department'])->get();
 
         // Only show cards that will actually look complete: a featured alumnus,
         // or one that has a quote or a photo. This keeps half-empty legacy

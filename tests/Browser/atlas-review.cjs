@@ -56,6 +56,24 @@ assert.equal(await page.locator('.atlas-end .end-mark').count(),0);
 for(const name of ['academics','identity','facts','updates','leaders','research','alumni','gallery','end','footer-final']){
   await page.locator('.atlas-'+name).screenshot({path:'design-review/atlas/phase02-'+name+'.png'});
 }
+assert.ok(await page.locator('.atlas-identity').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.atlas-leaders')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+assert.ok(await page.locator('.atlas-leaders').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.atlas-academics')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+const alumni=page.locator('.alumni-showcase');
+const featured=alumni.locator('.alumni-feature-copy h3');
+const nameBefore=await featured.innerText();
+if(await alumni.getByRole('button',{name:'Next alumnus',exact:true}).count()){
+ await alumni.getByRole('button',{name:'Next alumnus',exact:true}).click();
+ assert.notEqual(await featured.innerText(),nameBefore);
+ await alumni.getByRole('button',{name:'Previous alumnus',exact:true}).click();
+ assert.equal(await featured.innerText(),nameBefore);
+}
+const film=page.locator('.campus-filmstrip');
+if(await film.getByRole('button',{name:'Next campus photograph',exact:true}).count()){
+ await film.getByRole('button',{name:'Next campus photograph',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.filmstrip-frame.is-current')===document.querySelectorAll('.filmstrip-frame')[1]);
+}
+assert.ok(await page.locator('.atlas-stat-number').count()>0);
+for(const stat of await page.locator('.atlas-stat-number').all())assert.equal(await stat.locator('span[aria-hidden=true]').innerText(),await stat.getAttribute('data-final-value'));
 await page.locator('.atlas-footer-final .footer-back-top').click();
 await page.waitForFunction(()=>window.scrollY<5);
 
