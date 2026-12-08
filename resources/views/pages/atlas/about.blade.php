@@ -35,10 +35,6 @@
         </div>
         @if($banner && !in_array($kind, ['message', 'governance', 'committees'], true))
             <figure class="about-mast-image"><img src="{{ $banner }}" alt="{{ $page->title }}" fetchpriority="high" decoding="async"></figure>
-        @elseif($kind === 'overview' || $kind === 'purpose')
-            <div class="about-fold" aria-hidden="true"><span>NPIUB</span><i></i><i></i></div>
-        @elseif($kind === 'governance')
-            <div class="about-governance-mark" aria-hidden="true"><span>Governance</span><i></i><i></i><i></i></div>
         @endif
     </header>
     @if($kind === 'overview')
