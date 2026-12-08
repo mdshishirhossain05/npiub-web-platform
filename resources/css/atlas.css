@@ -1016,3 +1016,34 @@
 .atlas-about .about-related-links a{padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .atlas-about a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 @media(max-width:767px){.atlas-about .about-mast,.atlas-about .about-overview-body,.atlas-about .about-index,.atlas-about .about-purpose-body,.atlas-about .about-letter,.atlas-about .about-governance-intro,.atlas-about .about-ceremony,.atlas-about .about-related{grid-template-columns:minmax(0,1fr);gap:1.5rem}.atlas-about .about-mast{padding-block:2rem}.atlas-about .about-mast .atlas-breadcrumb{margin-bottom:1.4rem}.atlas-about .about-mast h1{font-size:clamp(2rem,8.7vw,3.4rem)}.atlas-about .about-fold,.atlas-about .about-governance-mark{display:none}.atlas-about .about-mast-image{min-height:0;aspect-ratio:4/3}.atlas-about .about-committee-list>ul,.atlas-about .about-related-links{grid-template-columns:minmax(0,1fr)}.atlas-about .about-letter-person img,.atlas-about .about-letter-initials{max-width:240px}.atlas-about .about-related-links a{min-height:44px}}
+
+/* About editorial revision: information-first, no synthetic decorative panels. */
+.atlas-about .about-mast-text{grid-template-columns:minmax(0,1fr);padding-block:clamp(2rem,4.8vw,4.6rem)}
+.atlas-about .about-mast-text .about-mast-copy{max-width:1050px}
+.atlas-about-governance .about-mast,.atlas-about-message .about-mast,.atlas-about-committees .about-mast{background:var(--paper);border-bottom:1px solid var(--line)}
+.atlas-about-governance .about-mast h1,.atlas-about-message .about-mast h1,.atlas-about-committees .about-mast h1{font-size:clamp(2.35rem,4.4vw,4.8rem);max-width:24ch}
+.atlas-about .about-governance-members{border-top:0;padding-top:clamp(1.8rem,3vw,3rem)}
+.atlas-about .governance-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:2rem}
+.atlas-about .governance-section-heading h2{font-size:clamp(1.6rem,2.5vw,2.5rem)}
+.atlas-about .governance-section-heading>span{font-size:.85rem;color:var(--muted)}
+.atlas-about .governance-executives{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:2rem;padding-bottom:2.5rem}
+.atlas-about .governance-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem}
+.atlas-about .governance-person{display:grid;grid-template-columns:minmax(70px,32%) minmax(0,1fr);gap:1.15rem;align-items:start;padding:1.35rem 0;border-top:1px solid var(--line);min-width:0}
+.atlas-about .governance-featured{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(1rem,2vw,2.4rem);align-items:center;border-top:0;background:var(--soft);padding:clamp(1rem,2.5vw,2.5rem)}
+.atlas-about .governance-portrait{display:grid;place-items:center;aspect-ratio:4/5;background:var(--soft);color:var(--accent);font-size:clamp(1.2rem,2.5vw,2rem);overflow:hidden}
+.atlas-about .governance-featured .governance-portrait{background:var(--paper);max-height:300px}
+.atlas-about .governance-portrait img{width:100%;height:100%;object-fit:contain;display:block}
+.atlas-about .governance-person-copy{min-width:0;overflow-wrap:anywhere}
+.atlas-about .governance-person-copy h3{font-size:clamp(1.08rem,1.45vw,1.5rem);line-height:1.2;letter-spacing:-.025em;margin:.35rem 0 .5rem}
+.atlas-about .governance-featured h3{font-size:clamp(1.45rem,2.7vw,2.7rem)}
+.atlas-about .governance-role{font-size:.78rem;line-height:1.4;font-weight:650;color:var(--accent)}
+.atlas-about .governance-person-copy>p:not(.governance-role){font-size:.86rem;line-height:1.5;color:var(--muted)}
+.atlas-about .governance-profile-link{display:inline-flex;gap:.5rem;align-items:center;padding:.65rem 0;font-size:.83rem;font-weight:650;color:var(--accent)}
+.atlas-about .governance-empty{padding:1.1rem 0;color:var(--muted)}
+.atlas-about .about-governance-intro{background:var(--soft);border-block:1px solid var(--line)}
+.atlas-about .about-letter-person{border-bottom:1px solid var(--line);padding-bottom:1.5rem}
+.atlas-about .about-letter-text{border-top:0;padding-top:0}
+.atlas-about .about-letter-text .atlas-rich>p:first-child{font-size:clamp(1.12rem,1.65vw,1.4rem);line-height:1.7}
+.atlas-about .about-committee-body{max-width:1200px;margin-inline:auto}
+@media(max-width:1050px){.atlas-about .governance-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.atlas-about .governance-directory{grid-template-columns:minmax(0,1fr)}.atlas-about .governance-person{grid-template-columns:minmax(70px,30%) minmax(0,1fr)}.atlas-about .governance-featured{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:1rem}.atlas-about .about-mast h1{font-size:clamp(2rem,8vw,3rem)}}
