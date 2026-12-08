@@ -1148,3 +1148,21 @@
 .atlas-interior .institution-message-person h2{font-size:clamp(1.5rem,2.6vw,2.6rem);letter-spacing:-.04em;line-height:1.2;margin:.65rem 0}
 .institution-message-reading>.institution-prose:only-child{grid-column:1/-1;margin-inline:auto;width:100%}
 @media(max-width:767px){.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,1fr)}.institution-message-person{max-width:260px}}
+
+/* About section families: keep the existing reference typography, colors and
+   spacing. Content remains ordinary CMS HTML, without rewriting stored copy. */
+.atlas-interior .institution-section-reading{align-items:start}
+.institution-purpose-photo{margin:0 var(--inst-gutter);max-height:440px;overflow:hidden}
+.institution-purpose-photo img{width:100%;max-height:440px;object-fit:contain;background:var(--soft)}
+.institution-section-purpose .institution-prose>h2{border-top:2px solid var(--accent);padding-top:1.3rem}
+.institution-section-purpose .institution-prose>h2:first-child{margin-top:0}
+.institution-committee-list>ul{list-style:none;padding:0;counter-reset:committee-index}
+.institution-committee-list>ul>li{counter-increment:committee-index;display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:1rem;border-bottom:1px solid var(--line);padding:1.1rem 0;margin:0;font-weight:650;line-height:1.55}
+.institution-committee-list>ul>li::before{content:counter(committee-index,decimal-leading-zero);font-size:.78rem;line-height:2;color:var(--accent);font-variant-numeric:tabular-nums}
+.institution-message .board-heading-intro p:last-child{margin-bottom:0}
+.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,.7fr) minmax(0,1.65fr);gap:clamp(2rem,5vw,5rem)}
+.institution-message-person .board-member-photo{border-top:0;max-width:300px}
+.institution-message-person .board-member-information{border-bottom:1px solid var(--line);padding-bottom:1.35rem}
+.institution-message-person .institution-message-links{display:grid;justify-items:start;gap:.45rem;margin-top:.8rem}
+.atlas-interior .institution-message-reading .institution-prose>p:first-child{font-size:clamp(1.1rem,1.5vw,1.35rem);line-height:1.75;font-weight:600}
+@media(max-width:767px){.atlas-interior .institution-message .institution-message-reading{grid-template-columns:minmax(0,1fr);gap:1.6rem}.institution-message-person{max-width:none;display:grid;grid-template-columns:minmax(90px,.75fr) minmax(0,1fr);align-items:start;gap:1rem}.institution-message-person .board-member-information{padding-top:0}.atlas-interior .institution-message-person h2{font-size:clamp(1.15rem,4.8vw,1.7rem)}.institution-section-reading .institution-story-rail nav{display:grid}.institution-section-reading .institution-story-rail nav a{min-height:44px}.institution-purpose-photo{max-height:280px}}
