@@ -1,12 +1,4 @@
 import { createApp, ref, h } from 'vue'
-const host=document.getElementById('atlas')
-const source=document.getElementById('atlas-data')?.textContent
-if(host&&source){
- void import('./atlas/CampusAtlas.vue').then(({default:CampusAtlas})=>{
-  createApp(CampusAtlas,{data:JSON.parse(source)}).mount(host)
- }).catch(error=>console.error('Atlas homepage could not initialize',error))
-}
-
 const chrome=document.getElementById('atlas-chrome-data')?.textContent
 if(chrome){
  const data=JSON.parse(chrome),dark=ref(false)

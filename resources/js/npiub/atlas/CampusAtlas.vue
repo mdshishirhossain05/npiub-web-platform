@@ -34,7 +34,9 @@ function show(i=0){category.value=i;query.value='';open.value=true;playing.value
 function turn(step:number){index.value=(index.value+step+d.slides.length)%d.slides.length}
 let timer:ReturnType<typeof setInterval>|undefined
 const heroInteracting=ref(false)
-onMounted(()=>{try{dark.value=localStorage.getItem('npiub-theme')==='dark'}catch{};playing.value=!reduced.value;timer=setInterval(()=>{if(playing.value&&!reduced.value&&!document.hidden&&!open.value&&!heroInteracting.value&&d.slides.length>1)turn(1)},5000)})
+function pauseOnKeyboardFocus(event:FocusEvent){if(event.target instanceof HTMLElement&&event.target.matches(':focus-visible'))playing.value=false}
+function manualTurn(step:number){playing.value=false;turn(step)}
+onMounted(()=>{try{dark.value=localStorage.getItem('npiub-theme')==='dark'}catch{};playing.value=!reduced.value;timer=setInterval(()=>{if(playing.value&&!document.hidden&&!open.value&&!heroInteracting.value&&d.slides.length>1)turn(1)},5000)})
 onUnmounted(()=>{if(timer)clearInterval(timer)})
 function toggleTheme(){dark.value=!dark.value;try{localStorage.setItem('npiub-theme',dark.value?'dark':'light')}catch{}}
 function safeLink(url?:string){if(!url)return '#';try{const u=new URL(url,location.origin);return ['http:','https:','mailto:','tel:'].includes(u.protocol)?url:'#'}catch{return '#'}}
@@ -46,11 +48,11 @@ const heading=(value?:string)=>String(value||'').trim().replace(/[.]+$/,'')
 <a class="skip-link" href="#main">Skip to content</a>
 <AtlasHeader :data="d" :dark="dark" @toggle-theme="toggleTheme" @menu-open="playing=false"/>
 <main id="main" tabindex="-1">
-<section class="atlas-hero atlas-hero-cinematic" aria-label="Featured university photographs" aria-roledescription="carousel" @mouseenter="heroInteracting=true" @mouseleave="heroInteracting=false" @focusin="playing=false">
+<section class="atlas-hero atlas-hero-cinematic" aria-label="Featured university photographs" aria-roledescription="carousel" @mouseenter="heroInteracting=true" @mouseleave="heroInteracting=false" @focusin="pauseOnKeyboardFocus">
 <h1 class="sr-only">NPI University of Bangladesh</h1>
 <Transition name="atlas-photo-fade"><a v-if="current.url" :key="index" class="hero-photo-link" :href="safeLink(current.url)" :aria-label="[current.title,current.subtitle,current.label].filter(Boolean).join(' — ')"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title"  :fetchpriority="index===0?'high':'auto'" decoding="async"></a><div v-else :key="'photo-'+index" class="hero-photo-link"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title"  :fetchpriority="index===0?'high':'auto'" decoding="async"></div></Transition>
 <span class="sr-only" :aria-live="playing?'off':'polite'">{{index+1}} of {{d.slides.length}}: {{current.title}} {{current.subtitle}}</span>
-<div class="hero-controls" v-if="d.slides.length>1"><button aria-label="Previous featured slide" @click="turn(-1)"><ArrowLeft :size="19"/></button><button :aria-label="playing?'Pause slides':'Play slides'" @click="playing=!playing"><Pause v-if="playing" :size="19"/><Play v-else :size="19"/></button><button aria-label="Next featured slide" @click="turn(1)"><ArrowRight :size="19"/></button></div>
+<div class="hero-controls" v-if="d.slides.length>1"><button aria-label="Previous featured slide" @click="manualTurn(-1)"><ArrowLeft :size="19"/></button><button :aria-label="playing?'Pause slides':'Play slides'" @click="playing=!playing"><Pause v-if="playing" :size="19"/><Play v-else :size="19"/></button><button aria-label="Next featured slide" @click="manualTurn(1)"><ArrowRight :size="19"/></button></div>
 <div class="hero-dots" v-if="d.slides.length>1"><button v-for="(s,i) in d.slides" :key="i" :aria-label="'View '+s.title" :aria-pressed="i===index" @click="index=i;playing=false"><span></span></button></div>
 </section>
 
