@@ -1,0 +1,25 @@
+name: Lossless media verification
+on:
+  push:
+    branches: ['feature/lossless-media-engine']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd, bcmath, intl, zip, exif
+          coverage: none
+      - run: sudo apt-get update && sudo apt-get install -y libjpeg-turbo-progs
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: php -l app/Support/JpegLosslessOptimizer.php && php -l app/Support/OriginalMediaArchive.php
+      - run: php scripts/test-lossless-png.php
+      - run: php scripts/test-lossless-media.php
