@@ -29,7 +29,7 @@
         'alumni' => $alumni->map(fn ($a) => ['name' => $a->name, 'role' => $a->designation ?: $a->current_position, 'photo' => $a->getFirstMediaUrl('photo'), 'quote' => \App\Support\OwnWords::quote($a->testimonial,$a->name), 'url' => url('/alumni/'.$a->slug), 'batch' => $a->batch ? 'Batch '.$a->batch : ($a->graduation_year ? 'Class of '.$a->graduation_year : '')])->values()->all(),
         'gallery' => $galleryImages->take(8)->map(fn ($g) => ['image' => $picture($g,'image','large'), 'title' => $g->caption ?: $g->album?->title ?: 'Campus life', 'url' => $g->album?->slug ? url('/galleries/'.$g->album->slug) : url('/galleries')])->filter(fn ($g) => filled($g['image']))->values()->all(),
         'titles' => collect(['academics_title'=>'Faculties & Programmes','lead_title'=>'Messages from Our Leadership','news_title'=>'Newsroom','research_title'=>'Research & Publications','alumni_title'=>'Alumni Spotlight','gallery_title'=>'Moments from NPIUB','cta_title'=>'Begin your journey at NPIUB.'])->map(fn ($default,$key) => $ht($key,$default))->all(),
-        'contact' => collect(['address','phone','email'])->mapWithKeys(fn ($k) => [$k=>\App\Models\SiteSetting::get('contact',$k)])->all(),
+        'contact' => \App\Support\AtlasChrome::data()['contact'],
     ];
     $data['directory'] = \App\Support\PublicPageIndex::entries();
     $data['credentials'] = filter_var($ht('creds_show','1'), FILTER_VALIDATE_BOOLEAN) ? collect([
