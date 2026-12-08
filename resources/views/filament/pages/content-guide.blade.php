@@ -19,14 +19,14 @@
         </ul>
     </x-filament::section>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.25rem">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1.25rem">
         @foreach ($this->guide() as $section)
             <x-filament::section>
                 <x-slot name="heading">{{ $section['title'] }}</x-slot>
 
                 <ul style="display:flex;flex-direction:column;gap:0.85rem">
                     @foreach ($section['items'] as $item)
-                        <li style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding-bottom:0.85rem;border-bottom:1px solid rgba(0,0,0,0.06)">
+                        <li style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;padding-bottom:0.85rem;border-bottom:1px solid rgba(0,0,0,0.06)">
                             <div style="min-width:0">
                                 <p class="text-gray-950 dark:text-white" style="font-weight:600">{{ $item['page'] }}</p>
                                 <p class="text-gray-500 dark:text-gray-400" style="font-size:0.8rem;margin-top:0.15rem">{{ $item['note'] }}</p>

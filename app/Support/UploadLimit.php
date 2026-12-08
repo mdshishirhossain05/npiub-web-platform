@@ -29,19 +29,17 @@ class UploadLimit
     /** What to pass to Filament's maxSize(), which counts in kilobytes. */
     public static function kilobytes(): int
     {
+        $upload = self::bytes((string) ini_get('upload_max_filesize'));
+        $post = self::bytes((string) ini_get('post_max_size'));
+        $media = (int) config('media-library.max_file_size', self::FALLBACK_KILOBYTES * 1024);
         $limits = array_filter([
-            self::bytes((string) ini_get('upload_max_filesize')),
-            self::bytes((string) ini_get('post_max_size')),
-        ]);
+            $upload,
+            $post === null ? null : (int) ($post * self::HEADROOM),
+            $media > 0 ? $media : null,
+            self::FALLBACK_KILOBYTES * 1024,
+        ], fn ($value) => $value !== null);
 
-        if ($limits === []) {
-            return self::FALLBACK_KILOBYTES;
-        }
-
-        $bytes = (int) (min($limits) * self::HEADROOM);
-
-        // Never report a limit so small that no usable image could pass.
-        return max(256, intdiv($bytes, 1024));
+        return max(1, intdiv(min($limits), 1024));
     }
 
     /** The same limit in words, for telling somebody before they pick a file. */

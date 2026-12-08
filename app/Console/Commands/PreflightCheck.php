@@ -157,8 +157,16 @@ class PreflightCheck extends Command
             $fixed = [
                 '/', '/academics', '/faculty', '/faculty/deans', '/administration', '/notices', '/news',
                 '/events', '/research', '/alumni', '/galleries', '/downloads', '/contact', '/admissions',
-                '/search',
+                '/search', '/academic-calendar', '/tuition-fees', '/financial-aid',
+                '/navigation/pages', '/navigation/directory',
             ];
+
+            // These detail routes require a published CMS page.
+            foreach (['admission-undergraduate', 'admission-graduate'] as $slug) {
+                if (! Page::query()->where('slug', $slug)->where('is_published', true)->exists()) {
+                    $this->gaps[] = '/'.$slug.' — admission information is not published';
+                }
+            }
 
             foreach ($fixed as $path) {
                 $this->visit($http, $path, 'section page');
@@ -218,6 +226,18 @@ class PreflightCheck extends Command
 
             foreach (News::query()->where('status', 'published')->get(['slug', 'title']) as $news) {
                 $this->visit($http, route('news.show', $news->slug, false), $news->title);
+            }
+
+            foreach (Event::query()->where('status', 'published')->get(['slug', 'title']) as $event) {
+                $this->visit($http, route('events.show', $event->slug, false), $event->title);
+            }
+
+            foreach (Research::query()->where('status', 'published')->get(['slug', 'title']) as $research) {
+                $this->visit($http, route('research.show', $research->slug, false), $research->title);
+            }
+
+            foreach (Alumnus::query()->where('is_active', true)->get(['slug', 'name']) as $alumnus) {
+                $this->visit($http, route('alumni.show', $alumnus->slug, false), $alumnus->name);
             }
 
             foreach (GalleryAlbum::query()->get(['slug', 'title']) as $album) {
@@ -285,7 +305,7 @@ class PreflightCheck extends Command
             foreach ($items as $media) {
                 $checked++;
 
-                if (MediaDisk::fileExists((string) $media->disk, $media->id.'/'.$media->file_name)) {
+                if (MediaDisk::fileExists((string) $media->disk, $media->getPathRelativeToRoot())) {
                     continue;
                 }
 

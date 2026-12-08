@@ -10,6 +10,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LosslessMediaController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PageController;
@@ -123,6 +124,10 @@ Route::post('/contact', [ContactController::class, 'store'])->middleware('thrott
 
 // Search
 Route::get('/search', [SearchController::class, 'index'])->name('search');
+
+// Signed and feature-gated; never exposes an arbitrary private archive path.
+Route::get('/media/lossless/{media}/{sha}', LosslessMediaController::class)
+    ->whereNumber('media')->where('sha', '[a-f0-9]{64}')->name('lossless-media.show');
 
 // Editable CMS pages (About, Offices, Admissions info, policies, etc.).
 // Registered last so every specific route above wins first; the controller

@@ -1,0 +1,72 @@
+name: V6.2 browser and performance acceptance
+on:
+  push:
+    branches: ['feature/lossless-media-engine']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      ATLAS_EXPERIENCE: 'true'
+      APP_URL: http://127.0.0.1:8173
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/acceptance.sqlite
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      LOSSLESS_MEDIA_AUTOMATIC: 'false'
+      LOSSLESS_MEDIA_DELIVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd, exif, bcmath, intl, zip, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund && npm run build
+      - name: Prepare isolated fixture database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          php artisan db:seed --class=ReviewDepartmentSeeder --force
+          php artisan db:seed --force
+          php artisan db:seed --class=ShowcaseContentSeeder --force
+          php artisan storage:link
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/acceptance-tools" --no-audit --ignore-scripts playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/acceptance-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.browser }}"
+      - name: Cross-browser and accessibility acceptance
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/acceptance-tools/node_modules"
+          export REVIEW_BROWSER="${{ matrix.browser }}"
+          php artisan serve --host=127.0.0.1 --port=8173 > "$RUNNER_TEMP/acceptance.log" 2>&1 &
+          for i in {1..30}; do curl -fsS "$APP_URL/" -o /dev/null && break; sleep 1; done
+          curl -fsS "$APP_URL/" -o /dev/null
+          node tests/Browser/atlas-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v62-acceptance-${{ matrix.browser }}
+          path: |
+            design-review/acceptance/
+            ${{ runner.temp }}/acceptance.log
+          retention-days: 14

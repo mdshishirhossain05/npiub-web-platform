@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,nextTick} from 'vue'
 import {ArrowUpRight,Maximize2,X,ArrowLeft,ArrowRight} from 'lucide-vue-next'
-type Photo={title:string;url:string;image?:string;note?:string}
+type Photo={title:string;url:string;image?:string;full?:string;note?:string}
 const props=defineProps<{items:Photo[]}>()
 const archive:Photo[]=[
  {title:'Graduates',image:'/images/convocation/graduates.webp',url:'/convocation',note:'First convocation · 2025'},
@@ -50,7 +50,7 @@ function restore(){open.value=false;opener?.focus({preventScroll:true})}
   <div class="lens-bottom"><span>North Pacific International University of Bangladesh</span><a href="/galleries">Explore all moments <ArrowUpRight :size="22" aria-hidden="true"/></a></div>
   <dialog ref="dialog" class="lens-dialog" aria-label="Photograph viewer" @close="restore" @keydown.left.prevent="select(selected-1)" @keydown.right.prevent="select(selected+1)">
     <div class="lens-dialog-top"><span>University archive</span><button type="button" autofocus @click="close" aria-label="Close photograph"><X :size="23"/></button></div>
-    <img v-if="open" :src="current.image" :alt="current.title"/>
+    <img v-if="open" :src="current.full||current.image" :alt="current.title"/>
     <div class="lens-dialog-bottom"><div aria-live="polite"><strong>{{current.title}}</strong><p>{{current.note}}</p><a :href="current.url">Related page <ArrowUpRight :size="15"/></a></div><div class="lens-dialog-nav"><button type="button" @click="select(selected-1)" aria-label="Previous photograph"><ArrowLeft :size="21"/></button><button type="button" @click="select(selected+1)" aria-label="Next photograph"><ArrowRight :size="21"/></button></div></div>
   </dialog>
 </section>

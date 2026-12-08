@@ -1,1 +1,2 @@
-<x-atlas.layout :title="$heading" :description="$intro"><x-atlas.cover :title="$heading" :label="$eyebrow" :intro="$intro" parent="Academics" :parent-url="route('academics.index')"/><section class="atlas-pad"><livewire:faculty-directory :role="$role"/></section></x-atlas.layout>
+@php $sectionHeading = \App\Support\SectionPages::heading($section, $heading, $eyebrow, $intro); @endphp
+<x-atlas.layout :title="$sectionHeading['title']" :description="$sectionHeading['intro'] ?? ''"><x-atlas.cover :title="$sectionHeading['title']" :label="$sectionHeading['eyebrow']" :intro="$sectionHeading['intro']" parent="Academics" :parent-url="route('academics.index')"/><section class="atlas-pad"><livewire:faculty-directory :role="$role"/></section></x-atlas.layout>

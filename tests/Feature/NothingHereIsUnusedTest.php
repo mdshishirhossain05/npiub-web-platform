@@ -106,14 +106,15 @@ it('declares no font it does not import', function () {
     ));
 
     $js = file_get_contents(resource_path('js/app.js'));
+    $atlas = file_get_contents(resource_path('css/atlas.css'));
 
     $neverImported = array_values(array_filter(
         $declared,
-        fn ($package) => ! str_contains($js, "import '{$package}/")
+        fn ($package) => ! str_contains($js, "import '{$package}/") && ! str_contains($atlas, '@import "'.$package.'"')
     ));
 
     expect($neverImported)->toBe([])
-        // Three families, which is the whole typographic system: Newsreader and
+        // Three legacy families plus Manrope in the isolated Atlas design: Newsreader and
         // Public Sans for Latin, a serif and a sans, and Tiro Bangla covering
         // both roles in Bangla.
         //
@@ -122,5 +123,5 @@ it('declares no font it does not import', function () {
         // nothing is lost by that, because a second one would have been the
         // same single weight under another name. body sets font-synthesis so
         // the missing weights are drawn rather than faked.
-        ->and($declared)->toHaveCount(3);
+        ->and($declared)->toHaveCount(4);
 });

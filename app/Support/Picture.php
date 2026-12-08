@@ -86,6 +86,10 @@ class Picture
      */
     public static function srcset(?HasMedia $record, string $collection, array $widths): ?string
     {
+        if (config('lossless-media.delivery')) {
+            return null; // Width-reduced conversions are not pixel-identical.
+        }
+
         $media = $record?->getMedia($collection)->first();
 
         if (! $media instanceof Media) {
@@ -126,6 +130,10 @@ class Picture
 
         if (! $media instanceof Media) {
             return null;
+        }
+
+        if (config('lossless-media.delivery')) {
+            return LosslessMediaDelivery::url($media);
         }
 
         foreach ($conversions as $conversion) {

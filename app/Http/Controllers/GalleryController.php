@@ -21,6 +21,7 @@ class GalleryController extends Controller
 
         $albums = GalleryAlbum::query()->where('is_active', true)
             ->when($deptSlug, fn ($q) => $q->whereHas('department', fn ($d) => $d->where('slug', $deptSlug)))
+            ->with(['media', 'images' => fn ($q) => $q->with('media')->limit(1)])
             ->withCount('images')
             ->orderBy('priority')->orderByDesc('id')
             ->paginate(12)
@@ -32,7 +33,7 @@ class GalleryController extends Controller
     public function show(GalleryAlbum $album): View
     {
         abort_unless($album->is_active, 404);
-        $album->load('images.media');
+        $album->load(['images.media', 'department']);
 
         return view(config('atlas.enabled') ? 'pages.atlas.gallery.show' : 'pages.gallery.show', compact('album'));
     }

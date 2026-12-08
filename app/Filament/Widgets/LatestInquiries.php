@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\AdmissionInquiries\AdmissionInquiryResource;
 use App\Models\AdmissionInquiry;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -25,6 +26,8 @@ class LatestInquiries extends TableWidget
 
     public function table(Table $table): Table
     {
+        abort_unless(static::canView(), 403);
+
         return $table
             ->query(
                 AdmissionInquiry::query()
@@ -65,7 +68,9 @@ class LatestInquiries extends TableWidget
 
     public static function canView(): bool
     {
-        return AdmissionInquiryResource::canViewAny();
+        $user = auth()->user();
+
+        return $user instanceof User && $user->is_active && AdmissionInquiryResource::canAccess();
     }
 
     protected function getTableQuery(): ?Builder

@@ -87,7 +87,7 @@ class ImageGuidance
             self::USE_CASE[$kind],
             'Upload the largest, sharpest original you have: at least '.self::MINIMUM[$kind].' pixels wide — '.self::IDEAL[$kind].'.',
             'Straight from a camera or phone is right. A photo saved from Facebook, WhatsApp or a web page has already been shrunk and will look blurred here however good it looked there.',
-            'The site makes its own smaller copies for phones, so a bigger file is never wasted.',
+            'Keep the original camera file unchanged. Existing compressed photographs cannot recover lost detail. Do not crop or resize the source before upload. The site can prepare separate delivery copies; lossless mode retains the source resolution.',
             $extra,
         ])));
     }

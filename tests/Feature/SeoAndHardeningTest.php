@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\ShowcaseContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -53,4 +54,22 @@ it('keeps the 500 page standalone, so a broken site can still render it', functi
 
     expect($html)->toContain('Something went wrong')
         ->and($html)->not->toContain('site-foot');
+});
+
+it('marks design comparison routes noindex without affecting the official homepage', function () {
+    $this->get('/campus-design')->assertOk()
+        ->assertSee('name="robots" content="noindex, follow"', false);
+    $this->get('/design-review')->assertOk()
+        ->assertSee('name="robots" content="noindex, follow"', false);
+    $this->get('/')->assertOk()->assertDontSee('name="robots" content="noindex, follow"', false);
+});
+
+it('refuses showcase seeding on a MySQL connection before touching data', function () {
+    config(['database.default' => 'mysql']);
+    try {
+        expect(fn () => (new ShowcaseContentSeeder)->run())
+            ->toThrow(RuntimeException::class, 'Showcase data is restricted');
+    } finally {
+        config(['database.default' => 'sqlite']);
+    }
 });

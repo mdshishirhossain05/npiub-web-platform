@@ -21,7 +21,12 @@
 
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
-<link rel="canonical" href="{{ $url }}">
+@if (request()->routeIs('design.atlas', 'design.studio'))
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="{{ url('/') }}">
+@else
+    <link rel="canonical" href="{{ $url }}">
+@endif
 
 {{-- Open Graph --}}
 <meta property="og:site_name" content="{{ $siteName }}">
@@ -56,6 +61,6 @@
         'addressLocality' => \App\Models\SiteSetting::get('contact', 'address'),
         'addressCountry' => 'BD',
     ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) !!}
 </script>
 @stack('schema')

@@ -17,6 +17,7 @@ use App\Models\Research;
 use App\Models\SiteSetting;
 use App\Models\Slider;
 use App\Models\Stat;
+use App\Support\Picture;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -25,12 +26,14 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view(match (request()->route()?->getName()) { 'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => config('atlas.enabled') ? 'pages.home-atlas' : 'pages.home' }, [
-            'sliders' => Slider::query()->where('is_active', true)->orderBy('sort_order')->get(),
+        return view(match (request()->route()?->getName()) {
+            'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => config('atlas.enabled') ? 'pages.home-atlas' : 'pages.home'
+        }, [
+            'sliders' => Slider::query()->where('is_active', true)->with('media')->orderBy('sort_order')->get(),
             'heroImages' => $this->heroImages(),
             // with('album'): each tile on the home page links to the album its
             // photograph belongs to, so this is four more queries without it.
-            'galleryImages' => GalleryImage::query()->with('album')->latest('id')->take(8)->get(),
+            'galleryImages' => GalleryImage::query()->whereHas('album', fn ($q) => $q->where('is_active', true))->with(['album', 'media'])->latest('id')->take(8)->get(),
             'alumni' => $this->alumniSpotlight(),
             'departments' => Department::query()->where('is_active', true)->orderBy('priority')->orderBy('name')->get(),
             'faculties' => Faculty::activeNav(),
@@ -49,7 +52,7 @@ class HomeController extends Controller
                 ->pinnedFirst()->orderByDesc('notice_date')->take(9)->get(),
             // Featured article first (admin-pinned), then newest, so the large
             // home tile shows the pinned one and falls back to the latest.
-            'news' => News::query()->where('status', 'published')
+            'news' => News::query()->where('status', 'published')->with('media')
                 ->orderByDesc('is_featured')->latest('published_at')->take(5)->get(),
             'research' => Research::query()->where('status', 'published')->latest('published_at')->take(3)->get(),
             'events' => Event::query()->where('status', 'published')->where('starts_at', '>=', now()->subDay())->orderBy('starts_at')->take(3)->get(),
@@ -146,7 +149,7 @@ class HomeController extends Controller
                 : Str::limit(trim(strip_tags((string) $p->biography)), 220),
             'message' => $teaser !== '' ? $teaser : null,
             'link' => $messagePage ? url('/'.$messagePage->slug) : url('/offices/'.$p->slug),
-            'photo' => $p->getFirstMediaUrl('photo') ?: null,
+            'photo' => Picture::from($p, 'photo'),
         ];
     }
 
@@ -202,7 +205,7 @@ class HomeController extends Controller
         $counts = [
             ['count' => Department::where('is_active', true)->count(), 'label' => 'Departments', 'icon' => 'building-library'],
             ['count' => Person::where('type', Person::TYPE_FACULTY)->where('is_active', true)->count(), 'label' => 'Faculty Members', 'icon' => 'academic-cap'],
-            ['count' => Alumnus::where('is_active', true)->count(), 'label' => 'Graduates', 'icon' => 'user-group'],
+            ['count' => Alumnus::where('is_active', true)->count(), 'label' => 'Alumni Profiles', 'icon' => 'user-group'],
         ];
 
         foreach ($counts as $c) {
@@ -287,7 +290,7 @@ class HomeController extends Controller
             return array_slice($fromSliders, 0, 5);
         }
 
-        $fromGallery = GalleryImage::query()->latest('id')->take(5)->get()
+        $fromGallery = GalleryImage::query()->whereHas('album', fn ($q) => $q->where('is_active', true))->with('media')->latest('id')->take(5)->get()
             ->map(fn (GalleryImage $g) => $g->getFirstMediaUrl('image', 'large') ?: $g->getFirstMediaUrl('image'))
             ->filter()->values()->all();
 

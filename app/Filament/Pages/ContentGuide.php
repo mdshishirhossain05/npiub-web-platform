@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\User;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -30,7 +31,7 @@ class ContentGuide extends Page
         // A department editor reaches only a handful of screens, and this guide
         // is a map of the whole site — most of its links would refuse them.
         // Their own scope is explained on their account page instead.
-        return (bool) $user && ! $user->isDepartmentEditor();
+        return $user instanceof User && $user->is_active && ! $user->isDepartmentEditor() && $user->can('manage_content');
     }
 
     /**
@@ -47,7 +48,7 @@ class ContentGuide extends Page
             ['title' => 'View', 'note' => 'The View link on a row opens that item on the live website in a new tab, so you can check your change.'],
             ['title' => 'Search', 'note' => 'The search box at the top searches across the whole panel — news, people, programmes, pages and more.'],
             ['title' => 'Filters', 'note' => 'The funnel icon above each list narrows it down, for example by department, category or published state.'],
-            ['title' => 'Images', 'note' => 'Each image field says the shape and size that works best. Leave one blank and the university crest is shown instead.'],
+            ['title' => 'Images', 'note' => 'Upload the unchanged camera original. Before replacing a photograph, keep a separate backup. Do not resize or crop the source.'],
             ['title' => 'Your own account', 'note' => 'Click your name in the top-right corner to change your password. If you forget it, use “Forgot password” on the sign-in page.'],
         ];
     }

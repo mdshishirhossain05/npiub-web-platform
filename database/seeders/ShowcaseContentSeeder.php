@@ -18,12 +18,13 @@ use App\Models\Slider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Professional SAMPLE content so every public section renders full and
- * polished for design review. Idempotent and additive (create-by-slug /
- * fill-if-blank) — it never deletes or overwrites real data, and everything
- * it adds is fully editable/replaceable from the admin panel. Safe to re-run.
+ * polished for design review. This seeder includes invented people, contacts,
+ * testimonials and other example content, and can replace existing fixtures.
+ * Never run it against actual university data.
  *
  * Images are the branded placeholder set in database/seeders/media/showcase
  * (abstract academic gradients, not photographs) so nothing looks broken; the
@@ -35,6 +36,10 @@ class ShowcaseContentSeeder extends Seeder
 
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing']) || config('database.default') !== 'sqlite') {
+            throw new RuntimeException('Showcase data is restricted to isolated SQLite design review environments.');
+        }
+
         $this->img = database_path('seeders/media/showcase');
 
         $this->seedSliders();

@@ -132,7 +132,11 @@ it('counts what it claims to count', function () {
     $total = 0;
     $lazy = 0;
 
-    foreach (pictureTemplates() as $source) {
+    foreach (pictureTemplates() as $path => $source) {
+        // Historical report counts the legacy templates, not either design preview.
+        if (str_contains($path, '/atlas/') || in_array($path, ['pages/home-atlas.blade.php', 'pages/home-studio.blade.php'], true)) {
+            continue;
+        }
         foreach (imageTags($source) as $tag) {
             $total++;
 

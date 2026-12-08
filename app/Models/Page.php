@@ -167,6 +167,7 @@ class Page extends Model implements HasMedia
 
             // The headings on the listing pages are read from here too.
             Cache::forget('pages.sections');
+            Cache::forget('sitemap.xml');
         };
         static::saved($flush);
         static::deleted($flush);
