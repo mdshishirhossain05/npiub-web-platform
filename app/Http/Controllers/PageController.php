@@ -23,7 +23,12 @@ class PageController extends Controller
             ? $sectionRoot->children()->get()->prepend($sectionRoot)
             : collect();
 
-        return view(config('atlas.enabled') ? 'pages.atlas.page' : 'pages.page', [
+        $aboutPages = ['about', 'vision-mission', 'chairmans-message', 'vice-chancellors-message', 'board-of-trustees', 'advisory-body', 'syndicate', 'academic-council', 'committees', 'convocation'];
+        $template = config('atlas.enabled')
+            ? (in_array($slug, $aboutPages, true) ? 'pages.atlas.about' : 'pages.atlas.page')
+            : 'pages.page';
+
+        return view($template, [
             'page' => $page,
             'sectionRoot' => $sectionRoot,
             'siblings' => $siblings,

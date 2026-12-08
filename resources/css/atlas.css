@@ -947,3 +947,57 @@
 .atlas-interior .pg-link{width:40px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-interior .atlas-gallery-wall img{transition:none}}
+
+/* Purpose-specific About interiors. Scoped: no homepage or shared shell edits. */
+.atlas-interior .atlas-about{--about-edge:var(--interior-gutter,5vw);min-width:0}
+.atlas-about .about-mast{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:stretch;background:var(--soft);border-bottom:1px solid var(--line);padding:clamp(2.5rem,6vw,6rem) var(--about-edge);gap:clamp(1.5rem,5vw,5rem)}
+.atlas-about .about-mast-copy{align-self:center;min-width:0}
+.atlas-about .about-mast .atlas-breadcrumb{margin-bottom:2.2rem}
+.atlas-about .about-mast h1{font-size:clamp(2.7rem,5.6vw,6.2rem);line-height:1.02;letter-spacing:-.055em;margin:.6rem 0 1.25rem;overflow-wrap:anywhere}
+.atlas-about .about-mast-copy>p{max-width:60ch;font-size:clamp(1rem,1.4vw,1.25rem);line-height:1.65;color:var(--muted)}
+.atlas-about .about-mast-image{margin:0;min-height:240px;overflow:hidden;clip-path:polygon(0 0,91% 0,100% 12%,100% 100%,0 100%)}
+.atlas-about .about-mast-image img{width:100%;height:100%;object-fit:cover;display:block}
+.atlas-about .about-fold{position:relative;min-height:240px;overflow:hidden;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center}
+.atlas-about .about-fold span{position:relative;z-index:1;letter-spacing:.18em;font-size:clamp(1.5rem,3vw,3rem);font-weight:700;color:var(--accent)}
+.atlas-about .about-fold i{position:absolute;width:88%;height:160%;background:var(--accent);opacity:.09;transform:rotate(-32deg);left:-48%;top:-50%}
+.atlas-about .about-fold i:last-child{left:auto;right:-49%;top:-10%;transform:rotate(32deg);opacity:.15}
+.atlas-about .about-overview-body,.atlas-about .about-governance-intro{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.7fr);gap:clamp(2rem,6vw,6rem)}
+.atlas-about h2{font-size:clamp(1.65rem,3.3vw,3.4rem);letter-spacing:-.045em;line-height:1.15;margin:.55rem 0 1.25rem}
+.atlas-about .about-editorial>p:first-child{font-size:clamp(1.2rem,1.7vw,1.5rem);line-height:1.6}
+.atlas-about .atlas-rich{min-width:0;overflow-wrap:anywhere}
+.atlas-about .about-index{background:var(--soft);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.7fr);gap:clamp(2rem,5vw,5rem)}
+.atlas-about .about-index-list a{display:grid;grid-template-columns:2.2rem minmax(0,1fr) 1.5rem;gap:1rem;align-items:start;padding:1.35rem 0;border-top:1px solid var(--line)}
+.atlas-about .about-index-list a:last-child{border-bottom:1px solid var(--line)}
+.atlas-about .about-index-list strong{display:block;font-size:clamp(1.1rem,1.65vw,1.6rem);font-weight:650;line-height:1.3}
+.atlas-about .about-index-list small{display:block;color:var(--muted);line-height:1.6;margin-top:.35rem}
+.atlas-about .about-index-number{font-size:.8rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.atlas-about .about-purpose-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.7fr);gap:clamp(2rem,6vw,6rem)}
+.atlas-about .about-purpose-reading{max-width:840px}
+.atlas-about .about-purpose-reading>h2{padding-top:1.5rem;border-top:3px solid var(--accent);margin-top:2rem}
+.atlas-about .about-purpose-reading>h2:first-child{margin-top:0}
+.atlas-about .about-purpose-reading>p{font-size:clamp(1.1rem,1.8vw,1.55rem);line-height:1.7}
+.atlas-about .about-purpose-nav,.atlas-about .about-ceremony-links{align-self:start;padding:1.5rem;background:var(--soft);border-top:3px solid var(--accent);min-width:0}
+.atlas-about .about-purpose-nav a,.atlas-about .about-ceremony-links a{display:block;padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.atlas-about-message .about-mast,.atlas-about-committees .about-mast,.atlas-about-convocation .about-mast:not(.about-mast-photo){grid-template-columns:1fr}
+.atlas-about .about-letter{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.65fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.atlas-about .about-letter-text{max-width:850px;border-top:3px solid var(--accent);padding-top:1.5rem;min-width:0}
+.atlas-about .about-letter-text:only-child{grid-column:1/-1;margin:auto;width:100%}
+.atlas-about .about-letter-text .atlas-rich{margin-top:1.2rem}
+.atlas-about .about-letter-person img,.atlas-about .about-letter-initials{width:100%;max-width:360px;aspect-ratio:4/5;object-fit:contain;background:var(--soft)}
+.atlas-about .about-letter-initials{display:grid;place-items:center;font-size:3rem;color:var(--accent)}
+.atlas-about .about-letter-person h2{font-size:clamp(1.4rem,2.4vw,2.4rem);margin-top:1.3rem}
+.atlas-about .about-governance-mark{min-height:200px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:2rem;border-left:1px solid var(--line)}
+.atlas-about .about-governance-mark span{font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:var(--muted)}
+.atlas-about .about-governance-mark i{display:block;height:32px;background:var(--accent);opacity:.12;width:100%}
+.atlas-about .about-governance-mark i:nth-of-type(2){width:72%;opacity:.22}.atlas-about .about-governance-mark i:nth-of-type(3){width:43%;opacity:.32}
+.atlas-about .about-governance-members{border-top:1px solid var(--line)}
+.atlas-about .about-committee-list>ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;gap:0 2rem;counter-reset:committee}
+.atlas-about .about-committee-list>ul>li{counter-increment:committee;padding:1.4rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:2.5rem minmax(0,1fr);gap:.7rem;margin:0;font-size:1.1rem}
+.atlas-about .about-committee-list>ul>li::before{content:counter(committee,decimal-leading-zero);font-size:.8rem;color:var(--accent)}
+.atlas-about .about-ceremony{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr);gap:clamp(2rem,5vw,5rem)}
+.atlas-about .about-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.5rem}
+.atlas-about .about-related{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.7fr);gap:2rem;background:var(--soft)}
+.atlas-about .about-related-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.5rem;align-self:start}
+.atlas-about .about-related-links a{padding:1rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.atlas-about a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+@media(max-width:767px){.atlas-about .about-mast,.atlas-about .about-overview-body,.atlas-about .about-index,.atlas-about .about-purpose-body,.atlas-about .about-letter,.atlas-about .about-governance-intro,.atlas-about .about-ceremony,.atlas-about .about-related{grid-template-columns:minmax(0,1fr);gap:1.5rem}.atlas-about .about-mast{padding-block:2rem}.atlas-about .about-mast .atlas-breadcrumb{margin-bottom:1.4rem}.atlas-about .about-mast h1{font-size:clamp(2rem,8.7vw,3.4rem)}.atlas-about .about-fold,.atlas-about .about-governance-mark{display:none}.atlas-about .about-mast-image{min-height:0;aspect-ratio:4/3}.atlas-about .about-committee-list>ul,.atlas-about .about-related-links{grid-template-columns:minmax(0,1fr)}.atlas-about .about-letter-person img,.atlas-about .about-letter-initials{max-width:240px}.atlas-about .about-related-links a{min-height:44px}}
