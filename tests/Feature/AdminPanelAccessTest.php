@@ -9,6 +9,7 @@ use App\Filament\Resources\News\NewsResource;
 use App\Filament\Resources\Notices\NoticeResource;
 use App\Filament\Resources\Sliders\SliderResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\EditorialWorkspace;
 use App\Filament\Widgets\LatestInquiries;
 use App\Filament\Widgets\MediaReviewStats;
 use App\Filament\Widgets\OverviewStats;
@@ -194,4 +195,18 @@ it('only exposes the dashboard inquiry table to staff with submission access', f
     $this->actingAs($user);
     expect(LatestInquiries::canView())->toBeFalse()
         ->and(NewsResource::canAccess())->toBeFalse();
+});
+
+it('only lists dashboard shortcuts accessible to the current staff member', function () {
+    $this->actingAs(makeUser('super_admin'));
+    $titles = collect((new EditorialWorkspace)->tasks())->pluck('title');
+    expect($titles)->toContain('Homepage text', 'Admission inquiries', 'Notices');
+
+    $this->actingAs(makeUser('editor'));
+    $titles = collect((new EditorialWorkspace)->tasks())->pluck('title');
+    expect($titles)->toContain('News')->not->toContain('Homepage text', 'Hero photographs');
+
+    $user = makeUser('department_admin');
+    $this->actingAs($user);
+    expect((new EditorialWorkspace)->tasks())->toBe([]);
 });
