@@ -52,8 +52,6 @@ class PublicPageIndex
             '/navigation/pages' => 'All public pages',
             '/tuition-fees' => 'Tuition and fees',
             '/financial-aid' => 'Financial aid',
-            '/admission-undergraduate' => 'Undergraduate requirements',
-            '/admission-graduate' => 'Graduate requirements',
         ];
         foreach ($sections as $path => $title) {
             $add(url($path), $title, 'University services', null, $path === '/' ? 'daily' : 'weekly', $path === '/' ? '1.0' : '0.7');

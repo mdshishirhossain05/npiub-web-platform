@@ -10,6 +10,7 @@ use App\Filament\Resources\Notices\NoticeResource;
 use App\Filament\Resources\Sliders\SliderResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Widgets\MediaReviewStats;
+use App\Filament\Widgets\OverviewStats;
 use App\Models\Department;
 use App\Models\Person;
 use App\Models\User;
@@ -162,4 +163,19 @@ it('limits institution-wide media review statistics to active owners and super a
 
     $this->actingAs(makeUser('department_admin'));
     expect(MediaReviewStats::canView())->toBeFalse();
+});
+
+it('does not expose submission counts to department editors on the dashboard', function () {
+    $this->actingAs(makeUser('super_admin'));
+    expect(OverviewStats::canViewSubmissions())->toBeTrue();
+
+    $user = makeUser('department_admin');
+    $department = Department::create(['name' => 'Synthetic review department', 'slug' => 'synthetic-review-department']);
+    $user->update(['department_id' => $department->id]);
+    $this->actingAs($user);
+    expect(OverviewStats::canView())->toBeTrue()
+        ->and(OverviewStats::canViewSubmissions())->toBeFalse();
+
+    $user->update(['is_active' => false]);
+    expect(OverviewStats::canView())->toBeFalse();
 });
