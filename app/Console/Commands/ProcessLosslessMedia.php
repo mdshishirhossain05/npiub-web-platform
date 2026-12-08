@@ -47,5 +47,4 @@ final class ProcessLosslessMedia extends Command
             return self::FAILURE;
         }
     }
-
 }

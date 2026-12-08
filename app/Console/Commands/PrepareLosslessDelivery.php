@@ -12,12 +12,14 @@ use Throwable;
 final class PrepareLosslessDelivery extends Command
 {
     protected $signature = 'media:lossless-prepare {id : Explicitly reviewed public image ID} {--apply : Write private archive and CMS manifest}';
+
     protected $description = 'Prepare one approved public JPEG/PNG for verified full-resolution delivery';
 
     public function handle(LosslessMediaStorage $storage): int
     {
         if (! $this->option('apply')) {
             $this->error('No changes made. Explicit --apply is required.');
+
             return self::FAILURE;
         }
         $id = filter_var($this->argument('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -40,6 +42,7 @@ final class PrepareLosslessDelivery extends Command
                 || $fresh->mime_type !== $result['mime']
                 || ! hash_equals($result['original_sha256'], hash('sha256', $storage->readOriginal($fresh)))) {
                 $this->error('Media changed while processing; manifest not written.');
+
                 return self::FAILURE;
             }
             $fresh->setCustomProperty(LosslessMediaDelivery::KEY, $result + [
@@ -48,10 +51,12 @@ final class PrepareLosslessDelivery extends Command
             $fresh->save();
             $this->line(json_encode(['media_id' => $id] + $result, JSON_THROW_ON_ERROR));
             $this->info('Private manifest prepared; public original and existing conversions unchanged.');
+
             return self::SUCCESS;
         } catch (Throwable $e) {
             report($e);
             $this->error('Preparation failed.');
+
             return self::FAILURE;
         }
     }

@@ -9,12 +9,14 @@ use Illuminate\Support\Facades\Schema;
 final class ReviewDatabaseCompatibility extends Command
 {
     protected $signature = 'npiub:database-review';
+
     protected $description = 'Read-only schema, migration and public-content count report; never prints row data';
 
     public function handle(): int
     {
         if (! Schema::hasTable('migrations')) {
             $this->error('Migration ledger missing.');
+
             return self::FAILURE;
         }
         $recorded = DB::table('migrations')->pluck('migration')->all();
@@ -50,6 +52,7 @@ final class ReviewDatabaseCompatibility extends Command
         }
         $this->table(['Table', 'Rows', 'Missing columns'], $rows);
         $this->info('Read-only: no migrations, imports, seeds or updates executed.');
+
         return $pending === [] && $unknown === [] && ! $missing ? self::SUCCESS : self::FAILURE;
     }
 }

@@ -17,6 +17,7 @@ use App\Models\Research;
 use App\Models\SiteSetting;
 use App\Models\Slider;
 use App\Models\Stat;
+use App\Support\Picture;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -25,7 +26,9 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        return view(match (request()->route()?->getName()) { 'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => config('atlas.enabled') ? 'pages.home-atlas' : 'pages.home' }, [
+        return view(match (request()->route()?->getName()) {
+            'design.atlas' => 'pages.home-atlas', 'design.studio' => 'pages.home-studio', default => config('atlas.enabled') ? 'pages.home-atlas' : 'pages.home'
+        }, [
             'sliders' => Slider::query()->where('is_active', true)->with('media')->orderBy('sort_order')->get(),
             'heroImages' => $this->heroImages(),
             // with('album'): each tile on the home page links to the album its
@@ -146,7 +149,7 @@ class HomeController extends Controller
                 : Str::limit(trim(strip_tags((string) $p->biography)), 220),
             'message' => $teaser !== '' ? $teaser : null,
             'link' => $messagePage ? url('/'.$messagePage->slug) : url('/offices/'.$p->slug),
-            'photo' => \App\Support\Picture::from($p, 'photo'),
+            'photo' => Picture::from($p, 'photo'),
         ];
     }
 

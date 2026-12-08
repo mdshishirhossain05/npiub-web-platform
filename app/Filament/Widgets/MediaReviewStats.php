@@ -20,7 +20,7 @@ final class MediaReviewStats extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        abort_unless(static::canView(), 403);
+        abort_unless(self::canView(), 403);
         $summary = MediaReviewSummary::counts();
 
         return [

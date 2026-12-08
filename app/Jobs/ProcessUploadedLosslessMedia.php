@@ -2,18 +2,21 @@
 
 namespace App\Jobs;
 
+use App\Support\LosslessMediaStorage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use App\Support\LosslessMediaStorage;
 
 final class ProcessUploadedLosslessMedia implements ShouldQueue
 {
     use Dispatchable, Queueable;
 
     public int $tries = 2;
+
     public int $timeout = 65;
+
     public bool $failOnTimeout = true;
+
     public int $backoff = 30;
 
     public function __construct(

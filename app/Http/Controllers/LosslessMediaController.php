@@ -30,6 +30,7 @@ final class LosslessMediaController
             }
         } catch (Throwable $e) {
             report($e);
+
             return redirect()->away($record->getUrl())->header('Cache-Control', 'private, no-store');
         }
 

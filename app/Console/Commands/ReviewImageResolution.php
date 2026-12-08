@@ -11,6 +11,7 @@ use Throwable;
 final class ReviewImageResolution extends Command
 {
     protected $signature = 'media:review-resolution {--limit=0 : Maximum image records, zero means all} {--all : Include adequate-resolution records}';
+
     protected $description = 'Read-only image replacement inventory: actual dimensions, minimum and media ID';
 
     public function handle(LosslessMediaStorage $storage): int

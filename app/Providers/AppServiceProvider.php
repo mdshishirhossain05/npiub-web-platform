@@ -65,7 +65,6 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(User::class, UserPolicy::class);
 
-
         // A department editor's records always belong to their own department,
         // whatever the submitted form says. Locking the field in the interface
         // is the visible half; this is the half that holds when a request is
