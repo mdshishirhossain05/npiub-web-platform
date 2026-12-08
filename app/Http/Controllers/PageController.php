@@ -25,7 +25,11 @@ class PageController extends Controller
 
         $aboutPages = ['about', 'vision-mission', 'chairmans-message', 'vice-chancellors-message', 'board-of-trustees', 'advisory-body', 'syndicate', 'academic-council', 'committees', 'convocation'];
         $template = config('atlas.enabled')
-            ? (in_array($slug, $aboutPages, true) ? 'pages.atlas.about' : 'pages.atlas.page')
+            ? match (true) {
+                in_array($slug, $aboutPages, true) => 'pages.atlas.about',
+                $page->menu_group === Page::GROUP_OFFICES => 'pages.atlas.office',
+                default => 'pages.atlas.page',
+            }
             : 'pages.page';
 
         return view($template, [
