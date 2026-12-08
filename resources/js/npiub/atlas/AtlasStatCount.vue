@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import {ref,computed,onMounted,onUnmounted} from 'vue'
+import {ref,shallowRef,computed,onMounted,onUnmounted} from 'vue'
 const props=defineProps<{value:number|string;suffix?:string;animate:boolean}>()
-const host=ref<HTMLElement|null>(null)
+const host=shallowRef<HTMLElement|null>(null)
 const displayed=ref<string|number>(props.value)
 const full=computed(()=>String(props.value)+(props.suffix||''))
 let observer:IntersectionObserver|undefined
