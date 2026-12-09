@@ -1386,3 +1386,61 @@
 .institution-office .office-tab-panel .institution-prose,.institution-office .office-document .institution-prose{max-width:86ch}
 @media(max-width:1000px){.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(130px,.6fr) minmax(0,1.4fr)}.institution-office .office-leadership-with-photo .office-leadership-contact{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:1.2rem 0 0}}
 @media(max-width:767px){.institution-office .office-leadership-composition,.institution-office .office-leadership-with-photo,.institution-office .office-leadership-with-contact,.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(0,1fr);gap:1.15rem}.institution-office .office-leadership-portrait{max-width:190px}.institution-office .office-leadership-contact{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}.institution-office .office-tab-trigger{flex:1;min-width:0}.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.35rem,5.5vw,1.75rem)}}
+
+/* Academic group: compact titles, institution-level hierarchy, programme
+   discovery and readable service information. Scoped to academic templates. */
+.academic-suite{--academic-edge:var(--interior-gutter);--academic-gap:clamp(1.8rem,3.5vw,3.6rem);--academic-h2:clamp(1.45rem,2.1vw,2rem);min-width:0}
+.academic-suite .academic-title{background:var(--paper);border-bottom:1px solid var(--line)}
+.academic-suite .academic-title>nav{padding:.8rem var(--academic-edge);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;color:var(--muted);font-size:.78rem;font-weight:650;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.academic-suite .academic-title-inner{display:flex;align-items:end;justify-content:space-between;gap:1.8rem;padding:clamp(1.5rem,3vw,3rem) var(--academic-edge)}
+.academic-suite .academic-title-copy{border-left:3px solid var(--accent);padding-left:clamp(.9rem,1.6vw,1.6rem);min-width:0}
+.academic-suite .academic-title-copy>p{max-width:74ch;color:var(--muted);font-size:1rem;line-height:1.65;margin:0}
+.academic-suite .academic-title .institution-eyebrow{color:var(--accent)}
+.academic-suite .academic-title .hero-cta{flex:none}
+.academic-suite .academic-facts{display:flex;gap:0;flex-wrap:wrap;background:var(--soft);padding:.4rem var(--academic-edge);border-top:1px solid var(--line)}
+.academic-suite .academic-facts span{font-size:.85rem;font-weight:700;color:var(--ink);padding:.75rem 1.2rem .75rem 0;margin-right:1.2rem;overflow-wrap:anywhere}
+.academic-suite .academic-section{padding:var(--academic-gap) var(--academic-edge)}
+.academic-suite .academic-section+.academic-section{border-top:1px solid var(--line)}
+.academic-suite .academic-reading{max-width:76ch;font-size:1rem;line-height:1.8}
+.atlas-interior .academic-suite :is(.academic-section,.atlas-reading,.academic-directory,.academic-index,.academic-resource-grid) h2{font-size:var(--academic-h2);font-weight:760;letter-spacing:-.035em;line-height:1.25}
+.academic-suite .academic-resource-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.4rem}
+.academic-suite .academic-resource-grid>a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;padding:1.4rem;background:var(--paper);border:1px solid var(--line);border-top:2px solid var(--accent)}
+.academic-suite .academic-resource-grid strong{font-size:1.12rem;line-height:1.4}
+.academic-suite .academic-resource-grid p{grid-column:1;font-size:.9rem;color:var(--muted);line-height:1.6;margin:0}
+.academic-suite .academic-resource-grid span{grid-column:2;grid-row:1;color:var(--accent)}
+.academic-suite .academic-resource-grid>a:hover{background:var(--soft)}
+.academic-suite .academic-leader{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.4rem,3vw,3rem);align-items:start;padding:clamp(1.3rem,2.5vw,2.7rem);border:1px solid var(--line);border-top:3px solid var(--accent);background:var(--soft);min-width:0}
+.academic-suite .academic-leader-photo{grid-template-columns:minmax(130px,.5fr) minmax(0,1.5fr)}
+.academic-suite .academic-leader figure{margin:0;max-width:240px;width:100%;aspect-ratio:4/5;background:var(--paper);border:1px solid var(--line)}
+.academic-suite .academic-leader figure img{display:block;width:100%;height:100%;object-fit:contain}
+.academic-suite .academic-leader-identity{min-width:0;align-self:center}
+.atlas-interior .academic-suite .academic-leader h2{font-size:clamp(1.45rem,2.3vw,2.25rem);font-weight:780;line-height:1.25;letter-spacing:-.035em;margin:.6rem 0;overflow-wrap:anywhere}
+.academic-suite .academic-leader-identity>p{color:var(--muted);line-height:1.65;margin:.35rem 0}
+.academic-suite .academic-leader-quote{max-width:65ch}
+.academic-suite .academic-leader-links,.academic-suite .academic-leader-contact{display:flex;flex-wrap:wrap;gap:.65rem 1.2rem;margin-top:.65rem}
+.academic-suite .academic-leader-links a,.academic-suite .academic-leader-contact a{display:inline-flex;align-items:center;gap:.65rem;min-height:44px;color:var(--accent);font-size:.86rem;font-weight:750}
+.academic-suite .academic-leader-message{grid-column:1/-1;border-top:1px solid var(--line);padding-top:1.25rem}
+.academic-suite .academic-leader-message h3{font-size:1.15rem;font-weight:750;margin-bottom:.8rem}
+.academic-suite .academic-leader-message .atlas-rich{max-width:76ch;line-height:1.8}
+.academic-suite .academic-directory{display:grid;gap:1.25rem}
+.atlas-interior .academic-suite .academic-index{padding-block:var(--academic-gap)}
+.atlas-interior .academic-suite .atlas-faculty-spread{display:block;padding:0;margin-top:var(--academic-gap);border:1px solid var(--line);min-width:0}
+.atlas-interior .academic-suite .faculty-label{display:flex;flex-direction:column;gap:.5rem;background:var(--soft);padding:clamp(1.3rem,2.4vw,2.4rem);border-top:3px solid var(--accent)}
+.atlas-interior .academic-suite .faculty-label h2{font-size:var(--academic-h2);margin:0;color:var(--ink)}
+.academic-suite .faculty-label p{font-size:.86rem;color:var(--muted);margin:0}
+.academic-suite .faculty-label .text-link{margin:0;align-self:start}
+.atlas-interior .academic-suite .atlas-faculty-spread .atlas-dept-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0}
+.atlas-interior .academic-suite .atlas-dept-list article{margin:0;border:0;border-top:1px solid var(--line);padding:clamp(1.2rem,2.1vw,2rem);min-width:0}
+.atlas-interior .academic-suite .atlas-faculty-spread .atlas-dept-list article+article{border-left:1px solid var(--line)}
+.atlas-interior .academic-suite .atlas-dept-list h3{font-size:clamp(1.15rem,1.6vw,1.55rem);line-height:1.35;letter-spacing:-.025em}
+.academic-suite .atlas-degree-row{min-width:0;min-height:58px}
+.academic-suite .academic-content-nav{display:flex;gap:.1rem 1.4rem;flex-wrap:wrap;padding:.4rem var(--academic-edge);background:var(--soft);border-bottom:1px solid var(--line)}
+.academic-suite .academic-content-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.82rem;color:var(--accent)}
+.academic-suite .academic-content-nav a:hover{text-decoration:underline}
+.atlas-interior .academic-suite .academic-full-reading{padding:var(--academic-gap) var(--academic-edge);min-width:0}
+.academic-suite .academic-full-reading>.atlas-reading{min-width:0}
+.academic-suite .academic-full-reading>.atlas-reading>section{scroll-margin-top:120px;padding-block:var(--academic-gap);border-top:1px solid var(--line);margin:0}
+.academic-suite .academic-full-reading>.atlas-reading>section:first-child{padding-top:0;border-top:0}
+.academic-suite .academic-calendar-page .atlas-calendar-events article{grid-template-columns:minmax(120px,.5fr) minmax(0,1.5fr)}
+.academic-suite .academic-calendar-page .atlas-calendar-date{font-weight:750}
+@media(max-width:767px){.academic-suite{--academic-h2:clamp(1.3rem,5vw,1.65rem);--academic-gap:1.8rem}.academic-suite .academic-title-inner{align-items:flex-start;flex-direction:column;gap:.9rem}.academic-suite .academic-title .hero-cta{max-width:100%}.academic-suite .academic-resource-grid,.academic-suite .academic-leader-photo{grid-template-columns:minmax(0,1fr)}.academic-suite .academic-leader figure{max-width:190px}.atlas-interior .academic-suite .atlas-faculty-spread .atlas-dept-list article+article{border-left:0}.academic-suite .academic-calendar-page .atlas-calendar-events article{grid-template-columns:minmax(0,1fr)}}
