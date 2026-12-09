@@ -1285,3 +1285,77 @@
 @media(max-width:1100px){.institution-office .office-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.institution-office .office-lead{padding-right:clamp(1.5rem,3vw,3rem)}}
 @media(max-width:767px){.institution-office .office-mast,.institution-office .office-mast.office-mast-solo{grid-template-columns:minmax(0,1fr);padding-right:0}.institution-office .office-mast-copy{padding:1.8rem var(--office-edge)}.institution-office .office-lead{padding:1.5rem var(--office-edge);grid-template-columns:minmax(90px,.65fr) minmax(0,1fr);gap:1rem}.institution-office .office-lead-no-photo{grid-template-columns:1fr}.institution-office .office-lead-copy h2{font-size:1.2rem}.institution-office .office-jump{gap:.1rem 1rem}.institution-office .office-reading{grid-template-columns:minmax(0,1fr);gap:1rem}.institution-office .office-staff{grid-template-columns:1fr}.institution-office .office-navigation nav{grid-template-columns:1fr}.institution-office .office-help{gap:.5rem 1.2rem}}
 @media(max-width:350px){.institution-office .office-lead{grid-template-columns:1fr}.institution-office .office-lead-portrait{max-width:140px}}
+
+/* Office dossier: compact title, real reading surface, purposeful people
+   rail and reusable profile cards. No changes to global Open Fold chrome. */
+.institution-office{--office-edge:var(--inst-gutter);--office-gap:clamp(1.8rem,3.1vw,3.4rem)}
+.institution-office .office-topline{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem var(--office-edge);border-bottom:1px solid var(--line);min-height:52px}
+.institution-office .office-topline nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.76rem;font-weight:650;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.institution-office .office-finder-trigger{background:var(--paper);color:var(--accent);border:1px solid var(--line);white-space:nowrap;min-height:40px;padding:.55rem .8rem}
+.institution-office .office-finder-trigger:hover{background:var(--soft)}
+.institution-office .office-title{padding:clamp(1.7rem,3vw,3rem) var(--office-edge);display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;border-bottom:1px solid var(--line);background:var(--paper)}
+.institution-office .office-title-copy{min-width:0;border-left:3px solid var(--accent);padding-left:clamp(1rem,2vw,1.8rem)}
+.institution-office .office-title .institution-eyebrow{color:var(--accent)}
+.atlas-interior #main .institution-office .office-title h1{margin:.5rem 0 .4rem;max-width:none;color:var(--ink)}
+.institution-office .office-title p{font-size:.97rem;line-height:1.65;color:var(--muted);max-width:74ch;margin:0}
+.institution-office .office-directory-link{display:inline-flex;align-items:center;gap:.8rem;padding:.65rem 0;border-bottom:1px solid var(--accent);color:var(--accent);font-weight:750;font-size:.82rem;white-space:nowrap}
+.institution-office .office-dossier{padding:var(--office-gap) var(--office-edge);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.6rem,3vw,3.2rem);align-items:start;background:var(--paper)}
+.institution-office .office-dossier-with-head{grid-template-columns:minmax(0,1.85fr) minmax(285px,.95fr)}
+.institution-office .office-primary-content,.institution-office .office-person-rail{min-width:0}
+.institution-office .office-document{padding:clamp(1.3rem,2.3vw,2.4rem);border:1px solid var(--line);background:var(--paper);min-width:0}
+.institution-office .office-document+.office-document{margin-top:1rem}
+.institution-office .office-document-label{font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:.65rem}
+.atlas-interior .institution-office :is(.office-document,.office-team,.office-index) h2{font-size:var(--about-section-title);font-weight:760;letter-spacing:-.035em;line-height:1.25;margin:0 0 1.1rem}
+.institution-office .office-document .institution-prose{max-width:76ch;font-size:1rem;line-height:1.85}
+.institution-office .office-document .institution-prose>p:first-child{margin-top:0}
+.institution-office .office-document .institution-prose li{padding:.25rem 0}
+.institution-office .office-message-signature{display:grid;gap:.35rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.92rem}
+.institution-office .office-message-signature span{color:var(--muted);font-size:.82rem}
+.institution-office .office-reading-tabs{border:1px solid var(--line);background:var(--paper)}
+.institution-office .office-tab-list{display:flex;gap:.35rem;flex-wrap:wrap;padding:.55rem;background:var(--soft);border-bottom:1px solid var(--line)}
+.institution-office .office-tab-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;flex:1;min-height:44px;min-width:0;padding:.65rem .8rem;border:1px solid transparent;border-radius:3px;color:var(--muted);font-size:.86rem;font-weight:720;cursor:pointer}
+.institution-office .office-tab-trigger[data-state=active]{background:var(--paper);border-color:var(--line);color:var(--accent);box-shadow:0 1px 3px #1d14251a}
+.institution-office .office-tab-panel{padding:clamp(1.3rem,2.3vw,2.4rem);min-width:0}
+.institution-office .office-tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.institution-office .office-tab-panel h2{font-size:var(--about-section-title);font-weight:760;line-height:1.25;letter-spacing:-.035em;margin:0 0 1.1rem}
+.institution-office .office-tab-panel .institution-prose{max-width:76ch;line-height:1.85;font-size:1rem}
+.institution-office .office-tab-panel .institution-prose>p:first-child{margin-top:0}
+.institution-office .office-person-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);background:var(--paper);padding:clamp(1rem,1.8vw,1.65rem);gap:1rem}
+.institution-office .office-person-card.office-lead{background:var(--soft);border-top:3px solid var(--accent);padding:clamp(1.2rem,2.1vw,2rem);gap:1.25rem}
+.institution-office .office-person-caption{display:flex;align-items:center;gap:.6rem;font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+.institution-office .office-status-mark{width:9px;height:9px;background:var(--accent);transform:rotate(45deg);flex:none}
+.institution-office .office-person-identity{display:flex;align-items:flex-start;gap:1.1rem;min-width:0}
+.institution-office .office-lead .office-person-identity{display:grid;grid-template-columns:minmax(76px,.58fr) minmax(0,1fr);align-items:center}
+.institution-office .office-person-portrait{display:block;flex:none;width:84px;aspect-ratio:4/5;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.institution-office .office-lead .office-person-portrait{width:100%;max-width:150px;background:var(--paper)}
+.institution-office .office-person-portrait img{display:block;width:100%;height:100%;object-fit:contain}
+.institution-office .office-person-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;background:var(--soft);border:1px solid var(--line);border-radius:50%;font-size:.9rem;font-weight:750;color:var(--accent)}
+.institution-office .office-lead.office-person-text-only .office-person-identity{grid-template-columns:48px minmax(0,1fr)}
+.institution-office .office-lead .office-person-avatar{background:var(--paper)}
+.institution-office .office-person-name{min-width:0}
+.institution-office .office-person-name h2{font-size:clamp(1.25rem,1.7vw,1.75rem);line-height:1.25;font-weight:780;letter-spacing:-.035em;overflow-wrap:anywhere;margin:0 0 .45rem}
+.institution-office .office-person-name h3{font-size:1.08rem;line-height:1.35;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;margin:0 0 .4rem}
+.institution-office .office-person-role{font-size:.86rem;font-weight:700;color:var(--accent);line-height:1.45;margin:0}
+.institution-office .office-person-designation{font-size:.82rem;line-height:1.55;color:var(--muted);margin:.45rem 0 0}
+.institution-office .office-person-card .office-contact{margin:0;border-top:1px solid var(--line);padding-top:1rem}
+.institution-office .office-person-action{display:flex;align-items:center;justify-content:space-between;gap:.8rem;min-height:44px;margin-top:auto;padding:.55rem .8rem;border:1px solid var(--line);font-size:.8rem;font-weight:750;color:var(--accent);background:var(--paper)}
+.institution-office .office-person-action:hover{border-color:var(--accent)}
+.institution-office .office-team{padding:0 var(--office-edge) var(--office-gap);background:var(--paper)}
+.institution-office .office-index-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 .9rem;margin-bottom:1.4rem}
+.institution-office .office-index-heading h2{margin:0!important}
+.institution-office .office-index-heading>span{font-size:.78rem;font-weight:650;color:var(--muted)}
+.institution-office .office-team .office-staff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem}
+.institution-office .office-footer-tools{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:2rem;padding:clamp(1.5rem,3vw,3rem) var(--office-edge);background:var(--soft);border-top:1px solid var(--line)}
+.institution-office .office-footer-tools h2{font-size:1.2rem;letter-spacing:-.025em;font-weight:750;margin-bottom:.7rem}
+.institution-office .office-footer-tools>div>a{display:flex;gap:.7rem;align-items:center;min-height:44px;font-size:.85rem;font-weight:650;color:var(--accent)}
+.institution-office .office-footer-tools .office-navigation{padding:0;border:0;background:transparent}
+.institution-office .office-footer-tools .office-navigation nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+.institution-office .office-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.institution-office .office-directory-grid>a{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;padding:1.35rem;border:1px solid var(--line);border-top:2px solid var(--accent);background:var(--paper);min-width:0;transition:background .18s,border-color .18s}
+.institution-office .office-directory-grid>a:hover{background:var(--soft);border-color:var(--accent)}
+.institution-office .office-directory-number{font-size:.75rem;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+.institution-office .office-directory-grid strong{font-size:1.13rem;letter-spacing:-.025em;line-height:1.35;font-weight:760}
+.institution-office .office-directory-grid p{font-size:.86rem;color:var(--muted);line-height:1.6;margin:0}
+.institution-office .office-directory-arrow{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:36px;height:36px;margin-top:auto;align-self:flex-end;color:var(--accent)}
+@media(max-width:1000px){.institution-office .office-dossier-with-head{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}.institution-office .office-team .office-staff,.institution-office .office-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.institution-office .office-lead .office-person-identity{grid-template-columns:1fr}.institution-office .office-lead.office-person-text-only .office-person-identity{grid-template-columns:48px minmax(0,1fr)}}
+@media(max-width:767px){.institution-office .office-topline{flex-wrap:wrap;gap:.4rem;padding-block:.65rem}.institution-office .office-title{align-items:flex-start;flex-direction:column;gap:.8rem}.institution-office .office-dossier-with-head{grid-template-columns:minmax(0,1fr)}.institution-office .office-person-rail{order:-1}.institution-office .office-lead .office-person-identity{grid-template-columns:minmax(75px,.5fr) minmax(0,1fr)}.institution-office .office-team .office-staff,.institution-office .office-directory-grid,.institution-office .office-footer-tools,.institution-office .office-footer-tools .office-navigation nav{grid-template-columns:minmax(0,1fr)}.institution-office .office-tab-trigger{padding:.65rem .5rem;font-size:.8rem}}
