@@ -33,6 +33,13 @@ const fs=require('node:fs/promises');
      assert.ok(data.overflow<=2,'Horizontal overflow '+JSON.stringify(data.offenders));
      assert.equal(data.breadcrumbCurrent,1);assert.equal(data.officeCurrent,path==='/offices'?0:1);
      assert.ok(data.headCount<=1);
+     if(width===390||width===1440){
+       const trigger=page.getByRole('button',{name:'Find an office'});await trigger.waitFor();await trigger.click();
+       const dialog=page.getByRole('dialog',{name:'University offices'});await dialog.waitFor();
+       await dialog.getByRole('searchbox',{name:'Search offices'}).fill('Registrar');
+       await dialog.getByRole('link',{name:'Office of the Registrar'}).waitFor();
+       await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+     }
     }catch(error){failures.push({path,width,error:String(error)});}
    }
   }

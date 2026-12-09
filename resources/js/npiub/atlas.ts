@@ -31,3 +31,10 @@ for(const wall of document.querySelectorAll('[data-atlas-gallery],#department-ga
 // Keep the complete server-rendered roster available without JavaScript.
 const directoryControls=document.getElementById('board-directory-controls')
 if(directoryControls)import('./atlas/AtlasBoardSearch.vue').then(({default:BoardSearch})=>createApp(BoardSearch).mount(directoryControls))
+
+// Progressive enhancement: the directory links remain available without Vue.
+const officeFinder=document.getElementById('office-finder-mount')
+if(officeFinder){
+ const offices=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-office-option]')).map(link=>({title:link.dataset.officeTitle||link.textContent?.trim()||'',href:link.getAttribute('href')||'',current:link.getAttribute('aria-current')==='page'}))
+ if(offices.length)import('./atlas/AtlasOfficeFinder.vue').then(({default:OfficeFinder})=>createApp(OfficeFinder,{offices}).mount(officeFinder))
+}
