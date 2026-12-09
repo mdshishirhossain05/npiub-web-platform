@@ -1526,3 +1526,54 @@
 @media(max-width:1100px){.academic-department .dept-people-register{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:767px){.academic-department .dept-section{padding:2rem 4vw}.academic-department .dept-section-head h2{font-size:1.6rem}.academic-department .dept-leader,.academic-department .dept-overview-spread,.academic-department .dept-admission-spread,.academic-department .dept-research-list{grid-template-columns:minmax(0,1fr)}.academic-department .dept-leader-person figure img{max-width:180px}.academic-department .dept-programme{grid-template-columns:24px minmax(0,1fr) 44px;gap:.75rem}.academic-department .dept-programme-facts{grid-column:2;grid-row:2}.academic-department .dept-programme>.dept-round-action{grid-column:3;grid-row:1}.academic-department .dept-people-register{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-department .dept-directory-toolbar{align-items:flex-start;flex-direction:column}.academic-department .dept-accordion-content{padding-left:0}.academic-department .dept-notice-list>a{grid-template-columns:minmax(0,1fr) 44px}.academic-department .dept-notice-list time{grid-column:1/-1}.academic-department .dept-home-components{--home-heading:clamp(1.9rem,7vw,2.75rem);--home-space:2.5rem}.academic-department .dept-gallery-fallback{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.academic-department .dept-accordion-trigger svg{transition:none}}
+
+/* Department restraint pass: fewer visual layers, no oversized empty surfaces. */
+.academic-department .academic-title-inner{padding-block:clamp(1.4rem,2.4vw,2.3rem)}
+.academic-department .academic-title-copy{border-left:0;padding-left:0}
+.academic-department .dept-section-navigation{align-items:center;gap:.2rem 1.35rem;background:var(--paper);padding-block:.3rem}
+.academic-department .dept-more-nav{position:relative;margin-left:auto;font-size:.82rem;color:var(--accent);font-weight:700}
+.academic-department .dept-more-nav summary{display:flex;align-items:center;gap:.5rem;min-height:44px;cursor:pointer;list-style:none}
+.academic-department .dept-more-nav summary::-webkit-details-marker{display:none}
+.academic-department .dept-more-nav[open] summary{border-bottom:1px solid var(--accent)}
+.academic-department .dept-more-nav>div{position:absolute;right:0;top:100%;z-index:10;min-width:200px;max-width:90vw;padding:.5rem 1rem;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px #23192b16;display:grid}
+.academic-department .dept-more-nav>div a{border-bottom:1px solid var(--line)}
+.academic-department .dept-more-nav>div a:last-child{border:0}
+.academic-department .dept-section{padding:clamp(1.9rem,3vw,3rem) 4vw}
+.academic-department .dept-section-head{margin-bottom:clamp(1rem,1.6vw,1.6rem)}
+.academic-department .dept-section-head h2{font-size:clamp(1.5rem,2.15vw,2.15rem);letter-spacing:-.035em;margin:0;line-height:1.25}
+.academic-department .dept-leader{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(1.4rem,3vw,3rem);padding:1.3rem 0;align-items:start;border-bottom:0}
+.academic-department .dept-leader-person{background:transparent;color:var(--ink);flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:1.25rem;min-width:0}
+.academic-department .dept-leader-person figure{padding:0;background:var(--soft);flex:0 0 min(42%,180px)}
+.academic-department .dept-leader-person figure img{width:100%;max-width:180px;aspect-ratio:4/5}
+.academic-department .dept-leader-name{padding:0;min-width:0}
+.academic-department .dept-leader-name .small-tag{color:var(--muted);letter-spacing:0;text-transform:none;font-size:.82rem}
+.academic-department .dept-leader-name h3{font-size:clamp(1.35rem,1.9vw,1.95rem);letter-spacing:-.03em;margin:.4rem 0}
+.academic-department .dept-leader-name p{color:var(--muted);font-size:.9rem}
+.academic-department .dept-leader-name .text-link{color:var(--accent)}
+.academic-department .dept-leader-letter{padding:0 0 0 clamp(1rem,2vw,2rem);border-left:1px solid var(--line);align-self:start;background:transparent;max-width:76ch}
+.academic-department .dept-leader-letter .atlas-rich>p:first-child{margin-top:0}
+.academic-department .dept-overview-spread{grid-template-columns:minmax(0,1.65fr) minmax(180px,.65fr);gap:2rem}
+.academic-department .dept-fact-ledger>div{padding:.7rem 0}
+.academic-department .dept-fact-ledger dd{font-size:clamp(1.3rem,2vw,2rem)}
+.academic-department .dept-programme{padding:1.2rem 0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px}
+.academic-department .dept-programme-main h3{font-size:clamp(1.15rem,1.6vw,1.6rem)}
+.academic-department .dept-people-register{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem 1.8rem}
+.academic-department .dept-person{display:flex;gap:1rem;align-items:flex-start;padding:.9rem 0;border-top:1px solid var(--line);border-bottom:0;min-width:0}
+.academic-department .dept-person-image{width:96px;flex:none;aspect-ratio:4/5}
+.academic-department .dept-person-no-photo{width:44px;height:44px;aspect-ratio:1;border-radius:50%;font-size:.9rem}
+.academic-department .dept-person-details{padding:0;min-width:0}
+.academic-department .dept-person-details h3{font-size:1.05rem;line-height:1.35}
+.academic-department .dept-person-links{margin-top:.2rem;gap:.25rem .7rem}
+.academic-department .dept-person-links a{min-height:32px}
+.academic-department .dept-research-list{grid-template-columns:minmax(0,1fr);gap:0}
+.academic-department .dept-research-list>a{flex-direction:row;align-items:flex-start;gap:1.3rem;padding:1.2rem 0;border-top:1px solid var(--line)}
+.academic-department .dept-research-list>a>img{width:min(26%,190px);aspect-ratio:16/10;flex:none}
+.academic-department .dept-research-list>a>div{min-width:0}
+.academic-department .dept-research-list h3{font-size:1.15rem;margin:.4rem 0}
+.academic-department .dept-admission-aside{padding:1.4rem;background:var(--paper);color:var(--ink);border-left:2px solid var(--accent)}
+.academic-department .dept-admission-aside .hero-cta{background:var(--ink);color:var(--paper)}
+.academic-department .dept-admission-contact{border-top:1px solid var(--line)}
+.academic-department .dept-admission-contact p{color:var(--muted)}
+.academic-department .dept-admission-aside h3{font-size:1.15rem}
+@media(max-width:1050px){.academic-department .dept-people-register{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-department .dept-leader-person{flex-direction:column}.academic-department .dept-leader-person figure{flex:none}}
+@media(max-width:767px){.academic-department .dept-section{padding:1.65rem 4vw}.academic-department .dept-section-head h2{font-size:1.45rem}.academic-department .dept-leader,.academic-department .dept-overview-spread{grid-template-columns:minmax(0,1fr);gap:1rem}.academic-department .dept-leader-person{flex-direction:row}.academic-department .dept-leader-person figure{flex:0 0 min(38%,130px)}.academic-department .dept-leader-letter{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}.academic-department .dept-programme{grid-template-columns:minmax(0,1fr) 44px}.academic-department .dept-programme-facts{grid-column:1;grid-row:2}.academic-department .dept-programme>.dept-round-action{grid-column:2;grid-row:1}.academic-department .dept-people-register{grid-template-columns:1fr}.academic-department .dept-person-image{width:80px}.academic-department .dept-person-no-photo{width:44px}.academic-department .dept-more-nav{margin-left:0}.academic-department .dept-more-nav>div{left:0;right:auto}.academic-department .dept-research-list>a>img{width:100px}.academic-department .dept-admission-aside{padding:1rem}}
