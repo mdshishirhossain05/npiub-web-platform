@@ -1695,3 +1695,33 @@
 .cse-reference .cse-more-content [role=menuitem]:last-child{border-bottom:0}
 .cse-reference .cse-more-content [data-highlighted]{background:var(--soft);color:var(--accent);outline:none}
 @media(max-width:767px){.cse-reference .cse-intro-main{grid-template-columns:minmax(0,1fr);gap:1.6rem;padding-block:1.4rem 1.6rem}.cse-reference .cse-intro-reading{padding-top:.7rem}.cse-reference .cse-intro-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 0}.cse-reference .cse-intro-facts>div:nth-child(odd){border-left:0;padding-left:0}.cse-reference .cse-section-nav{gap:0 .9rem}.cse-reference #cse-section-menu{margin-left:0}}
+
+
+/* CSE flagship: academic leadership as a readable editorial letter.
+   No synthetic portraits, invented quotations, or forced image cropping. */
+.cse-reference .cse-leadership{background:var(--paper)}
+.cse-reference .cse-leadership-list{border-top:2px solid var(--accent)}
+.cse-reference .cse-leadership-editorial{gap:clamp(1.5rem,4.8vw,5rem);padding-block:clamp(1.5rem,3.2vw,3rem)}
+.cse-reference .cse-leadership-editorial.cse-leadership-with-message{grid-template-columns:minmax(0,.7fr) minmax(0,1.7fr)}
+.cse-reference .cse-leadership-editorial .cse-leader-identity{align-items:start;gap:1.1rem}
+.cse-reference .cse-leadership-editorial.cse-leadership-with-message .cse-leader-has-photo{grid-template-columns:minmax(0,1fr)}
+.cse-reference .cse-leadership-editorial .cse-leader-identity figure{max-width:244px;aspect-ratio:4/5;background:var(--soft)}
+.cse-reference .cse-leadership-editorial .cse-leader-identity img{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:contain}
+.cse-reference .cse-leadership-editorial .cse-leader-office{font-size:.82rem;font-weight:750;line-height:1.45;margin:0 0 .5rem}
+.cse-reference .cse-leadership-editorial .cse-leader-details h3{font-size:clamp(1.35rem,2.1vw,1.95rem);line-height:1.22}
+.cse-reference .cse-leadership-editorial .cse-leader-details .text-link{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.45rem}
+.cse-reference .cse-leadership-editorial .cse-leader-message{max-width:76ch;border-left:1px solid var(--line);padding-left:clamp(1.4rem,3.5vw,3.5rem);font-size:clamp(.98rem,1.1vw,1.08rem);line-height:1.8}
+.cse-reference .cse-leadership-editorial .cse-leader-letter h4{font-size:clamp(1.35rem,2vw,1.95rem);line-height:1.25;letter-spacing:-.035em;font-weight:750;margin:0 0 1.1rem;color:var(--ink)}
+.cse-reference .cse-leadership-editorial .cse-leader-letter+.cse-leader-letter{border-top:1px solid var(--line);margin-top:2rem;padding-top:1.6rem}
+.cse-reference .cse-leadership-editorial .cse-leader-letter .atlas-rich>:last-child{margin-bottom:0}
+.cse-reference .cse-leadership-editorial .cse-leader-letter blockquote{margin:0;padding:0 0 0 1rem;border-left:2px solid var(--accent);font-size:1.1em;line-height:1.7}
+.cse-reference .cse-leadership-editorial .cse-leader-letter .atlas-rich img{max-width:100%;height:auto}
+@media(max-width:767px){
+  .cse-reference .cse-leadership-editorial.cse-leadership-with-message{grid-template-columns:minmax(0,1fr);gap:1.15rem}
+  .cse-reference .cse-leadership-editorial.cse-leadership-with-message .cse-leader-has-photo{grid-template-columns:minmax(0,112px) minmax(0,1fr);align-items:start;gap:1rem}
+  .cse-reference .cse-leadership-editorial .cse-leader-message{border-left:0;border-top:1px solid var(--line);padding:1.25rem 0 0}
+}
+@media(max-width:360px){
+  .cse-reference .cse-leadership-editorial.cse-leadership-with-message .cse-leader-has-photo{grid-template-columns:minmax(0,1fr)}
+  .cse-reference .cse-leadership-editorial .cse-leader-identity figure{max-width:160px}
+}
