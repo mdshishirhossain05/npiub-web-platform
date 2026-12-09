@@ -104,7 +104,7 @@ class DepartmentController extends Controller
 
         $programs = $department->programs()->where('is_active', true)->orderBy('priority')->get();
 
-        return view(config('atlas.enabled') ? ($department->slug === 'cse' ? 'pages.atlas.cse-reference' : 'pages.atlas.department') : 'pages.department', [
+        return view(config('atlas.enabled') ? 'pages.atlas.department' : 'pages.department', [
             'department' => $department,
             'faculty' => $faculty,
             'leaders' => $leaders,

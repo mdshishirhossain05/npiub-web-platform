@@ -24,8 +24,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
      assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
      if(path.startsWith('/departments/')){
-       assert.equal(await page.locator('[data-reference="cse"]').count(),path==='/departments/cse'?1:0,'CSE-only reference rollout');
-       if(path==='/departments/cse'){
+       assert.equal(await page.locator('[data-reference="cse"][data-department-layout="shared"]').count(),1,'All departments use the approved reference layout');
+       assert.equal(await page.locator('[data-department-layout="shared"]').getAttribute('data-department'),path.split('/').pop(),'Department identity mismatch');
+       {
          const intro=page.locator('.cse-intro');assert.equal(await intro.count(),1);
          assert.equal(await page.locator('#department-overview').count(),1);
          assert.equal(await page.locator('.cse-introduction').count(),0);
@@ -36,11 +37,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
            assert.deepEqual(targets,[],'CSE dropdown anchors');
            await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
          }
-         if(width===390||width===1440)await intro.screenshot({path:'design-review/academics/cse-introduction-'+width+'.png',animations:'disabled'});
+         if(width===390||width===1440)await intro.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-introduction-'+width+'.png',animations:'disabled'});
 
          const broken=await page.locator('.dept-section-navigation a[href^="#"]').evaluateAll(links=>links.map(a=>a.hash).filter(hash=>!document.getElementById(hash.slice(1))));
          assert.deepEqual(broken,[],'CSE section navigation targets');
-         assert.equal(await page.locator('.cse-chapters .dept-section:not(#dept-gallery-mount .dept-section)').count(),0,'Generic section reused in CSE');
+         assert.equal(await page.locator('.cse-chapters .dept-section:not(#dept-gallery-mount .dept-section)').count(),0,'Generic section reused in department');
        }
        const alumni=page.locator('#dept-alumni-mount');if(await alumni.count())await alumni.locator('.alumni-showcase').waitFor();
        const gallery=page.locator('#dept-gallery-mount');if(await gallery.count()){

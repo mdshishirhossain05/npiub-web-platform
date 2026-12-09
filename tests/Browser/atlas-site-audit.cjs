@@ -34,7 +34,8 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
     if(path!=='/'&&await page.locator('.atlas-cover-person .atlas-cover-photo').count())assert.ok(await page.locator('.atlas-cover-person .atlas-cover-photo img').count(),'Profile portrait missing');
     if(['/tuition-fees','/financial-aid'].includes(path)){const links=await page.locator('.atlas-fee-jump a').count();const sheets=await page.locator('.atlas-fee-sheet[id]').count();assert.equal(links,sheets,'Fee navigation parity');}
     if(path==='/academic-calendar')assert.equal(await page.locator('.atlas-calendar-events article').count(),await page.locator('.atlas-calendar-date').count(),'Calendar event parity');
-    if(path==='/departments/cse'){
+    if(path.startsWith('/departments/')){
+      assert.equal(await page.locator('[data-department-layout="shared"]').count(),1,'Shared department template missing');
       const facilities=page.locator('#department-facilities');
       if(await facilities.count()){
         const tabs=facilities.getByRole('tab');

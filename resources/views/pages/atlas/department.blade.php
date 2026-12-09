@@ -42,15 +42,21 @@
 
         $showDean = (bool) $dean?->is_active;
         $showHead = (bool) $head?->is_active;
-        $sameLeader = $showDean && $showHead && $dean->canonical()->id === $head->canonical()->id;
+        // The Dean and Head are separate offices, even when one person holds both.
+        $showDeanMessage = $showDean && (bool) $department->show_dean_message;
+        // The Head is also a member of the department's faculty directory.
         $facultyMembers = $faculty->reject(fn($member)=>($showHead && $member->id===$head->id)||($showDean && $member->id===$dean->id))->values();
+        if ($showHead) {
+            $facultyMembers = $facultyMembers->prepend($head);
+        }
+        $facultyMembers = $facultyMembers->unique(fn($member)=>$member->canonical()->getKey())->values();
         $facilities = collect($department->facilities ?? [])->filter(fn($item)=>filled($item['title']??null))->values();
 
         $departmentLinks = collect([
-            ['label' => 'Overview', 'id' => 'department-overview', 'show' => filled($department->overview) || filled($department->summary) || ! empty($stats)],
-            ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
-            ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead && !$sameLeader],
+            ['label' => 'Overview', 'id' => 'department-overview', 'show' => true],
+            ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead],
             ['label' => 'Programmes', 'id' => 'programmes', 'show' => $programs->isNotEmpty()],
+            ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
             ['label' => 'Faculty', 'id' => 'department-faculty', 'show' => $facultyMembers->isNotEmpty()],
             ['label' => 'Officers & staff', 'id' => 'department-staff', 'show' => $officers->isNotEmpty()],
             ['label' => 'Facilities', 'id' => 'department-facilities', 'show' => $facilities->isNotEmpty()],
@@ -62,7 +68,7 @@
             ['label' => 'Contact', 'id' => 'department-contact', 'show' => $department->contact_phone || $department->contact_email],
         ])->filter(fn ($link) => $link['show'])->values()->all();
     @endphp
-<div class="academic-suite academic-department" data-academic-page="department">
+<div class="academic-suite academic-department cse-reference" data-reference="cse" data-department-layout="shared" data-department="{{ $department->slug }}" data-academic-page="department">
 @if($hero)
     <section class="atlas-hero atlas-hero-cinematic department-cinematic-hero" aria-label="{{ $department->name }} featured image">
         <div class="hero-photo-link">
@@ -70,61 +76,114 @@
         </div>
     </section>
 @endif
-<x-atlas.academic-title :title="$department->name" :label="$department->faculty?->name ?: 'Academics'" :intro="filled($department->overview) ? ($department->summary ?: $department->tagline) : $department->tagline">
-    @if($programs->isNotEmpty())<a class="hero-cta" href="#programmes">Explore programmes ↗</a>@endif
-</x-atlas.academic-title>
-<nav class="academic-content-nav dept-section-navigation" aria-label="Explore this department">
-    @php $primarySections=['department-overview','programmes','department-faculty','admission']; $moreSections=collect($departmentLinks)->reject(fn($link)=>in_array($link['id'],$primarySections,true)); @endphp
-    @foreach($departmentLinks as $link)@if(in_array($link['id'],$primarySections,true))<a href="#{{ $link['id'] }}">{{ $link['label'] }}</a>@endif @endforeach
-    @if($moreSections->isNotEmpty())<details class="dept-more-nav"><summary>More <span aria-hidden="true">+</span></summary><div>@foreach($moreSections as $link)<a href="#{{ $link['id'] }}">{{ $link['label'] }}</a>@endforeach</div></details>@endif
-</nav>
-<div class="dept-editorial">
-    @if($showDean)
-        <x-atlas.dept-section id="department-dean" eyebrow="Academic leadership" title="Dean of the Faculty">
-            <x-atlas.dept-leader :person="$dean" :role="'Dean, '.($department->faculty?->name ?: 'Faculty').($sameLeader?' · Head of department':'')" :message="$department->show_dean_message ? $department->faculty?->dean_message : null" :second-message="$sameLeader ? $department->head_message : null" :quote="$dean->home_quote"/>
-        </x-atlas.dept-section>
+<x-atlas.cse-intro :department="$department" :stats="$stats" :programs="$programs"/>
+<x-atlas.cse-section-nav :links="$departmentLinks"/>
+<div class="dept-editorial cse-chapters">
+
+    @if($showHead)
+    <section class="cse-chapter cse-leadership cse-head-section" aria-labelledby="cse-head-title">
+        <h2 id="cse-head-title">{{ filled($department->head_message) ? 'Message from the Head' : 'Head of the Department' }}</h2>
+        <div class="cse-leadership-list">
+            <x-atlas.cse-leader id="department-head" :person="$head" heading="Head of the Department" :role="$department->name" :message="$department->head_message" :quote="$head->home_quote" :hide-message-heading="true"/>
+        </div>
+    </section>
     @endif
-    @if($showHead && !$sameLeader)
-        <x-atlas.dept-section id="department-head" eyebrow="Department leadership" title="Head of the Department">
-            <x-atlas.dept-leader :person="$head" role="Head of department" :message="$department->head_message" :quote="$head->home_quote"/>
-        </x-atlas.dept-section>
-    @endif
-    @if(filled($department->overview)||filled($department->summary)||!empty($stats))
-        <x-atlas.dept-section id="department-overview" eyebrow="About the department" title="Overview">
-            <div class="dept-overview-spread"><div class="dept-prose atlas-rich">@if(filled($department->overview)){!! $department->overview !!}@elseif(filled($department->summary))<p>{{ $department->summary }}</p>@endif</div>
-                @if(count($stats))<dl class="dept-fact-ledger">@foreach($stats as $stat)<div><dt>{{ $stat['label'] }}</dt><dd>{{ $stat['value'] }}{{ $stat['suffix']??'' }}</dd></div>@endforeach</dl>@endif
-            </div>
-        </x-atlas.dept-section>
-    @endif
+
     @if($programs->isNotEmpty())
-        <x-atlas.dept-section id="programmes" eyebrow="Study here" title="Programmes offered">
-            <div class="dept-programme-ledger">@foreach($programs as $program)
-                <article class="dept-programme">
-                    <div class="dept-programme-main"><span class="small-tag">{{ $program->levelLabel() }} · {{ $program->degree }}</span><h3><a href="{{ route('programs.show',$program->slug) }}">{{ $program->name }}</a></h3>@if($program->is_admission_open&&(!$program->application_deadline||$program->application_deadline->gte(today())))<span class="atlas-open-label">Admission open</span>@endif</div>
-                    <dl class="dept-programme-facts">@if(empty($program->entry_routes))@if($program->duration)<div><dt>Duration</dt><dd>{{ $program->duration }}</dd></div>@endif @if($program->credit_hours)<div><dt>Credits</dt><dd>{{ $program->credit_hours }}</dd></div>@endif @else<div><dt>Entry pathways</dt><dd>{{ count($program->entry_routes) }}</dd></div>@endif</dl>
-                    <a class="dept-round-action" href="{{ route('programs.show',$program->slug) }}" aria-label="Explore {{ $program->name }}">↗</a>
+    <section class="cse-study cse-study-editorial" id="programmes" aria-labelledby="cse-study-title">
+        <div class="cse-study-inner">
+            <div class="cse-study-heading">
+                <h2 id="cse-study-title">Academic programmes</h2>
+                <a class="cse-study-index" href="{{ route('academics.index') }}">Explore all university programmes <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="cse-study-list">
+                @foreach($programs as $program)
+                @php
+                    $entryRoutes=collect($program->entry_routes ?? []);
+                    $programmeFacts=$entryRoutes->isNotEmpty()
+                        ? ['Entry pathways'=>$entryRoutes->count()]
+                        : array_filter(['Duration'=>$program->duration, 'Credits'=>$program->credit_hours],fn($value)=>filled($value));
+                    $admissionOpen=$program->is_admission_open&&(!$program->application_deadline||$program->application_deadline->gte(today()));
+                @endphp
+                <article class="cse-degree cse-degree-editorial">
+                    <div class="cse-degree-name">
+                        <p>{{ $program->levelLabel() }}@if(filled($program->degree)) · {{ $program->degree }}@endif</p>
+                        <h3><a href="{{ route('programs.show',$program->slug) }}">{{ $program->name }}</a></h3>
+                        @if($admissionOpen)<span class="cse-open"><i aria-hidden="true"></i>Admission open</span>@endif
+                    </div>
+                    @if(count($programmeFacts))
+                    <dl class="cse-degree-facts">
+                        @foreach($programmeFacts as $label=>$value)<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endforeach
+                    </dl>
+                    @endif
+                    <a class="cse-study-link" href="{{ route('programs.show',$program->slug) }}" aria-label="Programme details: {{ $program->name }}">Programme details <span aria-hidden="true">↗</span></a>
                 </article>
-            @endforeach</div>
-        </x-atlas.dept-section>
+                @endforeach
+            </div>
+        </div>
+    </section>
     @endif
-    @if($facultyMembers->isNotEmpty())
-        <x-atlas.dept-section id="department-faculty" eyebrow="Meet the team" title="Faculty members">
-            <div class="dept-directory" data-dept-directory><div data-dept-search></div><div class="dept-people-register">@foreach($facultyMembers as $member)<x-atlas.dept-person :person="$member"/>@endforeach</div></div><a class="text-link" href="/faculty">All faculty ↗</a>
-        </x-atlas.dept-section>
+
+    @if($showDean||$facultyMembers->isNotEmpty()||$officers->isNotEmpty())
+    <section class="cse-chapter cse-people" aria-labelledby="cse-people-title">
+        <div class="cse-heading-line"><h2 id="cse-people-title">Our people</h2><a class="text-link" href="/faculty">University faculty directory ↗</a></div>
+        @if($showDean)
+        <div class="cse-dean-feature">
+            <x-atlas.cse-leader id="department-dean" :person="$dean" heading="Dean of the Faculty" :role="$department->faculty?->name ?: 'Faculty'" :message="$showDeanMessage ? $department->faculty?->dean_message : null" :quote="$showDeanMessage ? $dean->home_quote : null"/>
+        </div>
+        @endif
+        @if($facultyMembers->isNotEmpty())
+        <section id="department-faculty" class="cse-people-group">
+            <h3 class="cse-group-title">Faculty members</h3>
+            <div class="cse-directory" data-dept-directory>
+                @if($facultyMembers->count()>1)<div data-dept-search data-cse-faculty-filter></div>@endif
+                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card" :department-name="$department->name" :is-head="$showHead && $member->id === $head->id"/>@endforeach</div>
+            </div>
+        </section>
+        @endif
+        @if($officers->isNotEmpty())
+        <section id="department-staff" class="cse-people-group"><h3 class="cse-group-title">Officers &amp; staff</h3><div class="cse-people-grid cse-staff-grid">@foreach($officers as $officer)<x-atlas.cse-person :person="$officer"/>@endforeach</div></section>
+        @endif
+    </section>
     @endif
-    @if($officers->isNotEmpty())
-        <x-atlas.dept-section id="department-staff" eyebrow="Our people" title="Officers & staff"><div class="dept-people-register">@foreach($officers as $officer)<x-atlas.dept-person :person="$officer"/>@endforeach</div></x-atlas.dept-section>
-    @endif
+
     @if($facilities->isNotEmpty())
-        <x-atlas.dept-section id="department-facilities" eyebrow="On campus" title="Facilities & labs">
-            <div class="dept-accordion" data-dept-accordion>@foreach($facilities as $item)<section data-panel-title="{{ $item['title'] }}"><h3>{{ $item['title'] }}</h3><div data-panel-body class="atlas-rich">{!! $item['description']??'' !!}</div></section>@endforeach</div>
-        </x-atlas.dept-section>
+    <section class="cse-chapter cse-facilities-section" id="department-facilities" aria-labelledby="cse-facilities-title">
+        <div class="cse-facilities-heading">
+            <h2 id="cse-facilities-title">Facilities &amp; labs</h2>
+            <span>{{ $facilities->count() }} {{ \Illuminate\Support\Str::plural('facility', $facilities->count()) }}</span>
+        </div>
+        <div id="cse-facilities-mount" class="cse-facility-fallback">
+            @foreach($facilities as $item)
+                <section data-facility-title="{{ $item['title'] }}" class="cse-facility-record">
+                    <h3>{{ $item['title'] }}</h3>
+                    <div data-facility-body class="atlas-rich">{!! $item['description']??'' !!}</div>
+                </section>
+            @endforeach
+        </div>
+    </section>
     @endif
+
     @if($notices->isNotEmpty())
-        <x-atlas.dept-section id="department-notices" eyebrow="Department updates" title="Notices"><div class="dept-notice-list">@foreach($notices as $notice)<a href="{{ url('/notices/'.$notice->slug) }}"><time>{{ $notice->notice_date?->format('d M Y') }}</time><div>@if($notice->isPinned())<span class="small-tag">Important</span>@endif<strong>{{ $notice->title }}</strong></div><span class="dept-round-action" aria-hidden="true">↗</span></a>@endforeach</div><a class="text-link" href="/notices">All notices ↗</a></x-atlas.dept-section>
+    <section class="cse-chapter" id="department-notices">
+        <div class="cse-heading-line"><h2>Notices</h2><a class="text-link" href="/notices">All notices ↗</a></div>
+        <div class="cse-notice-list">@foreach($notices as $notice)
+            <a href="{{ url('/notices/'.$notice->slug) }}"><time>{{ $notice->notice_date?->format('d M Y') }}</time><span>@if($notice->isPinned())<small>Important</small>@endif<strong>{{ $notice->title }}</strong></span><span aria-hidden="true">↗</span></a>
+        @endforeach</div>
+    </section>
     @endif
+
     @if($research->isNotEmpty())
-        <x-atlas.dept-section id="department-research" eyebrow="Research & innovation" title="Research & publications"><div class="dept-research-list">@foreach($research as $item)@php $cover=\App\Support\Picture::from($item,'cover','thumb'); @endphp<a href="{{ url('/research/'.$item->slug) }}">@if($cover)<img src="{{ $cover }}" alt="" loading="lazy" decoding="async">@endif<div><small>{{ $item->published_at?->format('d M Y') }}</small><h3>{{ $item->title }}</h3><p>{{ $item->excerpt }}</p><span class="text-link">Read more ↗</span></div></a>@endforeach</div><a class="text-link" href="/research">All research ↗</a></x-atlas.dept-section>
+    <div id="department-research" class="dept-home-components dept-research-showcase">
+        <div id="dept-research-mount">
+            <section class="atlas-pad atlas-research"><div class="section-top"><div><span class="small-tag">RESEARCH &amp; INNOVATION</span><h2>Research &amp; publications<span class="period">.</span></h2></div><a class="text-link" href="/research">Explore research <span aria-hidden="true">↗</span></a></div>
+                @foreach($research as $item)
+                    <a class="research-row" href="{{ url('/research/'.$item->slug) }}"><span class="research-date"><small>{{ $item->published_at?->format('d M Y') ?: 'Research' }}</small></span><h3>{{ $item->title }}</h3><p>{{ $item->excerpt }}</p><span aria-hidden="true">↗</span></a>
+                @endforeach
+            </section>
+        </div>
+        <script type="application/json" id="dept-research-data">{!! json_encode($research->map(fn($item)=>['title'=>$item->title,'url'=>url('/research/'.$item->slug),'date'=>$item->published_at?->format('d M Y'),'excerpt'=>$item->excerpt])->values()->all(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+    </div>
     @endif
     @if($alumni->isNotEmpty())
         <section id="department-alumni" class="dept-home-components dept-alumni-section atlas-pad atlas-alumni">
@@ -139,18 +198,22 @@
             <script type="application/json" id="dept-gallery-data">{!! json_encode(['items'=>$gal->map(fn($g)=>['title'=>$g['cap'],'image'=>$g['large'],'thumbnail'=>$g['thumb'],'original'=>$g['full'],'url'=>$g['full'],'note'=>$department->name])->values()->all(),'department'=>$department->short_name?:$department->name], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
         </div>
     @endif
+
     @if($showAdm)
-        <x-atlas.dept-section id="admission" eyebrow="Join us" title="Admission information" tone="soft">
-            <div class="dept-admission-spread"><div class="dept-accordion" data-dept-accordion>
-                @if(filled($department->admission_info))<section data-panel-title="Admission overview"><h3>Admission overview</h3><div data-panel-body class="atlas-rich">{!! $department->admission_info !!}</div></section>@endif
-                @if(filled($department->eligibility))<section data-panel-title="Eligibility requirements"><h3>Eligibility requirements</h3><div data-panel-body class="atlas-rich">{!! $department->eligibility !!}</div></section>@endif
-                @if($hasFees)<section data-panel-title="Tuition & fees"><h3>Tuition & fees · {{ $department->fee_intake }}</h3><div data-panel-body><p>{{ $department->fee_intake }}</p><x-atlas.fee-table :department="$department"/></div></section>@endif
-                @if($hasSch)<section data-panel-title="Scholarship opportunities"><h3>Scholarship opportunities</h3><div data-panel-body><x-atlas.fee-table :department="$department" :scholarships="true"/></div></section>@endif
-            </div><div class="dept-admission-aside"><h3>Apply to NPIUB</h3><a class="hero-cta" href="/admissions">Apply for admission ↗</a>@if($admContacts->isNotEmpty())<h4>Admission enquiries</h4>@foreach($admContacts as $c)<div class="dept-admission-contact"><strong>{{ $c['name'] }}</strong><p>{{ $c['role']??'' }}</p>@if(filled($c['phone']??null))<a href="{{ \App\Support\Dial::tel($c['phone']) }}">{{ $c['phone'] }}</a>@endif</div>@endforeach @endif</div></div>
-        </x-atlas.dept-section>
+    <section class="cse-chapter cse-admission" id="admission">
+        <div class="cse-admission-heading"><h2>Admission information</h2><a class="cse-apply" href="/admissions">Apply for admission <span aria-hidden="true">↗</span></a>
+            @if($admContacts->isNotEmpty())<div class="cse-enquiries"><h3>Admission enquiries</h3>@foreach($admContacts as $c)<div><strong>{{ $c['name'] }}</strong>@if(filled($c['role']??null))<p>{{ $c['role'] }}</p>@endif @if(filled($c['phone']??null))<a href="{{ \App\Support\Dial::tel($c['phone']) }}">{{ $c['phone'] }}</a>@endif</div>@endforeach</div>@endif
+        </div>
+        <div class="dept-accordion cse-resource-accordion" data-dept-accordion>
+            @if(filled($department->admission_info))<section data-panel-title="Admission overview"><h3>Admission overview</h3><div data-panel-body class="atlas-rich">{!! $department->admission_info !!}</div></section>@endif
+            @if(filled($department->eligibility))<section data-panel-title="Eligibility requirements"><h3>Eligibility requirements</h3><div data-panel-body class="atlas-rich">{!! $department->eligibility !!}</div></section>@endif
+            @if($hasFees)<section data-panel-title="Tuition & fees"><h3>Tuition &amp; fees · {{ $department->fee_intake }}</h3><div data-panel-body><p>{{ $department->fee_intake }}</p><x-atlas.fee-table :department="$department"/></div></section>@endif
+            @if($hasSch)<section data-panel-title="Scholarship opportunities"><h3>Scholarship opportunities</h3><div data-panel-body><x-atlas.fee-table :department="$department" :scholarships="true"/></div></section>@endif
+        </div>
+    </section>
     @endif
     @if($department->contact_phone||$department->contact_email)
-        <x-atlas.dept-section id="department-contact" eyebrow="Get in touch" title="Department contact"><div class="dept-contact-strip">@if($department->contact_phone)<div><small>Telephone</small><a href="{{ \App\Support\Dial::tel($department->contact_phone) }}">{{ $department->contact_phone }}</a></div>@endif @if($department->contact_email)<div><small>Email</small><a href="{{ \App\Support\Dial::mailto($department->contact_email) }}">{{ $department->contact_email }}</a></div>@endif</div></x-atlas.dept-section>
+    <section class="cse-contact" id="department-contact"><h2>Department contact</h2><div>@if($department->contact_phone)<a href="{{ \App\Support\Dial::tel($department->contact_phone) }}"><small>Telephone</small><strong>{{ $department->contact_phone }}</strong></a>@endif @if($department->contact_email)<a href="{{ \App\Support\Dial::mailto($department->contact_email) }}"><small>Email</small><strong>{{ $department->contact_email }}</strong></a>@endif</div></section>
     @endif
 </div>
 </div></x-atlas.layout>
