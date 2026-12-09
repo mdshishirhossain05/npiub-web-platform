@@ -42,14 +42,15 @@
 
         $showDean = (bool) $dean?->is_active;
         $showHead = (bool) $head?->is_active;
-        $sameLeader = $showDean && $showHead && $dean->canonical()->id === $head->canonical()->id;
+        // The Dean and Head are separate offices, even when one person holds both.
+        $showDeanMessage = $showDean && (bool) $department->show_dean_message;
         $facultyMembers = $faculty->reject(fn($member)=>($showHead && $member->id===$head->id)||($showDean && $member->id===$dean->id))->values();
         $facilities = collect($department->facilities ?? [])->filter(fn($item)=>filled($item['title']??null))->values();
 
         $departmentLinks = collect([
             ['label' => 'Overview', 'id' => 'department-overview', 'show' => true],
             ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
-            ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead && !$sameLeader],
+            ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead],
             ['label' => 'Programmes', 'id' => 'programmes', 'show' => $programs->isNotEmpty()],
             ['label' => 'Faculty', 'id' => 'department-faculty', 'show' => $facultyMembers->isNotEmpty()],
             ['label' => 'Officers & staff', 'id' => 'department-staff', 'show' => $officers->isNotEmpty()],
@@ -79,9 +80,9 @@
         <h2 id="cse-leadership-title">Academic leadership</h2>
         <div class="cse-leadership-list">
             @if($showDean)
-                <x-atlas.cse-leader id="department-dean" :person="$dean" heading="Dean of the Faculty" :role="$department->faculty?->name ?: 'Faculty'" :message="$department->show_dean_message ? $department->faculty?->dean_message : null" :second-message="$sameLeader ? $department->head_message : null" :also-head="$sameLeader" :quote="$dean->home_quote"/>
+                <x-atlas.cse-leader id="department-dean" :person="$dean" heading="Dean of the Faculty" :role="$department->faculty?->name ?: 'Faculty'" :message="$showDeanMessage ? $department->faculty?->dean_message : null" :quote="$showDeanMessage ? $department->faculty?->dean_quote : null"/>
             @endif
-            @if($showHead&&!$sameLeader)
+            @if($showHead)
                 <x-atlas.cse-leader id="department-head" :person="$head" heading="Head of the Department" :role="$department->name" :message="$department->head_message" :quote="$head->home_quote"/>
             @endif
         </div>
@@ -89,22 +90,33 @@
     @endif
 
     @if($programs->isNotEmpty())
-    <section class="cse-study" id="programmes" aria-labelledby="cse-study-title">
+    <section class="cse-study cse-study-editorial" id="programmes" aria-labelledby="cse-study-title">
         <div class="cse-study-inner">
-            <div class="cse-study-heading"><h2 id="cse-study-title">Study with us</h2><p>Explore the degree programmes offered by the department.</p></div>
+            <div class="cse-study-heading">
+                <h2 id="cse-study-title">Academic programmes</h2>
+                <a class="cse-study-index" href="{{ route('academics.index') }}">Explore all university programmes <span aria-hidden="true">↗</span></a>
+            </div>
             <div class="cse-study-list">
                 @foreach($programs as $program)
-                <article class="cse-degree">
-                    <div class="cse-degree-name"><p>{{ $program->levelLabel() }}@if(filled($program->degree)) · {{ $program->degree }}@endif</p><h3><a href="{{ route('programs.show',$program->slug) }}">{{ $program->name }}</a></h3>
-                        @if($program->is_admission_open&&(!$program->application_deadline||$program->application_deadline->gte(today())))<span class="cse-open"><i aria-hidden="true"></i>Admission open</span>@endif
+                @php
+                    $entryRoutes=collect($program->entry_routes ?? []);
+                    $programmeFacts=$entryRoutes->isNotEmpty()
+                        ? ['Entry pathways'=>$entryRoutes->count()]
+                        : array_filter(['Duration'=>$program->duration, 'Credits'=>$program->credit_hours],fn($value)=>filled($value));
+                    $admissionOpen=$program->is_admission_open&&(!$program->application_deadline||$program->application_deadline->gte(today()));
+                @endphp
+                <article class="cse-degree cse-degree-editorial">
+                    <div class="cse-degree-name">
+                        <p>{{ $program->levelLabel() }}@if(filled($program->degree)) · {{ $program->degree }}@endif</p>
+                        <h3><a href="{{ route('programs.show',$program->slug) }}">{{ $program->name }}</a></h3>
+                        @if($admissionOpen)<span class="cse-open"><i aria-hidden="true"></i>Admission open</span>@endif
                     </div>
+                    @if(count($programmeFacts))
                     <dl class="cse-degree-facts">
-                        @if(empty($program->entry_routes))
-                            @if($program->duration)<div><dt>Duration</dt><dd>{{ $program->duration }}</dd></div>@endif
-                            @if($program->credit_hours)<div><dt>Credits</dt><dd>{{ $program->credit_hours }}</dd></div>@endif
-                        @else<div><dt>Entry pathways</dt><dd>{{ count($program->entry_routes) }}</dd></div>@endif
+                        @foreach($programmeFacts as $label=>$value)<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endforeach
                     </dl>
-                    <a class="cse-study-link" href="{{ route('programs.show',$program->slug) }}" aria-label="Explore {{ $program->name }}">Programme details <span aria-hidden="true">↗</span></a>
+                    @endif
+                    <a class="cse-study-link" href="{{ route('programs.show',$program->slug) }}" aria-label="Programme details: {{ $program->name }}">Programme details <span aria-hidden="true">↗</span></a>
                 </article>
                 @endforeach
             </div>

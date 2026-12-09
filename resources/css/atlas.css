@@ -1725,3 +1725,23 @@
   .cse-reference .cse-leadership-editorial.cse-leadership-with-message .cse-leader-has-photo{grid-template-columns:minmax(0,1fr)}
   .cse-reference .cse-leadership-editorial .cse-leader-identity figure{max-width:160px}
 }
+
+
+/* CSE programme catalogue: an editorial index, not a generic tile grid. */
+.cse-reference .cse-study-editorial{background:var(--ink);color:var(--paper)}
+.cse-reference .cse-study-editorial .cse-study-inner{grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);align-items:start;gap:clamp(1.8rem,5vw,5rem)}
+.cse-reference .cse-study-editorial .cse-study-heading h2{max-width:13ch;font-size:clamp(1.9rem,3vw,3.1rem);letter-spacing:-.045em;line-height:1.12;margin-bottom:1.2rem}
+.cse-reference .cse-study-index{display:inline-flex;align-items:center;gap:.55rem;font-size:.86rem;line-height:1.5;min-height:44px;color:var(--paper);text-decoration:underline;text-underline-offset:4px}
+.cse-reference .cse-study-editorial .cse-study-list{border-top:1px solid #ffffff70}
+.cse-reference .cse-degree-editorial{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding:clamp(1.3rem,3vw,2.6rem) 0;border-bottom:1px solid #ffffff38}
+.cse-reference .cse-degree-editorial .cse-degree-name>p{font-size:.83rem;color:#eee;line-height:1.5;margin:0 0 .65rem}
+.cse-reference .cse-degree-editorial .cse-degree-name h3{font-size:clamp(1.35rem,2.5vw,2.25rem);line-height:1.22;max-width:30ch;color:inherit}
+.cse-reference .cse-degree-editorial .cse-degree-name h3 a:hover{text-decoration:underline;text-underline-offset:5px}
+.cse-reference .cse-degree-editorial .cse-degree-facts{gap:1rem 2.5rem}
+.cse-reference .cse-degree-editorial .cse-degree-facts>div{padding-left:1rem;border-left:1px solid #ffffff70}
+.cse-reference .cse-degree-editorial .cse-degree-facts dt{color:#e6e6e6}
+.cse-reference .cse-degree-editorial .cse-degree-facts dd{font-size:1.18rem}
+.cse-reference .cse-degree-editorial .cse-study-link{border:1px solid #ffffff80;padding:.55rem 1rem;gap:1.25rem;color:var(--paper);font-size:.87rem}
+.cse-reference .cse-degree-editorial .cse-study-link:hover{background:var(--paper);color:var(--ink)}
+.cse-reference .cse-study-editorial a:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+@media(max-width:767px){.cse-reference .cse-study-editorial .cse-study-inner{grid-template-columns:minmax(0,1fr);gap:1.1rem}.cse-reference .cse-study-editorial .cse-study-heading h2{max-width:none;margin-bottom:.5rem}.cse-reference .cse-degree-editorial{gap:1rem}}
