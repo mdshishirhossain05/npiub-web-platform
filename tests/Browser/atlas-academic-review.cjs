@@ -24,6 +24,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
      assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
      if(path.startsWith('/departments/')){
+       const alumni=page.locator('#dept-alumni-mount');if(await alumni.count())await alumni.locator('.alumni-showcase').waitFor();
+       const gallery=page.locator('#dept-gallery-mount');if(await gallery.count()){
+         await gallery.locator('.atlas-lens').waitFor();
+         assert.equal(await gallery.locator('.lens-choice').count(),await page.locator('#dept-gallery-data').evaluate(el=>JSON.parse(el.textContent).items.length));
+       }
+       const panels=page.locator('[data-dept-accordion]');for(let i=0;i<await panels.count();i++){
+         const panel=panels.nth(i);if(await panel.locator('[data-panel-title]').count())await panel.locator('.dept-accordion-root').waitFor();
+       }
+       assert.equal(await page.locator('.dept-editorial .atlas-degree-tile,.dept-editorial .atlas-person-grid').count(),0,'Legacy generic tiles remain');
+
        const hero=page.locator('.department-cinematic-hero');
        if(await hero.count()){
          const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect(),img=el.querySelector('img'),title=document.querySelector('.academic-title');return {left:r.left,right:r.right,width:r.width,viewport:innerWidth,height:r.height,minHeight:parseFloat(getComputedStyle(el).minHeight),fit:getComputedStyle(img).objectFit,titleAfter:title.getBoundingClientRect().top>=r.bottom-2,overlay:getComputedStyle(el,'::after').display,loaded:img.complete&&img.naturalWidth>0}});

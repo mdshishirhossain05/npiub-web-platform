@@ -45,3 +45,20 @@ if(officeReading){
  const panels=Array.from(officeReading.querySelectorAll<HTMLElement>(':scope > [data-office-tab]')).map(el=>({id:el.dataset.officeTab||'',label:el.dataset.officeLabel||'',html:el.innerHTML}))
  if(panels.length>1)import('./atlas/AtlasOfficeTabs.vue').then(({default:OfficeTabs})=>createApp(OfficeTabs,{panels}).mount(officeReading))
 }
+
+// Department-only enhancements. Server markup remains readable without JavaScript.
+const deptAlumni=document.getElementById('dept-alumni-mount')
+const deptAlumniData=document.getElementById('dept-alumni-data')?.textContent
+if(deptAlumni&&deptAlumniData)import('./atlas/AtlasAlumniShowcase.vue').then(({default:Showcase})=>createApp(Showcase,JSON.parse(deptAlumniData)).mount(deptAlumni))
+const deptGallery=document.getElementById('dept-gallery-mount')
+const deptGalleryData=document.getElementById('dept-gallery-data')?.textContent
+if(deptGallery&&deptGalleryData)import('./atlas/AtlasCampusLens.vue').then(({default:Lens})=>createApp(Lens,{...JSON.parse(deptGalleryData),includeArchive:false}).mount(deptGallery))
+for(const accordion of document.querySelectorAll<HTMLElement>('[data-dept-accordion]')){
+ const panels=Array.from(accordion.querySelectorAll<HTMLElement>(':scope > [data-panel-title]')).map(el=>({title:el.dataset.panelTitle||'',html:el.querySelector('[data-panel-body]')?.innerHTML||''}))
+ if(panels.length)import('./atlas/AtlasDepartmentAccordion.vue').then(({default:Accordion})=>createApp(Accordion,{panels}).mount(accordion))
+}
+for(const directory of document.querySelectorAll('[data-dept-directory]')){
+ const control=directory.querySelector('[data-dept-search]')
+ const entries=Array.from(directory.querySelectorAll<HTMLElement>('[data-dept-person]'))
+ if(control&&entries.length)import('./atlas/AtlasDepartmentSearch.vue').then(({default:Search})=>createApp(Search,{entries}).mount(control))
+}
