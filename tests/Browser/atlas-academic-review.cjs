@@ -24,6 +24,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
      assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
      if(path.startsWith('/departments/')){
+       assert.equal(await page.locator('[data-reference="cse"]').count(),path==='/departments/cse'?1:0,'CSE-only reference rollout');
+       if(path==='/departments/cse'){
+         const broken=await page.locator('.dept-section-navigation a[href^="#"]').evaluateAll(links=>links.map(a=>a.hash).filter(hash=>!document.getElementById(hash.slice(1))));
+         assert.deepEqual(broken,[],'CSE section navigation targets');
+         assert.equal(await page.locator('.cse-chapters .dept-section:not(#dept-gallery-mount .dept-section)').count(),0,'Generic section reused in CSE');
+       }
        const alumni=page.locator('#dept-alumni-mount');if(await alumni.count())await alumni.locator('.alumni-showcase').waitFor();
        const gallery=page.locator('#dept-gallery-mount');if(await gallery.count()){
          await gallery.locator('.atlas-lens').waitFor();

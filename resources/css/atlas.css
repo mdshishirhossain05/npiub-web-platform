@@ -1592,3 +1592,91 @@
 .academic-department .dept-admission-aside h3{font-size:1.15rem}
 @media(max-width:1050px){.academic-department .dept-people-register{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-department .dept-leader-person{flex-direction:column}.academic-department .dept-leader-person figure{flex:none}}
 @media(max-width:767px){.academic-department .dept-section{padding:1.65rem 4vw}.academic-department .dept-section-head h2{font-size:1.45rem}.academic-department .dept-leader,.academic-department .dept-overview-spread{grid-template-columns:minmax(0,1fr);gap:1rem}.academic-department .dept-leader-person{flex-direction:row}.academic-department .dept-leader-person figure{flex:0 0 min(38%,130px)}.academic-department .dept-leader-letter{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}.academic-department .dept-programme{grid-template-columns:minmax(0,1fr) 44px}.academic-department .dept-programme-facts{grid-column:1;grid-row:2}.academic-department .dept-programme>.dept-round-action{grid-column:2;grid-row:1}.academic-department .dept-people-register{grid-template-columns:1fr}.academic-department .dept-person-image{width:80px}.academic-department .dept-person-no-photo{width:44px}.academic-department .dept-more-nav{margin-left:0}.academic-department .dept-more-nav>div{left:0;right:auto}.academic-department .dept-research-list>a>img{width:100px}.academic-department .dept-admission-aside{padding:1rem}}
+
+/* CSE flagship reference. Independent compositions, not a restyling of
+   the generic department sections. Existing homepage components are reused. */
+.cse-reference{--cse-edge:clamp(1rem,4vw,4rem);--cse-space:clamp(2rem,4vw,4rem);--cse-heading:clamp(1.65rem,2.4vw,2.55rem)}
+.cse-reference .cse-chapter{padding:var(--cse-space) var(--cse-edge);border-top:1px solid var(--line);min-width:0}
+.cse-reference .cse-chapter h2,.cse-reference .cse-study h2,.cse-reference .cse-contact h2{font-size:var(--cse-heading);font-weight:760;letter-spacing:-.045em;line-height:1.22;margin:0 0 1.25rem;text-wrap:pretty}
+.cse-reference .cse-chapters [id]{scroll-margin-top:120px}
+.cse-reference .cse-introduction{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.75fr);gap:clamp(2rem,5vw,5rem);align-items:start;background:var(--paper)}
+.cse-reference .cse-introduction:not(:has(.cse-facts)){grid-template-columns:minmax(0,1fr)}
+.cse-reference .cse-prose{font-size:1rem;line-height:1.85;max-width:76ch;min-width:0;overflow-wrap:anywhere}
+.cse-reference .cse-prose .atlas-rich>p:first-child,.cse-reference .cse-prose>p:first-child{margin-top:0}
+.cse-reference .cse-facts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--accent);gap:0 1rem}
+.cse-reference .cse-facts>div{padding:1.2rem 0;border-bottom:1px solid var(--line);min-width:0}
+.cse-reference .cse-facts dd{font-size:clamp(1.6rem,3.1vw,3.4rem);line-height:1.1;letter-spacing:-.055em;font-weight:780;margin:0 0 .55rem;color:var(--accent);overflow-wrap:anywhere}
+.cse-reference .cse-facts dt{font-size:.8rem;color:var(--muted);font-weight:650}
+.cse-reference .cse-leadership{background:var(--soft)}
+.cse-reference .cse-leadership-list{border-top:1px solid var(--line)}
+.cse-reference .cse-leadership-entry{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(1.2rem,2.5vw,2.3rem) 0;gap:clamp(1.5rem,3vw,3.4rem);align-items:start;border-bottom:1px solid var(--line)}
+.cse-reference .cse-leadership-entry:last-child{border-bottom:0;padding-bottom:0}
+.cse-reference .cse-leadership-with-message{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr)}
+.cse-reference .cse-leader-identity{min-width:0;display:grid;gap:1.3rem;align-items:center}
+.cse-reference .cse-leader-has-photo{grid-template-columns:minmax(105px,.7fr) minmax(0,1fr)}
+.cse-reference .cse-leader-identity figure{margin:0;width:100%;max-width:220px;background:var(--paper)}
+.cse-reference .cse-leader-identity img{width:100%;aspect-ratio:4/5;object-fit:contain}
+.cse-reference .cse-leader-office{color:var(--accent);font-size:.83rem;font-weight:750;margin:0 0 .65rem}
+.cse-reference .cse-leader-details{min-width:0}
+.cse-reference .cse-leader-details h3{font-size:clamp(1.4rem,2vw,2.1rem);font-weight:770;line-height:1.25;letter-spacing:-.035em;margin:0 0 .5rem;overflow-wrap:anywhere}
+.cse-reference .cse-leader-role,.cse-reference .cse-leader-designation{font-size:.9rem;line-height:1.6;color:var(--muted);margin:.3rem 0}
+.cse-reference .cse-leader-message{border-left:1px solid var(--line);padding-left:clamp(1.2rem,2.2vw,2.6rem)}
+.cse-reference .cse-leader-message h4{font-size:1.12rem;font-weight:750;margin:1.25rem 0 .75rem}
+.cse-reference .cse-study{padding:var(--cse-space) var(--cse-edge);background:#291e39;color:#fff}
+.cse-reference .cse-study-inner{display:grid;grid-template-columns:minmax(0,.58fr) minmax(0,1.42fr);gap:clamp(1.5rem,4vw,4.5rem)}
+.cse-reference .cse-study-heading p{max-width:28ch;line-height:1.65;color:#e5dbee;font-size:.95rem}
+.cse-reference .cse-study-list{border-top:1px solid #ffffff55;min-width:0}
+.cse-reference .cse-degree{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.85rem 1.5rem;padding:1.45rem 0;border-bottom:1px solid #ffffff38;align-items:start}
+.cse-reference .cse-degree-name>p{color:#d6c4e9;font-size:.78rem;font-weight:650;margin:0 0 .45rem}
+.cse-reference .cse-degree-name h3{font-size:clamp(1.2rem,1.75vw,1.7rem);font-weight:750;line-height:1.3;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.cse-reference .cse-degree-facts{display:flex;flex-wrap:wrap;gap:1rem;margin:0}
+.cse-reference .cse-degree-facts dt{font-size:.74rem;color:#d6c4e9}
+.cse-reference .cse-degree-facts dd{font-size:1.02rem;font-weight:700;margin:.35rem 0 0}
+.cse-reference .cse-open{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;color:#e3d8fb;margin-top:.65rem}
+.cse-reference .cse-open i{width:7px;height:7px;border-radius:50%;background:#c3e4ba}
+.cse-reference .cse-study-link{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#e3d8fb;width:fit-content;min-height:44px;font-size:.83rem;font-weight:750}
+.cse-reference .cse-heading-line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.cse-reference .cse-heading-line h2{margin:0}
+.cse-reference .cse-group-title{font-size:1.08rem;letter-spacing:-.015em;font-weight:750;margin:0 0 1.1rem}
+.cse-reference .cse-people-group+.cse-people-group{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.5rem}
+.cse-reference .cse-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem;border-top:1px solid var(--line)}
+.cse-reference .cse-person{display:flex;gap:1rem;align-items:start;padding:1.2rem 0;border-bottom:1px solid var(--line);min-width:0}
+.cse-reference .cse-person[hidden]{display:none!important}
+.cse-reference .cse-person-photo{display:block;flex:0 0 104px;aspect-ratio:4/5;background:var(--soft)}
+.cse-reference .cse-person-photo img{width:100%;height:100%;object-fit:contain}
+.cse-reference .cse-person-info{min-width:0}
+.cse-reference .cse-person-info h4{font-size:1.06rem;font-weight:750;line-height:1.4;letter-spacing:-.015em;margin:0 0 .4rem;overflow-wrap:anywhere}
+.cse-reference .cse-person-info p{font-size:.84rem;color:var(--muted);line-height:1.55;margin:.3rem 0}
+.cse-reference .cse-person-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem}
+.cse-reference .cse-person-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.78rem;font-weight:700}
+.cse-reference .cse-resource-spread,.cse-reference .cse-admission{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(1.5rem,4vw,4rem);align-items:start}
+.cse-reference .cse-resource-accordion{min-width:0}
+.cse-reference .cse-resource-accordion .dept-accordion-root{border-top:1px solid var(--line)}
+.cse-reference .cse-resource-accordion .dept-accordion-trigger{grid-template-columns:minmax(0,1fr) 24px;font-size:1rem}
+.cse-reference .cse-resource-accordion .dept-accordion-num{display:none}
+.cse-reference .cse-resource-accordion .dept-accordion-content{padding-left:0}
+.cse-reference .cse-updates{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+.cse-reference .cse-updates-duet{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cse-reference .cse-notice-list,.cse-reference .cse-publication-list{border-top:1px solid var(--line)}
+.cse-reference .cse-notice-list>a{display:grid;grid-template-columns:88px minmax(0,1fr) 16px;align-items:start;gap:.85rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.cse-reference .cse-notice-list time,.cse-reference .cse-publication-list time{font-size:.74rem;color:var(--muted);font-weight:650}
+.cse-reference .cse-notice-list small{display:block;color:var(--accent);font-size:.7rem;margin-bottom:.3rem;font-weight:750}
+.cse-reference .cse-notice-list strong{font-size:.95rem;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.cse-reference .cse-publication-list article{padding:1rem 0;border-bottom:1px solid var(--line)}
+.cse-reference .cse-publication-list h3{font-size:1.06rem;line-height:1.4;letter-spacing:-.015em;margin:.35rem 0}
+.cse-reference .cse-publication-list p{font-size:.86rem;color:var(--muted);line-height:1.65;margin:.35rem 0 0}
+.cse-reference .cse-admission{background:var(--soft)}
+.cse-reference .cse-apply{display:inline-flex;justify-content:space-between;align-items:center;gap:1.5rem;min-height:48px;padding:.8rem 1.1rem;background:var(--ink);color:var(--paper);font-size:.84rem;font-weight:750}
+.cse-reference .cse-enquiries{margin-top:1.5rem}
+.cse-reference .cse-enquiries h3{font-size:1.05rem;margin-bottom:.75rem}
+.cse-reference .cse-enquiries>div{border-top:1px solid var(--line);padding:.75rem 0;font-size:.87rem;line-height:1.6;overflow-wrap:anywhere}
+.cse-reference .cse-enquiries p{color:var(--muted);margin:0}
+.cse-reference .cse-enquiries a{color:var(--accent)}
+.cse-reference .cse-contact{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;padding:1.6rem var(--cse-edge);border-top:1px solid var(--line)}
+.cse-reference .cse-contact h2{font-size:1.25rem;margin:0}
+.cse-reference .cse-contact>div{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;min-width:0}
+.cse-reference .cse-contact a{display:grid;gap:.3rem;min-width:0;overflow-wrap:anywhere}
+.cse-reference .cse-contact small{font-size:.73rem;color:var(--muted)}
+.cse-reference .cse-contact strong{font-size:.94rem;font-weight:700}
+@media(max-width:1000px){.cse-reference .cse-people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cse-reference .cse-leader-has-photo{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-leader-identity figure{max-width:160px}}
+@media(max-width:767px){.cse-reference{--cse-space:2rem;--cse-heading:1.6rem}.cse-reference .cse-introduction,.cse-reference .cse-leadership-with-message,.cse-reference .cse-study-inner,.cse-reference .cse-resource-spread,.cse-reference .cse-admission,.cse-reference .cse-updates-duet{grid-template-columns:minmax(0,1fr);gap:1.35rem}.cse-reference .cse-leader-has-photo{grid-template-columns:minmax(90px,.55fr) minmax(0,1fr)}.cse-reference .cse-leader-message{border-left:0;padding-left:0}.cse-reference .cse-people-grid{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-person-photo{flex-basis:82px}.cse-reference .cse-degree{grid-template-columns:minmax(0,1fr);gap:.7rem}.cse-reference .cse-study-link{grid-column:1}.cse-reference .cse-contact{align-items:start}}
