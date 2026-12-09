@@ -46,3 +46,10 @@ if(officeFinder){
  const offices=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-office-option]')).map(link=>({title:link.dataset.officeTitle||link.textContent?.trim()||'',href:link.getAttribute('href')||'',current:link.getAttribute('aria-current')==='page'}))
  if(offices.length)import('./atlas/AtlasOfficeFinder.vue').then(({default:OfficeFinder})=>createApp(OfficeFinder,{offices}).mount(officeFinder))
 }
+
+// The server renders every panel first. Reka enhances only multi-panel pages.
+const officeReading=document.getElementById('office-reading-tabs')
+if(officeReading){
+ const panels=Array.from(officeReading.querySelectorAll<HTMLElement>(':scope > [data-office-tab]')).map(el=>({id:el.dataset.officeTab||'',label:el.dataset.officeLabel||'',html:el.innerHTML}))
+ if(panels.length>1)import('./atlas/AtlasOfficeTabs.vue').then(({default:OfficeTabs})=>createApp(OfficeTabs,{panels}).mount(officeReading))
+}

@@ -24,7 +24,7 @@ const fs=require('node:fs/promises');
        const h1=document.querySelector('main h1'),header=document.querySelector('.atlas-header'),style=getComputedStyle(h1);
        const overflow=document.documentElement.scrollWidth-innerWidth;
        const offenders=overflow>2?[...document.querySelectorAll('main *')].map(el=>({tag:el.tagName,cls:String(el.className).slice(0,100),right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).filter(x=>x.width&&x.right>innerWidth+2).slice(0,20):[];
-       return {title:h1.textContent.trim(),titleCount:document.querySelectorAll('main h1').length,font:style.fontFamily,headerFont:getComputedStyle(header).fontFamily,size:parseFloat(style.fontSize),overflow,offenders,headCount:document.querySelectorAll('.office-lead').length,staffCount:document.querySelectorAll('.office-staff-person').length,breadcrumbCurrent:document.querySelectorAll('.institution-path [aria-current="page"]').length,officeCurrent:document.querySelectorAll('.office-navigation [aria-current="page"]').length};
+       return {title:h1.textContent.trim(),titleCount:document.querySelectorAll('main h1').length,font:style.fontFamily,headerFont:getComputedStyle(header).fontFamily,size:parseFloat(style.fontSize),overflow,offenders,headCount:document.querySelectorAll('.office-lead').length,staffCount:document.querySelectorAll('.office-staff-person').length,breadcrumbCurrent:document.querySelectorAll('.office-topline [aria-current="page"]').length,officeCurrent:document.querySelectorAll('.office-navigation [aria-current="page"]').length};
      });
      results.push({path,width,...data});
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/offices/'+path.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
@@ -39,6 +39,13 @@ const fs=require('node:fs/promises');
        await dialog.getByRole('searchbox',{name:'Search offices'}).fill('Registrar');
        await dialog.getByRole('link',{name:'Office of the Registrar'}).waitFor();
        await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+       const tablist=page.getByRole('tablist',{name:'Office information'});
+       if(await tablist.count()){
+         const tabs=tablist.getByRole('tab');await tabs.nth(1).click();
+         assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+         await tabs.nth(1).press('ArrowLeft');
+         await page.waitForFunction(()=>document.querySelector('[role=tablist] [role=tab]:first-child')?.getAttribute('aria-selected')==='true');
+       }
      }
     }catch(error){failures.push({path,width,error:String(error)});}
    }
