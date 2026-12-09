@@ -1987,3 +1987,39 @@
 .academic-refined .academic-calendar-toolbar p{font-size:.78rem;color:var(--muted)}
 @media(max-width:1000px){.academic-refined .academic-dean-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.academic-refined .academic-information-spread{grid-template-columns:minmax(0,1fr) minmax(0,.72fr)}}
 @media(max-width:767px){.academic-refined .academic-dean-grid,.academic-refined .academic-dean-spread.has-letter,.academic-refined .academic-catalogue-department,.academic-refined .academic-information-spread,.academic-refined .academic-calendar-workspace{grid-template-columns:minmax(0,1fr)}.academic-refined .academic-dean-spread.has-letter{justify-items:center}.academic-refined .academic-dean-letter{padding:1rem 0 0;border-left:0;border-top:1px solid var(--line);width:100%}.academic-refined .academic-calendar-term .atlas-calendar-events article{grid-template-columns:minmax(0,1fr);gap:.3rem}}
+
+/* Dean directory: a faculty-first editorial composition, independent of the
+   department leadership cards. Contact actions remain native links for Livewire. */
+[data-academic-page="deans"] .academic-title-inner{padding-block:clamp(1.4rem,2.5vw,2.6rem)}
+[data-academic-page="deans"] .academic-title-copy{border:0;padding:0}
+[data-academic-page="deans"] .academic-title-copy .institution-eyebrow{display:inline-flex;align-items:center;gap:.5rem}
+[data-academic-page="deans"] .academic-deans-section{max-width:1360px;margin-inline:auto;padding-block:clamp(1.5rem,2.8vw,2.75rem)}
+[data-academic-page="deans"] .academic-dean-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;padding-bottom:1rem;margin-bottom:1.35rem;border-bottom:1px solid var(--line)}
+[data-academic-page="deans"] .academic-dean-toolbar>p{font-size:.83rem;font-weight:650;color:var(--muted);margin:0}
+[data-academic-page="deans"] .academic-dean-search{display:flex;align-items:center;gap:.6rem;width:min(100%,285px);border:1px solid var(--line);border-radius:5px;padding:0 .75rem;color:var(--accent);background:var(--paper)}
+[data-academic-page="deans"] .academic-dean-search input{width:100%;min-width:0;height:44px;font:inherit;font-size:.84rem;color:var(--ink);background:transparent;border:0;outline:none}
+[data-academic-page="deans"] .academic-dean-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+[data-academic-page="deans"] .academic-dean-search button{display:grid;place-items:center;flex:none;width:30px;height:44px}
+[data-academic-page="deans"] .academic-dean-grid{max-width:none;gap:clamp(12px,1.6vw,24px)}
+[data-academic-page="deans"] .dean-editorial-card{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 12px #241d2b06;overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease}
+[data-academic-page="deans"] .dean-editorial-card:hover{border-color:var(--accent);box-shadow:0 6px 24px #241d2b0c}
+[data-academic-page="deans"] .dean-editorial-header{padding:1.2rem 1.15rem .9rem;border-top:3px solid var(--accent);background:var(--soft)}
+[data-academic-page="deans"] .dean-editorial-header>p{margin:0 0 .55rem;font-size:.68rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.atlas-interior [data-academic-page="deans"] .dean-editorial-header h2{font-size:clamp(1.16rem,1.6vw,1.45rem);font-weight:780;line-height:1.3;letter-spacing:-.035em;margin:0;color:var(--ink);overflow-wrap:anywhere}
+[data-academic-page="deans"] .dean-editorial-portrait{display:grid;place-items:center;padding:1.3rem 1rem .25rem}
+[data-academic-page="deans"] .dean-editorial-portrait img{display:block;width:142px;max-width:100%;aspect-ratio:4/5;object-fit:contain;background:var(--soft);border:1px solid var(--line);border-radius:3px;padding:3px}
+[data-academic-page="deans"] .dean-editorial-identity{padding:1.3rem 1.15rem;flex:1;min-width:0}
+[data-academic-page="deans"] .dean-editorial-identity h3{font-size:clamp(1.15rem,1.55vw,1.4rem);font-weight:770;letter-spacing:-.035em;line-height:1.35;margin:0 0 .5rem;overflow-wrap:anywhere}
+[data-academic-page="deans"] .dean-editorial-identity>p{font-size:.84rem;color:var(--muted);line-height:1.55;margin:0}
+[data-academic-page="deans"] .dean-editorial-identity blockquote{margin:.9rem 0 0;padding-left:.75rem;border-left:2px solid var(--line);font-size:.84rem;line-height:1.65;color:var(--muted)}
+[data-academic-page="deans"] .dean-editorial-footer{border-top:1px solid var(--line);padding:.35rem 1.15rem .5rem}
+[data-academic-page="deans"] .dean-editorial-actions{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+[data-academic-page="deans"] .dean-editorial-profile{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.85rem;font-weight:750;color:var(--accent)}
+[data-academic-page="deans"] .dean-editorial-contact{display:flex;gap:.15rem;align-items:center;flex:none}
+[data-academic-page="deans"] .dean-editorial-contact a{width:40px;height:44px;display:grid;place-items:center;border-radius:4px;color:var(--muted)}
+[data-academic-page="deans"] .dean-editorial-contact a:hover{background:var(--soft);color:var(--accent)}
+[data-academic-page="deans"] .dean-editorial-faculty-link{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:44px;border-top:1px solid var(--line);font-size:.8rem;font-weight:650;color:var(--ink)}
+[data-academic-page="deans"] .dean-editorial-footer a:hover:not(.dean-editorial-contact a){text-decoration:underline;text-underline-offset:3px}
+[data-academic-page="deans"] .dean-editorial-footer a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:767px){[data-academic-page="deans"] .academic-dean-grid{grid-template-columns:minmax(0,1fr)}[data-academic-page="deans"] .dean-editorial-header,[data-academic-page="deans"] .dean-editorial-identity{padding-inline:1rem}[data-academic-page="deans"] .dean-editorial-contact a{width:44px}}
+@media(prefers-reduced-motion:reduce){[data-academic-page="deans"] .dean-editorial-card{transition:none}}

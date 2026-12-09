@@ -26,7 +26,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      if(path==='/faculty/deans'||path==='/academic-information'||path==='/academic-calendar'||path.startsWith('/academics/')){
        assert.equal(await page.locator('[data-academic-design="refined"]').count(),1,'Marked academic page not upgraded');
      }
-     if(path==='/faculty/deans')assert.equal(await page.locator('.academic-directory .academic-leader').count(),0,'Legacy dean cards remain');
+     if(path==='/faculty/deans'){
+       assert.equal(await page.locator('.atlas-archive-filter').count(),0,'Oversized dean search panel remains');
+       assert.equal(await page.getByRole('searchbox',{name:'Search deans by name'}).count(),1,'Compact dean search missing');
+       const cards=page.locator('.dean-editorial-card');
+       if(await cards.count()){
+         assert.equal(await cards.locator('.dean-editorial-profile').count(),await cards.count(),'Missing dean profile links');
+         assert.equal(await cards.locator('.dean-editorial-header h2').count(),await cards.count(),'Missing faculty identity');
+       }
+     }
      if(path.startsWith('/academics/'))assert.equal(await page.locator('#departments.academic-faculty-catalogue').count(),1,'Faculty catalogue missing');
      if(path==='/academic-calendar'&&await page.locator('[data-calendar-term]').count()){
        const search=page.getByRole('searchbox',{name:'Search academic events'});
