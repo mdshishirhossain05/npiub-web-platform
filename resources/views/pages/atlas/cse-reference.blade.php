@@ -132,7 +132,7 @@
             <h3 class="cse-group-title">Faculty members</h3>
             <div class="cse-directory" data-dept-directory>
                 @if($facultyMembers->count()>4)<div data-dept-search></div>@endif
-                <div class="cse-people-grid">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member"/>@endforeach</div>
+                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card"/>@endforeach</div>
             </div>
         </section>
         @endif
