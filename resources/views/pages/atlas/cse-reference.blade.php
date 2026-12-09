@@ -148,30 +148,41 @@
     @endif
 
     @if($facilities->isNotEmpty())
-    <section class="cse-chapter cse-resource-spread" id="department-facilities">
-        <div><h2>Facilities &amp; labs</h2></div>
-        <div class="dept-accordion cse-resource-accordion" data-dept-accordion>
-            @foreach($facilities as $item)<section data-panel-title="{{ $item['title'] }}"><h3>{{ $item['title'] }}</h3><div data-panel-body class="atlas-rich">{!! $item['description']??'' !!}</div></section>@endforeach
+    <section class="cse-chapter cse-facilities-section" id="department-facilities" aria-labelledby="cse-facilities-title">
+        <div class="cse-facilities-heading">
+            <h2 id="cse-facilities-title">Facilities &amp; labs</h2>
+            <span>{{ $facilities->count() }} {{ \Illuminate\Support\Str::plural('facility', $facilities->count()) }}</span>
+        </div>
+        <div id="cse-facilities-mount" class="cse-facility-fallback">
+            @foreach($facilities as $item)
+                <section data-facility-title="{{ $item['title'] }}" class="cse-facility-record">
+                    <h3>{{ $item['title'] }}</h3>
+                    <div data-facility-body class="atlas-rich">{!! $item['description']??'' !!}</div>
+                </section>
+            @endforeach
         </div>
     </section>
     @endif
 
-    @if($notices->isNotEmpty()||$research->isNotEmpty())
-    <div class="cse-chapter cse-updates {{ $notices->isNotEmpty()&&$research->isNotEmpty() ? 'cse-updates-duet' : '' }}">
-        @if($notices->isNotEmpty())
-        <section id="department-notices">
-            <div class="cse-heading-line"><h2>Notices</h2><a class="text-link" href="/notices">All notices ↗</a></div>
-            <div class="cse-notice-list">@foreach($notices as $notice)
-                <a href="{{ url('/notices/'.$notice->slug) }}"><time>{{ $notice->notice_date?->format('d M Y') }}</time><span>@if($notice->isPinned())<small>Important</small>@endif<strong>{{ $notice->title }}</strong></span><span aria-hidden="true">↗</span></a>
-            @endforeach</div>
-        </section>
-        @endif
-        @if($research->isNotEmpty())
-        <section id="department-research">
-            <div class="cse-heading-line"><h2>Research &amp; publications</h2><a class="text-link" href="/research">All research ↗</a></div>
-            <div class="cse-publication-list">@foreach($research as $item)<article><time>{{ $item->published_at?->format('d M Y') }}</time><h3><a href="{{ url('/research/'.$item->slug) }}">{{ $item->title }} <span aria-hidden="true">↗</span></a></h3>@if(filled($item->excerpt))<p>{{ $item->excerpt }}</p>@endif</article>@endforeach</div>
-        </section>
-        @endif
+    @if($notices->isNotEmpty())
+    <section class="cse-chapter" id="department-notices">
+        <div class="cse-heading-line"><h2>Notices</h2><a class="text-link" href="/notices">All notices ↗</a></div>
+        <div class="cse-notice-list">@foreach($notices as $notice)
+            <a href="{{ url('/notices/'.$notice->slug) }}"><time>{{ $notice->notice_date?->format('d M Y') }}</time><span>@if($notice->isPinned())<small>Important</small>@endif<strong>{{ $notice->title }}</strong></span><span aria-hidden="true">↗</span></a>
+        @endforeach</div>
+    </section>
+    @endif
+
+    @if($research->isNotEmpty())
+    <div id="department-research" class="dept-home-components dept-research-showcase">
+        <div id="dept-research-mount">
+            <section class="atlas-pad atlas-research"><div class="section-top"><div><span class="small-tag">RESEARCH &amp; INNOVATION</span><h2>Research &amp; publications<span class="period">.</span></h2></div><a class="text-link" href="/research">Explore research <span aria-hidden="true">↗</span></a></div>
+                @foreach($research as $item)
+                    <a class="research-row" href="{{ url('/research/'.$item->slug) }}"><span class="research-date"><small>{{ $item->published_at?->format('d M Y') ?: 'Research' }}</small></span><h3>{{ $item->title }}</h3><p>{{ $item->excerpt }}</p><span aria-hidden="true">↗</span></a>
+                @endforeach
+            </section>
+        </div>
+        <script type="application/json" id="dept-research-data">{!! json_encode($research->map(fn($item)=>['title'=>$item->title,'url'=>url('/research/'.$item->slug),'date'=>$item->published_at?->format('d M Y'),'excerpt'=>$item->excerpt])->values()->all(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
     </div>
     @endif
     @if($alumni->isNotEmpty())

@@ -35,6 +35,19 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
     if(['/tuition-fees','/financial-aid'].includes(path)){const links=await page.locator('.atlas-fee-jump a').count();const sheets=await page.locator('.atlas-fee-sheet[id]').count();assert.equal(links,sheets,'Fee navigation parity');}
     if(path==='/academic-calendar')assert.equal(await page.locator('.atlas-calendar-events article').count(),await page.locator('.atlas-calendar-date').count(),'Calendar event parity');
     if(path==='/departments/cse'){
+      const facilities=page.locator('#department-facilities');
+      if(await facilities.count()){
+        const tabs=facilities.getByRole('tab');
+        await tabs.first().waitFor({timeout:10000});
+        assert.equal(await tabs.first().getAttribute('aria-selected'),'true','Facilities initial selection');
+        if(await tabs.count()>1){
+          await tabs.nth(1).click();
+          assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true','Facility tab selection');
+          assert.equal(await facilities.getByRole('tabpanel').count(),1,'One visible facility detail');
+        }
+      }
+      const research=page.locator('#department-research .atlas-research');
+      if(await research.count())assert.ok(await research.locator('.research-row').count(),'Department research must use the homepage publication rows');
       const cards=page.locator('.cse-faculty-cards .cse-person-card');
       for(const id of ['department-head','department-dean'])if(await page.locator('#'+id).count())assert.equal(await page.locator('#'+id+' .cse-leader-profile-card').count(),1,'Leadership profile card missing: '+id);
       if(await cards.count()){

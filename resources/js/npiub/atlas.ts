@@ -86,3 +86,15 @@ if(cseContacts.length)import('./atlas/AtlasCseContactMenu.vue').then(({default:C
   if(links.length)createApp(ContactMenu,{links,name:host.dataset.personName||''}).mount(host)
  }
 })
+
+// Share the homepage publication component; the department supplies only its own records.
+const deptResearch=document.getElementById('dept-research-mount')
+const deptResearchData=document.getElementById('dept-research-data')?.textContent
+if(deptResearch&&deptResearchData)import('./atlas/AtlasResearchShowcase.vue').then(({default:ResearchShowcase})=>createApp(ResearchShowcase,{items:JSON.parse(deptResearchData),title:'Research & publications'}).mount(deptResearch))
+
+// CMS-backed facilities: preserve the complete server-rendered content without JavaScript.
+const facilitiesHost=document.getElementById('cse-facilities-mount')
+if(facilitiesHost){
+ const facilities=Array.from(facilitiesHost.querySelectorAll<HTMLElement>('[data-facility-title]')).map(el=>({title:el.dataset.facilityTitle||'',html:el.querySelector('[data-facility-body]')?.innerHTML||''}))
+ if(facilities.length)import('./atlas/AtlasCseFacilities.vue').then(({default:Facilities})=>createApp(Facilities,{facilities}).mount(facilitiesHost))
+}

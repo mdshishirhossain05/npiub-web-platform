@@ -380,14 +380,14 @@
 .atlas-home .leaders-grid h3{font-size:clamp(1.15rem,1.65vw,1.7rem);line-height:1.3;letter-spacing:-.03em;margin:.5rem 0}
 .atlas-home .leaders-grid .small-tag{color:var(--accent);letter-spacing:.08em;line-height:1.5}
 .atlas-home .portrait-fallback{object-fit:contain!important;padding:18%;background:var(--soft)}
-.atlas-home .atlas-research{background:#352448}
-.atlas-home .atlas-research .section-top .small-tag{color:#e7def7}
-.atlas-home .atlas-research .section-top h2 .period{color:#f3d5c9}
-.atlas-home .research-row{grid-template-columns:minmax(90px,.24fr) minmax(0,1.15fr) minmax(0,1fr) auto;gap:1.2rem;padding:1.2rem 0}
-.atlas-home .research-row h3{font-size:clamp(1.12rem,1.6vw,1.6rem);line-height:1.35;letter-spacing:-.025em}
-.atlas-home .research-row small{font-size:.79rem;font-weight:600}
-.atlas-home .research-row:hover h3{color:#e7def7}
-.atlas-home .research-row:last-child{border-bottom:1px solid #ffffff40}
+:is(.atlas-home,.dept-research-showcase) .atlas-research{background:#352448}
+:is(.atlas-home,.dept-research-showcase) .atlas-research .section-top .small-tag{color:#e7def7}
+:is(.atlas-home,.dept-research-showcase) .atlas-research .section-top h2 .period{color:#f3d5c9}
+:is(.atlas-home,.dept-research-showcase) .research-row{grid-template-columns:minmax(90px,.24fr) minmax(0,1.15fr) minmax(0,1fr) auto;gap:1.2rem;padding:1.2rem 0}
+:is(.atlas-home,.dept-research-showcase) .research-row h3{font-size:clamp(1.12rem,1.6vw,1.6rem);line-height:1.35;letter-spacing:-.025em}
+:is(.atlas-home,.dept-research-showcase) .research-row small{font-size:.79rem;font-weight:600}
+:is(.atlas-home,.dept-research-showcase) .research-row:hover h3{color:#e7def7}
+:is(.atlas-home,.dept-research-showcase) .research-row:last-child{border-bottom:1px solid #ffffff40}
 :is(.atlas-home,.dept-home-components) .alumni-grid{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;gap:1rem;padding:0;scroll-snap-type:none}
 :is(.atlas-home,.dept-home-components) .alumni-grid a{background:var(--soft);border:1px solid var(--line)}
 :is(.atlas-home,.dept-home-components) .alumni-grid img{aspect-ratio:4/3}
@@ -460,8 +460,8 @@
 .atlas-home .leaders-grid{grid-template-columns:minmax(0,1fr)}
 .atlas-home .leaders-grid article{grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:.8rem}
 .atlas-home .leaders-grid p{font-size:.84rem}
-.atlas-home .research-row{grid-template-columns:minmax(0,1fr) auto;gap:.55rem}
-.atlas-home .research-row>span,.atlas-home .research-row p{grid-column:1/-1}
+:is(.atlas-home,.dept-research-showcase) .research-row{grid-template-columns:minmax(0,1fr) auto;gap:.55rem}
+:is(.atlas-home,.dept-research-showcase) .research-row>span,:is(.atlas-home,.dept-research-showcase) .research-row p{grid-column:1/-1}
 :is(.atlas-home,.dept-home-components) .alumni-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 :is(.atlas-home,.dept-home-components) .alumni-grid a>div{padding:.75rem}
 :is(.atlas-home,.dept-home-components) .alumni-grid h3{font-size:1rem}
@@ -653,7 +653,7 @@
 /* Explicit intrinsic sizing for the shared homepage flex/grid sections. */
 .atlas-home main,.atlas-home main>section,.atlas-home .gateway-links,.atlas-home .faculty-stack,.atlas-home .faculty-content,.atlas-home .fact-grid>div,.atlas-home .credential-band>div,.atlas-home .update-copy,.atlas-home .leaders-grid article>div,.atlas-home .footer-top>div{min-width:0;max-width:100%}
 .atlas-home .fact-grid>div{overflow-wrap:anywhere}
-.atlas-home .credential-band>div,.atlas-home .research-row h3,.atlas-home .research-row p,.atlas-home .identity-copy,.atlas-home .leaders-grid h3,.atlas-home .leaders-grid p{overflow-wrap:anywhere}
+.atlas-home .credential-band>div,:is(.atlas-home,.dept-research-showcase) .research-row h3,:is(.atlas-home,.dept-research-showcase) .research-row p,.atlas-home .identity-copy,.atlas-home .leaders-grid h3,.atlas-home .leaders-grid p{overflow-wrap:anywhere}
 .atlas-home .update-tabs button{min-width:0}
 
 /* Correct intrinsic aspect-ratio transfer on the Welcome photograph at small widths.
@@ -1866,3 +1866,38 @@
 @media(max-width:767px){.cse-reference .cse-head-section .cse-leadership-editorial.cse-leadership-with-message{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cse-reference .cse-faculty-cards .cse-academic-identity{transition:none}.cse-reference .cse-faculty-cards .cse-academic-identity:hover{transform:none}}
 .cse-reference .cse-contact-tooltip{z-index:50;background:var(--ink);color:var(--paper);padding:.35rem .6rem;border-radius:4px;font-size:.72rem;box-shadow:0 4px 12px #241d2b1a}
+
+/* Department publication section uses the same row styles and heading scale as home. */
+.cse-reference .dept-research-showcase .atlas-pad{padding:var(--home-space) 4vw}
+.cse-reference .dept-research-showcase .section-top{align-items:flex-end;margin-bottom:clamp(1.25rem,2.2vw,2.25rem);gap:1rem}
+.cse-reference .dept-research-showcase .section-top h2{font-size:var(--home-heading);font-weight:750;letter-spacing:-.05em;line-height:1.1;margin:.45rem 0 0;max-width:26ch}
+.cse-reference .dept-research-showcase .section-top .small-tag{letter-spacing:.13em;color:#e7def7}
+.cse-reference .dept-research-showcase .section-top>.text-link{flex-shrink:0}
+.cse-reference .dept-research-showcase .section-top>div{min-width:0}
+/* Facility explorer: a readable architectural index + detail, rather than accordion cards. */
+.cse-reference .cse-facilities-section{background:var(--paper)}
+.cse-reference .cse-facilities-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.cse-reference .cse-facilities-heading h2{margin:0}
+.cse-reference .cse-facilities-heading>span{color:var(--muted);font-size:.82rem;font-weight:650}
+.cse-reference .cse-facility-explorer{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);min-width:0;gap:0;border:1px solid var(--line);border-radius:8px;overflow:clip}
+.cse-reference .cse-facility-index{display:flex;flex-direction:column;background:var(--soft);padding:.65rem;gap:.3rem;min-width:0}
+.cse-reference .cse-facility-option{display:grid;grid-template-columns:2.1rem minmax(0,1fr) 18px;align-items:center;gap:.65rem;text-align:left;padding:.95rem .8rem;min-height:64px;color:var(--muted);border:1px solid transparent;border-radius:4px;transition:background .18s ease,color .18s ease}
+.cse-reference .cse-facility-index-number{font-size:.74rem;font-weight:750;font-variant-numeric:tabular-nums}
+.cse-reference .cse-facility-option-title{font-size:.92rem;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.cse-reference .cse-facility-option[data-state=active]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cse-reference .cse-facility-option:hover:not([data-state=active]){background:var(--paper);color:var(--ink)}
+.cse-reference .cse-facility-option:focus-visible{outline-offset:-3px}
+.cse-reference .cse-facility-detail{min-width:0;padding:clamp(1.3rem,3.1vw,3rem);background:var(--paper);border-inline-start:1px solid var(--line)}
+.cse-reference .cse-facility-detail[data-state=inactive]{display:none}
+.cse-reference .cse-facility-detail-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.3rem}
+.cse-reference .cse-facility-symbol{display:grid;place-items:center;width:54px;height:54px;background:var(--soft);color:var(--accent);border:1px solid var(--line);border-radius:5px}
+.cse-reference .cse-facility-position{color:var(--muted);font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.cse-reference .cse-facility-detail h3{font-size:clamp(1.35rem,2.2vw,2rem);line-height:1.25;letter-spacing:-.035em;font-weight:750;margin:0 0 1rem;overflow-wrap:anywhere}
+.cse-reference .cse-facility-reading{font-size:.95rem;line-height:1.75;color:var(--muted);overflow-wrap:anywhere}
+.cse-reference .cse-facility-reading img{max-width:100%;height:auto}
+.cse-reference .cse-facility-reading table{display:block;max-width:100%;overflow-x:auto}
+.cse-reference .cse-facility-next{display:flex;align-items:center;gap:.65rem;min-height:44px;margin-top:1.5rem;padding:.5rem 0;border-bottom:1px solid var(--line);color:var(--accent);font-size:.84rem;font-weight:750}
+.cse-reference .cse-facility-record{border-top:1px solid var(--line);padding:1rem 0}
+.cse-reference .cse-facility-record h3{font-weight:750;margin:0 0 .6rem}
+@media(max-width:767px){.cse-reference .dept-research-showcase .section-top{align-items:flex-start;gap:.65rem}.cse-reference .cse-facility-explorer{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-facility-detail{border-inline-start:0;border-top:1px solid var(--line)}.cse-reference .cse-facility-option{min-height:48px;padding:.65rem}.cse-reference .cse-facility-index{max-height:18rem;overflow-y:auto}}
+@media(prefers-reduced-motion:reduce){.cse-reference .cse-facility-option{transition:none}}
