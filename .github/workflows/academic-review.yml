@@ -1,0 +1,68 @@
+name: Academic responsive consistency review
+on:
+  push:
+    branches: ['redesign/campus-atlas']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: academic-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.ref == 'refs/heads/redesign/campus-atlas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      APP_ENV: local
+      ATLAS_EXPERIENCE: 'true'
+      APP_URL: http://127.0.0.1:8173
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck && npm run build
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Seed demo records in disposable database
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force
+          php artisan db:seed --class=ReviewDepartmentSeeder --force
+          php artisan db:seed --force
+          php artisan db:seed --class=ShowcaseContentSeeder --force
+          php artisan storage:link
+      - name: Academic browser review
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui-tools" --no-audit --ignore-scripts playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/ui-tools/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          php artisan serve --host=127.0.0.1 --port=8173 > "$RUNNER_TEMP/studio-web.log" 2>&1 &
+          for i in {1..30}; do curl -fsS "$APP_URL/campus-design" -o /dev/null && break; sleep 1; done
+          curl -fsS "$APP_URL/campus-design" -o /dev/null
+          node tests/Browser/atlas-academic-review.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: academic-design-preview
+          path: |
+            design-review/academics/
+            ${{ runner.temp }}/studio-web.log
+            storage/logs/laravel.log
+          retention-days: 7

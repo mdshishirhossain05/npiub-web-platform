@@ -1,0 +1,38 @@
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict'),fs=require('node:fs/promises');
+(async()=>{
+ const base=process.env.APP_URL;assert.equal(base,'http://127.0.0.1:8173');
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox']});
+ const results=[],failures=[];
+ await fs.mkdir('design-review/academics',{recursive:true});
+ try{
+  const ctx=await browser.newContext({reducedMotion:'reduce'});
+  await ctx.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+  const page=await ctx.newPage();
+  await page.goto(base+'/academics');
+  const links=await page.locator('main a[href]').evaluateAll(nodes=>[...new Set(nodes.map(n=>new URL(n.href).pathname).filter(p=>/^\/(academics|departments|programmes)\//.test(p)))]);
+  const paths=[...new Set(['/academics','/academic-information','/faculty/deans','/academic-calendar',...links])];
+  for(const width of [320,390,768,1440]){
+   await page.setViewportSize({width,height:900});
+   for(const path of paths){
+    try{
+     const response=await page.goto(base+path);assert.ok(response?.ok(),'HTTP '+response?.status());
+     await page.locator('.academic-suite').waitFor();
+     await page.evaluate(()=>document.fonts.ready);
+     const data=await page.evaluate(()=>{const h=document.querySelector('main h1'),style=getComputedStyle(h);return {h1:document.querySelectorAll('main h1').length,size:parseFloat(style.fontSize),font:style.fontFamily,overflow:document.documentElement.scrollWidth-innerWidth,offenders:[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().width&&e.getBoundingClientRect().right>innerWidth+2).slice(0,10).map(e=>String(e.className))}});
+     results.push({path,width,...data});
+     if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
+     assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
+     assert.ok(data.size<=44.1&&data.size>=23.9,'Title size '+data.size);
+     assert.ok(data.overflow<=2,'Overflow '+JSON.stringify(data.offenders));
+    }catch(e){failures.push({path,width,error:String(e)})}
+   }
+  }
+  await page.goto(base+'/academics');
+  const query=page.getByRole('searchbox',{name:'Programme or subject'});
+  await query.fill('no-matching-programme-xyz');
+  await page.getByRole('button',{name:'Find programmes'}).click();
+  await page.getByRole('heading',{name:'0 matching programmes'}).waitFor();
+  assert.deepEqual(failures,[]);
+ }finally{await fs.writeFile('design-review/academics/results.json',JSON.stringify({results,failures},null,2));await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
