@@ -23,6 +23,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      results.push({path,width,...data});
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
      assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
+     if(path==='/faculty/deans'||path==='/academic-information'||path==='/academic-calendar'||path.startsWith('/academics/')){
+       assert.equal(await page.locator('[data-academic-design="refined"]').count(),1,'Marked academic page not upgraded');
+     }
+     if(path==='/faculty/deans')assert.equal(await page.locator('.academic-directory .academic-leader').count(),0,'Legacy dean cards remain');
+     if(path.startsWith('/academics/'))assert.equal(await page.locator('#departments.academic-faculty-catalogue').count(),1,'Faculty catalogue missing');
+     if(path==='/academic-calendar'&&await page.locator('[data-calendar-term]').count()){
+       const search=page.getByRole('searchbox',{name:'Search academic events'});
+       await search.waitFor();
+       await search.fill('___no_academic_event___');
+       await page.getByText('No matching academic events.',{exact:true}).waitFor();
+       await search.fill('');
+     }
      if(path.startsWith('/departments/')){
        assert.equal(await page.locator('[data-reference="cse"][data-department-layout="shared"]').count(),1,'All departments use the approved reference layout');
        assert.equal(await page.locator('[data-department-layout="shared"]').getAttribute('data-department'),path.split('/').pop(),'Department identity mismatch');

@@ -98,3 +98,12 @@ if(facilitiesHost){
  const facilities=Array.from(facilitiesHost.querySelectorAll<HTMLElement>('[data-facility-title]')).map(el=>({title:el.dataset.facilityTitle||'',html:el.querySelector('[data-facility-body]')?.innerHTML||''}))
  if(facilities.length)import('./atlas/AtlasCseFacilities.vue').then(({default:Facilities})=>createApp(Facilities,{facilities}).mount(facilitiesHost))
 }
+
+// Academic calendar: progressively enhance the existing CMS event register.
+const calendarControls=document.getElementById('academic-calendar-controls')
+if(calendarControls){
+ const terms=Array.from(document.querySelectorAll<HTMLElement>('[data-calendar-term]')).map(el=>({id:el.id,label:el.querySelector('h2')?.textContent||'',element:el,events:Array.from(el.querySelectorAll<HTMLElement>('[data-calendar-event]'))}))
+ if(terms.length)import('./atlas/AtlasAcademicCalendarControls.vue').then(({default:Controls})=>createApp(Controls,{terms}).mount(calendarControls))
+ // A term anchor always reveals its destination, even after filtering.
+ for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-academic-term-link]'))link.addEventListener('click',()=>calendarControls.querySelector<HTMLButtonElement>('.academic-calendar-reset')?.click())
+}
