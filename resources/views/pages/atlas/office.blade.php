@@ -29,45 +29,44 @@
 @endphp
 <div class="institution-review institution-office" data-office-page="{{ $page->slug }}">
     <div class="institution-path"><nav aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>@unless($isIndex)<a href="/offices">Offices</a><span aria-hidden="true">/</span>@endunless<span aria-current="page">{{ $page->title }}</span></nav></div>
-    <header class="office-mast">
-        <div><span class="institution-eyebrow"><i></i>{{ $label }}</span><h1>{{ $page->title }}</h1>@if(filled($page->excerpt))<p>{{ $page->excerpt }}</p>@endif</div>
-        @unless($isIndex)<a class="office-mast-index" href="/offices">All offices <span aria-hidden="true">↗</span></a>@endunless
+    <header class="office-mast {{ !$holder ? 'office-mast-solo' : '' }}">
+        <div class="office-mast-copy">
+            <span class="institution-eyebrow"><i></i>{{ $label }}</span>
+            <h1>{{ $page->title }}</h1>
+            @if(filled($page->excerpt))<p>{{ $page->excerpt }}</p>@endif
+            <div class="office-mast-actions"><div id="office-finder-mount"><a class="office-finder-trigger" href="/offices">Find an office ↗</a></div>@unless($isIndex)<a href="/offices">Office directory <span aria-hidden="true">↗</span></a>@endunless</div>
+        </div>
+        @if($holder)
+            @php $photo = \App\Support\Picture::from($holder,'photo'); @endphp
+            <article id="office-leadership" class="office-lead {{ !$photo ? 'office-lead-no-photo' : '' }}" aria-label="Office head">
+                @if($photo)<a class="board-member-photo office-lead-portrait" href="{{ $holder->profileUrl() }}" aria-label="{{ $holder->name }}"><img src="{{ $photo }}" alt="" decoding="async" fetchpriority="high"></a>@endif
+                <div class="office-lead-copy"><span class="institution-eyebrow"><i></i>{{ $holder->position ?: 'Office head' }}</span><h2><a href="{{ $holder->profileUrl() }}">{{ $holder->name }}</a></h2>@if($holder->designation && $holder->designation !== $holder->position)<p>{{ $holder->designation }}</p>@endif
+                    @include('pages.atlas.partials.office-contact',['member'=>$holder])
+                    <a class="text-link" href="{{ $holder->profileUrl() }}">View profile ↗</a>
+                </div>
+            </article>
+        @endif
     </header>
     @if($isIndex)
         @if(filled($body))<section class="office-index-intro institution-prose atlas-rich">{!! $body !!}</section>@endif
         <section class="office-index" aria-label="University offices">
             @foreach(['University leadership' => $officeLinks->whereIn('slug',$executiveSlugs), 'University services' => $officeLinks->whereNotIn('slug',$executiveSlugs)] as $groupTitle => $items)
-                @if($items->isNotEmpty())<div class="office-index-group"><h2>{{ $groupTitle }}</h2><div class="institution-index">@foreach($items as $item)<a href="{{ url('/'.$item->slug) }}"><span class="institution-index-id">{{ str_pad((string)$loop->iteration,2,'0',STR_PAD_LEFT) }}</span><span><strong>{{ $item->title }}</strong>@if($item->excerpt)<small>{{ $item->excerpt }}</small>@endif</span><span class="institution-index-arrow" aria-hidden="true">↗</span></a>@endforeach</div></div>@endif
+                @if($items->isNotEmpty())<div class="office-index-group"><h2>{{ $groupTitle }}</h2><div class="institution-index">@foreach($items as $item)<a data-office-option data-office-title="{{ $item->title }}" href="{{ url('/'.$item->slug) }}"><span class="institution-index-id">{{ str_pad((string)$loop->iteration,2,'0',STR_PAD_LEFT) }}</span><span><strong>{{ $item->title }}</strong>@if($item->excerpt)<small>{{ $item->excerpt }}</small>@endif</span><span class="institution-index-arrow" aria-hidden="true">↗</span></a>@endforeach</div></div>@endif
             @endforeach
         </section>
     @else
         <nav class="office-jump" aria-label="On this page">
         @if(filled($body))<a href="#office-overview">Overview <span aria-hidden="true">↓</span></a>@endif
-        @if($holder)<a href="#office-leadership">Office head <span aria-hidden="true">↓</span></a>@endif
         @if($holder && filled($message))<a href="#office-message">Message <span aria-hidden="true">↓</span></a>@endif
         @if($staff->isNotEmpty())<a href="#office-team">Officers &amp; staff <span aria-hidden="true">↓</span></a>@endif
         <a href="#office-assistance">Contact &amp; assistance <span aria-hidden="true">↓</span></a>
     </nav>
         <div class="office-workspace"><div class="office-main">
-                <div class="office-feature {{ $executiveOffice ? 'office-executive' : '' }} {{ !$holder || blank($body) ? 'office-single' : '' }}">
-                @if(filled($body))<section class="office-section office-body" id="office-overview"><div class="office-section-label">Overview</div><h2>About the office</h2><div class="institution-prose atlas-rich">{!! $body !!}</div></section>@endif
-                @if($holder)
-                    <section class="office-section office-lead-section" id="office-leadership">
-                        <h2>Office head</h2>
-                        @php $photo = \App\Support\Picture::from($holder,'photo'); @endphp
-                        <article class="office-lead">
-                            <a class="board-member-photo office-lead-portrait" href="{{ $holder->profileUrl() }}" aria-label="{{ $holder->name }}">@if($photo)<img src="{{ $photo }}" alt="" decoding="async">@else<span aria-hidden="true">{{ \App\Support\Initials::of($holder->name) }}</span>@endif</a>
-                            <div class="office-lead-copy"><span class="institution-eyebrow"><i></i>{{ $holder->position }}</span><h3><a href="{{ $holder->profileUrl() }}">{{ $holder->name }}</a></h3>@if($holder->designation && $holder->designation !== $holder->position)<p>{{ $holder->designation }}</p>@endif
-                                @include('pages.atlas.partials.office-contact',['member'=>$holder])
-                                <a class="text-link" href="{{ $holder->profileUrl() }}">View profile ↗</a>
-                            </div>
-                        </article>
-
-                    </section>
+                @if(filled($body))
+                    <section class="office-section office-reading" id="office-overview"><div class="office-reading-rail"><div class="office-section-label">Overview</div><h2>About the office</h2></div><div class="office-reading-body"><div class="institution-prose atlas-rich">{!! $body !!}</div></div></section>
                 @endif
-                </div>
                 @if($holder && filled($message))
-                    <section class="office-section office-message" id="office-message"><div class="office-message-intro"><div class="office-section-label">Leadership</div><h2>Message from the office head</h2><p>{{ $holder->name }}</p></div><div class="office-message-body"><div class="institution-prose atlas-rich">{!! $message !!}</div>@if($linked?->is_published && $sameAuthor)<a class="text-link" href="{{ url('/'.$linked->slug) }}">Read the original message ↗</a>@endif</div></section>
+                    <section class="office-section office-reading" id="office-message"><div class="office-reading-rail"><div class="office-section-label">Leadership</div><h2>Message from the office head</h2><p>{{ $holder->name }}</p></div><div class="office-reading-body"><div class="institution-prose atlas-rich">{!! $message !!}</div>@if($linked?->is_published && $sameAuthor)<a class="text-link" href="{{ url('/'.$linked->slug) }}">Read the original message ↗</a>@endif</div></section>
                 @endif
                 @if($separateMessage)<section class="office-section"><h2>{{ $linked->title }}</h2><div class="institution-prose atlas-rich">{!! filled($linkedAuthor->home_message) ? $linkedAuthor->home_message : $linked->content !!}</div><a class="text-link" href="{{ url('/'.$linked->slug) }}">{{ $linkedAuthor->name }} · Read message ↗</a></section>@endif
                 @if($staff->isNotEmpty())
@@ -87,8 +86,9 @@
         </div>
         <aside class="office-navigation">
             <details><summary>Explore other university offices <span aria-hidden="true">+</span></summary>
-            <nav aria-label="University offices"><a href="/offices">All offices <span aria-hidden="true">↗</span></a>@foreach($officeLinks->concat(collect([$page]))->sortBy('sort_order') as $item)<a href="{{ url('/'.$item->slug) }}" @if($item->id===$page->id) aria-current="page" @endif>{{ $item->title }} <span aria-hidden="true">↗</span></a>@endforeach</nav></details>
+            <nav aria-label="University offices"><a href="/offices">All offices <span aria-hidden="true">↗</span></a>@foreach($officeLinks->concat(collect([$page]))->sortBy('sort_order') as $item)<a data-office-option data-office-title="{{ $item->title }}" href="{{ url('/'.$item->slug) }}" @if($item->id===$page->id) aria-current="page" @endif>{{ $item->title }} <span aria-hidden="true">↗</span></a>@endforeach</nav></details>
         </aside>
     @endif
+    <div id="office-dialog-root"></div>
 </div>
 </x-atlas.layout>
