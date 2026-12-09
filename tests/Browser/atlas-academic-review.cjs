@@ -23,6 +23,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      results.push({path,width,...data});
      if(width===390||width===1440||data.overflow>2)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-'+width+'.png',fullPage:true,animations:'disabled',timeout:20000});
      assert.equal(data.h1,1);assert.ok(data.font.includes('Manrope'));
+     if(path.startsWith('/departments/')){
+       const hero=page.locator('.department-cinematic-hero');
+       if(await hero.count()){
+         const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect(),img=el.querySelector('img'),title=document.querySelector('.academic-title');return {left:r.left,right:r.right,width:r.width,viewport:innerWidth,height:r.height,minHeight:parseFloat(getComputedStyle(el).minHeight),fit:getComputedStyle(img).objectFit,titleAfter:title.getBoundingClientRect().top>=r.bottom-2,overlay:getComputedStyle(el,'::after').display,loaded:img.complete&&img.naturalWidth>0}});
+         assert.ok(Math.abs(geometry.left)<=2&&Math.abs(geometry.right-geometry.viewport)<=2,'Department hero not full bleed: '+JSON.stringify(geometry));
+         assert.ok(geometry.height>=geometry.minHeight-2&&geometry.fit==='cover'&&geometry.titleAfter&&geometry.overlay==='none','Department hero design contract: '+JSON.stringify(geometry));
+         await hero.locator('img').evaluate(img=>img.decode());
+         if(width===390||width===1440)await page.screenshot({path:'design-review/academics/'+path.slice(1).replaceAll('/','-')+'-hero-'+width+'.png',animations:'disabled'});
+       }
+     }
      assert.ok(data.size<=44.1&&data.size>=23.9,'Title size '+data.size);
      assert.ok(data.overflow<=2,'Overflow '+JSON.stringify(data.offenders));
     }catch(e){failures.push({path,width,error:String(e)})}
