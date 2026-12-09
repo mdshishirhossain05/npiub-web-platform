@@ -1794,3 +1794,34 @@
 @media(max-width:1150px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-faculty-cards .cse-person-card{padding:12px;gap:12px}.cse-reference .cse-person-card .cse-person-photo{flex-basis:72px;width:72px}.cse-reference .cse-filter-toolbar{align-items:flex-start}.cse-reference .cse-filter-controls{width:100%}.cse-reference .cse-filter-toolbar .dept-directory-input{width:100%}.cse-reference .cse-person-card .cse-person-actions a{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.cse-reference .cse-faculty-cards .cse-person-card{transition:none}}
+
+/* Signature academic identity: one institutional card grammar at three scales. */
+.cse-reference .cse-leadership-editorial .cse-leader-profile-card,
+.cse-reference .cse-dean-feature .cse-leadership-editorial .cse-leader-profile-card{display:flex;flex-direction:column;align-items:stretch;justify-items:initial;gap:0;width:min(100%,278px);border:1px solid var(--line);border-radius:5px;background:var(--paper);text-align:left;overflow:hidden}
+.cse-reference .cse-leader-card-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.72rem .9rem;background:var(--ink);color:var(--paper);font-size:.76rem;font-weight:750;line-height:1.35}
+.cse-reference .cse-leader-card-mark{display:block;width:18px;height:5px;border-block:1px solid currentColor;flex:none}
+.cse-reference .cse-leadership-editorial .cse-leader-profile-card figure,.cse-reference .cse-dean-feature .cse-leadership-editorial .cse-leader-profile-card figure{width:116px;max-width:100%;aspect-ratio:4/5;margin:1rem auto .75rem;background:var(--soft);border:1px solid var(--line)}
+.cse-reference .cse-leader-profile-card .cse-leader-details{padding:.25rem 1rem .6rem;text-align:center}
+.cse-reference .cse-leader-profile-card .cse-leader-details h3{font-size:1.13rem;line-height:1.35;letter-spacing:-.02em;margin:.4rem 0}
+.cse-reference .cse-leader-profile-card .cse-leader-designation,.cse-reference .cse-leader-profile-card .cse-leader-role{font-size:.8rem;line-height:1.45}
+.cse-reference .cse-leader-profile-card .cse-leader-profile-link{display:flex;justify-content:space-between;min-height:42px;border-top:1px solid var(--line);margin-top:.7rem;padding:.6rem 0 0;font-size:.8rem}
+.cse-reference .cse-dean-feature .cse-leader-profile-card{margin-inline:auto}
+.cse-reference .cse-head-section .cse-leadership-editorial.cse-leadership-with-message{grid-template-columns:minmax(0,278px) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+.cse-reference .cse-head-section .cse-leader-message{max-width:76ch}
+.cse-reference .cse-faculty-cards{gap:14px}
+.cse-reference .cse-faculty-cards .cse-academic-identity{display:flex;flex-direction:column;gap:0;align-items:stretch;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--paper);overflow:visible}
+.cse-reference .cse-card-main{display:flex;align-items:flex-start;gap:13px;padding:13px;min-width:0;flex:1}
+.cse-reference .cse-academic-identity .cse-person-photo{width:76px;flex:0 0 76px;aspect-ratio:4/5;border:1px solid var(--line);border-radius:2px;padding:2px;background:var(--soft)}
+.cse-reference .cse-academic-identity .cse-person-info h4{font-size:1rem;line-height:1.35;letter-spacing:-.025em}
+.cse-reference .cse-academic-identity .cse-person-designation{color:var(--accent);font-size:.78rem;font-weight:700}
+.cse-reference .cse-academic-identity .cse-person-specialization{font-size:.76rem;color:var(--muted);line-height:1.45}
+.cse-reference .cse-card-footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 .75rem;border-top:1px solid var(--line);background:var(--soft);border-radius:0 0 4px 4px}
+.cse-reference .cse-card-profile-link{display:flex;align-items:center;gap:.5rem;min-height:42px;font-size:.76rem;font-weight:750;color:var(--ink)}
+.cse-reference .cse-card-contact{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.75rem;color:var(--accent)}
+.cse-reference .cse-card-contact-trigger{display:grid;place-items:center;width:40px;height:40px;color:var(--accent);border-radius:3px}
+.cse-reference .cse-card-contact-trigger:hover,.cse-reference .cse-card-contact-trigger[data-state=open]{background:var(--paper)}
+.cse-reference .cse-card-office{padding:.42rem .8rem;background:var(--ink);color:var(--paper);font-size:.72rem;font-weight:750;line-height:1.35;border-radius:4px 4px 0 0}
+.cse-reference .cse-faculty-cards .cse-person-head{border-color:var(--accent)}
+.cse-reference .cse-academic-identity:not(.cse-person-has-photo){border-inline-start:1px solid var(--line)}
+.cse-reference .cse-contact-menu{min-width:155px}
+@media(max-width:767px){.cse-reference .cse-head-section .cse-leadership-editorial.cse-leadership-with-message{grid-template-columns:minmax(0,1fr);gap:1.25rem}.cse-reference .cse-head-section .cse-leader-profile-card{margin-inline:auto}.cse-reference .cse-card-profile-link{min-height:44px}.cse-reference .cse-card-contact-trigger{width:44px;height:44px}}

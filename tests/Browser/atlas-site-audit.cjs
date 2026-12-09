@@ -36,8 +36,15 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
     if(path==='/academic-calendar')assert.equal(await page.locator('.atlas-calendar-events article').count(),await page.locator('.atlas-calendar-date').count(),'Calendar event parity');
     if(path==='/departments/cse'){
       const cards=page.locator('.cse-faculty-cards .cse-person-card');
+      for(const id of ['department-head','department-dean'])if(await page.locator('#'+id).count())assert.equal(await page.locator('#'+id+' .cse-leader-profile-card').count(),1,'Leadership profile card missing: '+id);
       if(await cards.count()){
-        assert.equal(await cards.first().evaluate(el=>getComputedStyle(el).flexDirection),'row','CSE faculty cards must remain compact horizontal cards');
+        assert.equal(await cards.first().locator('.cse-card-main').evaluate(el=>getComputedStyle(el).flexDirection),'row','CSE faculty card body must remain compact');
+        if(await page.locator('#department-head').count()){
+          assert.equal(await cards.first().getAttribute('data-dept-head'),'true','Department Head must be the first faculty card');
+          assert.equal(await cards.locator('[data-dept-head]').count(),0,'Head marker belongs to the card, not its descendants');
+          assert.equal(await page.locator('.cse-faculty-cards [data-dept-head]').count(),1,'Duplicate Head card');
+          assert.equal(await page.locator('#department-head .cse-leader-profile-link').getAttribute('href'),await cards.first().locator('.cse-card-profile-link').getAttribute('href'),'Head identity mismatch');
+        }
         const portraits=cards.locator('.cse-person-photo');
         if(await portraits.count())assert.ok((await portraits.first().boundingBox()).width<=100,'CSE faculty portrait is oversized');
         if(await cards.count()>1){

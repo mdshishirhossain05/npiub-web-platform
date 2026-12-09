@@ -44,7 +44,12 @@
         $showHead = (bool) $head?->is_active;
         // The Dean and Head are separate offices, even when one person holds both.
         $showDeanMessage = $showDean && (bool) $department->show_dean_message;
+        // The Head is also a member of the department's faculty directory.
         $facultyMembers = $faculty->reject(fn($member)=>($showHead && $member->id===$head->id)||($showDean && $member->id===$dean->id))->values();
+        if ($showHead) {
+            $facultyMembers = $facultyMembers->prepend($head);
+        }
+        $facultyMembers = $facultyMembers->unique(fn($member)=>$member->canonical()->getKey())->values();
         $facilities = collect($department->facilities ?? [])->filter(fn($item)=>filled($item['title']??null))->values();
 
         $departmentLinks = collect([
@@ -132,7 +137,7 @@
             <h3 class="cse-group-title">Faculty members</h3>
             <div class="cse-directory" data-dept-directory>
                 @if($facultyMembers->count()>1)<div data-dept-search data-cse-faculty-filter></div>@endif
-                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card"/>@endforeach</div>
+                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card" :is-head="$showHead && $member->id === $head->id"/>@endforeach</div>
             </div>
         </section>
         @endif

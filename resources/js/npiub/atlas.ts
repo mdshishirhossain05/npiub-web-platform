@@ -77,3 +77,12 @@ for(const menu of document.querySelectorAll<HTMLDetailsElement>('.dept-more-nav'
 const cseSectionMenu=document.getElementById('cse-section-menu')
 const cseSectionData=document.getElementById('cse-section-menu-data')?.textContent
 if(cseSectionMenu&&cseSectionData)import('./atlas/AtlasCseSectionMenu.vue').then(({default:Menu})=>createApp(Menu,{items:JSON.parse(cseSectionData)}).mount(cseSectionMenu))
+
+// Contact actions are enhanced only on CSE academic cards; native links remain without JS.
+const cseContacts=Array.from(document.querySelectorAll<HTMLElement>('[data-cse-contact]'))
+if(cseContacts.length)import('./atlas/AtlasCseContactMenu.vue').then(({default:ContactMenu})=>{
+ for(const host of cseContacts){
+  const links=Array.from(host.querySelectorAll<HTMLAnchorElement>('a[href]')).map(a=>({label:a.textContent?.trim()||'',href:a.getAttribute('href')||'',kind:a.dataset.contactKind||'',external:a.target==='_blank'}))
+  if(links.length)createApp(ContactMenu,{links,name:host.dataset.personName||''}).mount(host)
+ }
+})

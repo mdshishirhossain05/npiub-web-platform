@@ -6,13 +6,14 @@
     $messageHeading=$id==='department-dean' ? 'Message from the Dean' : 'Message from the Head';
 @endphp
 <article id="{{ $id }}" aria-labelledby="{{ $id }}-name" class="cse-leadership-entry cse-leadership-editorial {{ $hasMessage?'cse-leadership-with-message':'' }}">
-    <div class="cse-leader-identity {{ $photo?'cse-leader-has-photo':'' }}">
+    <div class="cse-leader-identity cse-leader-profile-card {{ $photo?'cse-leader-has-photo':'' }}">
+        <div class="cse-leader-card-top"><span>{{ $heading }}</span><span class="cse-leader-card-mark" aria-hidden="true"></span></div>
         @if($photo)<figure><img src="{{ $photo }}" alt="{{ $person->name }}" loading="lazy" decoding="async"></figure>@endif
-        <div class="cse-leader-details"><p class="cse-leader-office">{{ $heading }}@if($alsoHead) &amp; Head of the Department @endif</p>
+        <div class="cse-leader-details">@if($alsoHead)<p class="cse-leader-office">Also Head of the Department</p>@endif
             <h3 id="{{ $id }}-name">{{ $person->name }}</h3>
             @if(filled($role))<p class="cse-leader-role">{{ $role }}</p>@endif
             @if(filled($person->designation))<p class="cse-leader-designation">{{ $person->designation }}</p>@endif
-            <a class="text-link" href="{{ $person->profileUrl() }}">View profile <span aria-hidden="true">↗</span></a>
+            <a class="text-link cse-leader-profile-link" href="{{ $person->profileUrl() }}">View profile <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
         </div>
     </div>
     @if($hasMessage)
