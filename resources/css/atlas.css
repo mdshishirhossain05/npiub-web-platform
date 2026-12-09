@@ -1344,3 +1344,30 @@
 .institution-office .office-directory-arrow{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:36px;height:36px;margin-top:auto;align-self:flex-end;color:var(--accent)}
 @media(max-width:1000px){.institution-office .office-dossier-with-head{grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr)}.institution-office .office-team .office-staff,.institution-office .office-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.institution-office .office-lead .office-person-identity{grid-template-columns:1fr}.institution-office .office-lead.office-person-text-only .office-person-identity{grid-template-columns:48px minmax(0,1fr)}}
 @media(max-width:767px){.institution-office .office-topline{flex-wrap:wrap;gap:.4rem;padding-block:.65rem}.institution-office .office-title{align-items:flex-start;flex-direction:column;gap:.8rem}.institution-office .office-dossier-with-head{grid-template-columns:minmax(0,1fr)}.institution-office .office-person-rail{order:-1}.institution-office .office-lead .office-person-identity{grid-template-columns:minmax(75px,.5fr) minmax(0,1fr)}.institution-office .office-team .office-staff,.institution-office .office-directory-grid,.institution-office .office-footer-tools,.institution-office .office-footer-tools .office-navigation nav{grid-template-columns:minmax(0,1fr)}.institution-office .office-tab-trigger{padding:.65rem .5rem;font-size:.8rem}}
+
+/* Office leadership is a primary editorial feature, not a sidebar card.
+   The portrait is contained, preserving the original photograph's proportions. */
+.institution-office .office-leadership-feature{padding:var(--office-gap) var(--office-edge) 0;background:var(--paper)}
+.institution-office .office-leadership-composition{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:clamp(1.25rem,3vw,3rem);padding:clamp(1.4rem,3vw,3rem);background:var(--soft);border:1px solid var(--line);border-top:3px solid var(--accent);color:var(--ink);min-width:0}
+.institution-office .office-leadership-with-photo{grid-template-columns:minmax(160px,.62fr) minmax(0,1.7fr)}
+.institution-office .office-leadership-with-contact{grid-template-columns:minmax(0,1.6fr) minmax(220px,.85fr)}
+.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(160px,.65fr) minmax(0,1.35fr) minmax(205px,.75fr)}
+.institution-office .office-leadership-portrait{margin:0;max-width:260px;width:100%;aspect-ratio:4/5;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);overflow:hidden;align-self:start}
+.institution-office .office-leadership-portrait img{width:100%;height:100%;object-fit:contain;display:block}
+.institution-office .office-leadership-identity{min-width:0}
+.institution-office .office-leadership-identity .institution-eyebrow{color:var(--accent);font-weight:750}
+.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.55rem,2.45vw,2.4rem);line-height:1.23;font-weight:780;letter-spacing:-.035em;overflow-wrap:anywhere;margin:.75rem 0 .55rem}
+.institution-office .office-leadership-role{font-size:clamp(1rem,1.4vw,1.2rem);font-weight:750;color:var(--accent);line-height:1.5;margin:0}
+.institution-office .office-leadership-designation{font-size:.95rem;line-height:1.65;color:var(--muted);max-width:54ch;margin:.4rem 0 0}
+.institution-office .office-leadership-profile{display:inline-flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--accent);font-size:.85rem;font-weight:750;padding:.65rem 1rem;margin-top:1.25rem}
+.institution-office .office-leadership-profile:hover{border-color:var(--accent)}
+.institution-office .office-leadership-contact{min-width:0;align-self:center;border-left:1px solid var(--line);padding-left:clamp(1rem,2vw,2rem)}
+.institution-office .office-leadership-contact h3{font-size:.82rem;font-weight:750;line-height:1.5;margin:0 0 .65rem}
+.institution-office .office-leadership-contact .office-contact{margin:0}
+.institution-office .office-dossier{grid-template-columns:minmax(0,1fr)}
+.institution-office .office-primary-content{width:100%}
+.institution-office .office-tab-list{justify-content:flex-start}
+.institution-office .office-tab-trigger{flex:0 1 auto;min-width:140px}
+.institution-office .office-tab-panel .institution-prose,.institution-office .office-document .institution-prose{max-width:86ch}
+@media(max-width:1000px){.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(130px,.6fr) minmax(0,1.4fr)}.institution-office .office-leadership-with-photo .office-leadership-contact{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:1.2rem 0 0}}
+@media(max-width:767px){.institution-office .office-leadership-composition,.institution-office .office-leadership-with-photo,.institution-office .office-leadership-with-contact,.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(0,1fr);gap:1.15rem}.institution-office .office-leadership-portrait{max-width:190px}.institution-office .office-leadership-contact{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}.institution-office .office-tab-trigger{flex:1;min-width:0}.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.35rem,5.5vw,1.75rem)}}
