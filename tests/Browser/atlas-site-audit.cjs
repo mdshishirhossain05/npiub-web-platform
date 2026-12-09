@@ -39,9 +39,10 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
       for(const id of ['department-head','department-dean'])if(await page.locator('#'+id).count())assert.equal(await page.locator('#'+id+' .cse-leader-profile-card').count(),1,'Leadership profile card missing: '+id);
       if(await cards.count()){
         assert.equal(await cards.first().locator('.cse-card-main').evaluate(el=>getComputedStyle(el).flexDirection),'column','CSE faculty cards must share the vertical leadership card format');
-        assert.equal(await page.locator('.cse-faculty-cards .cse-signature-band').count(),await cards.count(),'Every faculty card needs the signature role band');
+        assert.equal(await page.locator('.cse-faculty-cards .cse-signature-band').count(),0,'Faculty cards must not have heavy role bands');
+        assert.equal(await page.locator('.cse-faculty-cards .cse-person-department').count(),await cards.count(),'Faculty cards must display the department');
         const grid=page.locator('.cse-faculty-cards');
-        for(const [width,columns] of [[1440,4],[1024,3],[768,2],[390,1]]){
+        for(const [width,columns] of [[1920,5],[1440,4],[1024,3],[768,2],[390,1]]){
           await page.setViewportSize({width,height:900});
           assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),columns,'CSE faculty columns at '+width);
         }
@@ -53,7 +54,7 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
           assert.equal(await page.locator('#department-head .cse-leader-profile-link').getAttribute('href'),await cards.first().locator('.cse-card-profile-link').getAttribute('href'),'Head identity mismatch');
         }
         const portraits=cards.locator('.cse-person-photo');
-        if(await portraits.count())assert.ok((await portraits.first().boundingBox()).width<=100,'CSE faculty portrait is oversized');
+        if(await portraits.count())assert.ok((await portraits.first().boundingBox()).width<=110,'CSE faculty portrait is oversized');
         if(await cards.count()>1){
           const field=page.getByRole('searchbox',{name:'Search faculty members'});
           await field.waitFor({timeout:10000});

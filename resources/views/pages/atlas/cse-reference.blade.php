@@ -137,7 +137,7 @@
             <h3 class="cse-group-title">Faculty members</h3>
             <div class="cse-directory" data-dept-directory>
                 @if($facultyMembers->count()>1)<div data-dept-search data-cse-faculty-filter></div>@endif
-                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card" :is-head="$showHead && $member->id === $head->id"/>@endforeach</div>
+                <div class="cse-people-grid cse-faculty-cards">@foreach($facultyMembers as $member)<x-atlas.cse-person :person="$member" variant="card" :department-name="$department->name" :is-head="$showHead && $member->id === $head->id"/>@endforeach</div>
             </div>
         </section>
         @endif
