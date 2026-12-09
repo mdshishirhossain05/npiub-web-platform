@@ -8,12 +8,12 @@
 @endphp
 <article class="cse-person {{ $isCard?'cse-person-card cse-academic-identity':'cse-person-flat' }} {{ $photo?'cse-person-has-photo':'' }} {{ $isHead?'cse-person-head':'' }}" data-dept-person @if($isHead)data-dept-head="true"@endif data-designation="{{ $designation }}" data-search="{{ $person->name.' '.$person->position.' '.$person->designation.' '.$person->specialization.($isHead?' Head of the Department':'') }}">
     @if($isCard)
-        @if($isHead)<div class="cse-card-office">Head of the Department</div>@endif
+        <div class="cse-card-office cse-signature-band"><span>{{ $isHead ? 'Head of the Department' : ($designation ?: 'Faculty member') }}</span><span class="cse-leader-card-mark" aria-hidden="true"></span></div>
         <div class="cse-card-main">
             @if($photo)<a class="cse-person-photo" href="{{ $profile }}" aria-label="View profile: {{ $person->name }}"><img src="{{ $photo }}" alt="{{ $person->name }}" loading="lazy" decoding="async"></a>@endif
             <div class="cse-person-info min-w-0">
                 <h4><a href="{{ $profile }}">{{ $person->name }}</a></h4>
-                @if(filled($designation))<p class="cse-person-designation">{{ $designation }}</p>@endif
+                @if($isHead && filled($designation))<p class="cse-person-designation">{{ $designation }}</p>@endif
                 @if(filled($person->specialization))<p class="cse-person-specialization">{{ $person->specialization }}</p>@endif
             </div>
         </div>

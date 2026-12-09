@@ -7,7 +7,7 @@
 @endphp
 <article id="{{ $id }}" aria-labelledby="{{ $id }}-name" class="cse-leadership-entry cse-leadership-editorial {{ $hasMessage?'cse-leadership-with-message':'' }}">
     <div class="cse-leader-identity cse-leader-profile-card {{ $photo?'cse-leader-has-photo':'' }}">
-        <div class="cse-leader-card-top"><span>{{ $heading }}</span><span class="cse-leader-card-mark" aria-hidden="true"></span></div>
+        <div class="cse-leader-card-top cse-signature-band"><span>{{ $heading }}</span><span class="cse-leader-card-mark" aria-hidden="true"></span></div>
         @if($photo)<figure><img src="{{ $photo }}" alt="{{ $person->name }}" loading="lazy" decoding="async"></figure>@endif
         <div class="cse-leader-details">@if($alsoHead)<p class="cse-leader-office">Also Head of the Department</p>@endif
             <h3 id="{{ $id }}-name">{{ $person->name }}</h3>

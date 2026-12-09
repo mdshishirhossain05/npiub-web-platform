@@ -38,7 +38,14 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
       const cards=page.locator('.cse-faculty-cards .cse-person-card');
       for(const id of ['department-head','department-dean'])if(await page.locator('#'+id).count())assert.equal(await page.locator('#'+id+' .cse-leader-profile-card').count(),1,'Leadership profile card missing: '+id);
       if(await cards.count()){
-        assert.equal(await cards.first().locator('.cse-card-main').evaluate(el=>getComputedStyle(el).flexDirection),'row','CSE faculty card body must remain compact');
+        assert.equal(await cards.first().locator('.cse-card-main').evaluate(el=>getComputedStyle(el).flexDirection),'column','CSE faculty cards must share the vertical leadership card format');
+        assert.equal(await page.locator('.cse-faculty-cards .cse-signature-band').count(),await cards.count(),'Every faculty card needs the signature role band');
+        const grid=page.locator('.cse-faculty-cards');
+        for(const [width,columns] of [[1440,4],[1024,3],[768,2],[390,1]]){
+          await page.setViewportSize({width,height:900});
+          assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),columns,'CSE faculty columns at '+width);
+        }
+        await page.setViewportSize({width:1440,height:900});
         if(await page.locator('#department-head').count()){
           assert.equal(await cards.first().getAttribute('data-dept-head'),'true','Department Head must be the first faculty card');
           assert.equal(await cards.locator('[data-dept-head]').count(),0,'Head marker belongs to the card, not its descendants');
