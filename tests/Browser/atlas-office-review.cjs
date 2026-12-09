@@ -33,6 +33,10 @@ const fs=require('node:fs/promises');
      assert.ok(data.overflow<=2,'Horizontal overflow '+JSON.stringify(data.offenders));
      assert.equal(data.breadcrumbCurrent,1);assert.equal(data.officeCurrent,path==='/offices'?0:1);
      assert.ok(data.headCount<=1);
+     if(data.headCount){
+       const placement=await page.evaluate(()=>{const lead=document.querySelector('.office-leadership-feature'),title=document.querySelector('.office-title'),dossier=document.querySelector('.office-dossier');const a=lead?.getBoundingClientRect(),b=title?.getBoundingClientRect(),c=dossier?.getBoundingClientRect();return {ordered:!!a&&!!b&&!!c&&a.top>=b.bottom-2&&a.bottom<=c.top+2,wide:!!a&&!!c&&a.width>=c.width-2,sidebar:!!document.querySelector('.office-person-rail')}});
+       assert.ok(placement.ordered&&placement.wide&&!placement.sidebar,'Office head must precede content in a full-width feature');
+     }
      if(width===390||width===1440){
        const trigger=page.getByRole('button',{name:'Find an office'});await trigger.waitFor();await trigger.click();
        const dialog=page.getByRole('dialog',{name:'University offices'});await dialog.waitFor();

@@ -55,7 +55,8 @@
             @endforeach
         </section>
     @else
-        <div class="office-dossier {{ $holder ? 'office-dossier-with-head' : '' }}">
+        @if($holder)@include('pages.atlas.partials.office-leadership-feature')@endif
+        <div class="office-dossier">
             <div class="office-primary-content" aria-label="Office information">
                 @if(filled($body) || filled($message) || $separateMessage)
                     <div id="office-reading-tabs">
@@ -71,7 +72,6 @@
                 @endif
                 @if($page->children->isNotEmpty())<section class="office-document"><h2>In this section</h2><div class="institution-index">@foreach($page->children as $item)<a href="{{ url('/'.$item->slug) }}"><span class="institution-index-id">{{ $loop->iteration }}</span><span><strong>{{ $item->title }}</strong><small>{{ $item->excerpt }}</small></span><span class="institution-index-arrow" aria-hidden="true">↗</span></a>@endforeach</div></section>@endif
             </div>
-            @if($holder)<aside class="office-person-rail" aria-label="Office leadership">@include('pages.atlas.partials.office-person-card',['member'=>$holder,'lead'=>true])</aside>@endif
         </div>
         @if($staff->isNotEmpty())
             <section class="office-team" id="office-team"><div class="office-index-heading"><div><span class="institution-eyebrow"><i></i>People</span><h2>Officers &amp; staff</h2></div><span>{{ $staff->count() }} {{ \Illuminate\Support\Str::plural('member',$staff->count()) }}</span></div>
