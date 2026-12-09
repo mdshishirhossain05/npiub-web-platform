@@ -26,6 +26,18 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
      if(path.startsWith('/departments/')){
        assert.equal(await page.locator('[data-reference="cse"]').count(),path==='/departments/cse'?1:0,'CSE-only reference rollout');
        if(path==='/departments/cse'){
+         const intro=page.locator('.cse-intro');assert.equal(await intro.count(),1);
+         assert.equal(await page.locator('#department-overview').count(),1);
+         assert.equal(await page.locator('.cse-introduction').count(),0);
+         if(await page.locator('#cse-section-menu').count()){
+           const trigger=page.getByRole('button',{name:'More sections'});await trigger.waitFor();await trigger.click();
+           const menu=page.getByRole('menu');await menu.waitFor();
+           const targets=await menu.getByRole('menuitem').evaluateAll(items=>items.map(a=>a.getAttribute('href')).filter(h=>!h||!document.getElementById(h.slice(1))));
+           assert.deepEqual(targets,[],'CSE dropdown anchors');
+           await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});
+         }
+         if(width===390||width===1440)await intro.screenshot({path:'design-review/academics/cse-introduction-'+width+'.png',animations:'disabled'});
+
          const broken=await page.locator('.dept-section-navigation a[href^="#"]').evaluateAll(links=>links.map(a=>a.hash).filter(hash=>!document.getElementById(hash.slice(1))));
          assert.deepEqual(broken,[],'CSE section navigation targets');
          assert.equal(await page.locator('.cse-chapters .dept-section:not(#dept-gallery-mount .dept-section)').count(),0,'Generic section reused in CSE');

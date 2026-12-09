@@ -64,3 +64,8 @@ for(const directory of document.querySelectorAll('[data-dept-directory]')){
 }
 // Close the compact department section menu after a jump.
 for(const menu of document.querySelectorAll<HTMLDetailsElement>('.dept-more-nav'))menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.open=false}))
+
+// CSE section navigation; native fallback retains all links without JavaScript.
+const cseSectionMenu=document.getElementById('cse-section-menu')
+const cseSectionData=document.getElementById('cse-section-menu-data')?.textContent
+if(cseSectionMenu&&cseSectionData)import('./atlas/AtlasCseSectionMenu.vue').then(({default:Menu})=>createApp(Menu,{items:JSON.parse(cseSectionData)}).mount(cseSectionMenu))
