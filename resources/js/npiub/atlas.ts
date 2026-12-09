@@ -68,7 +68,7 @@ for(const accordion of document.querySelectorAll<HTMLElement>('[data-dept-accord
 for(const directory of document.querySelectorAll('[data-dept-directory]')){
  const control=directory.querySelector('[data-dept-search]')
  const entries=Array.from(directory.querySelectorAll<HTMLElement>('[data-dept-person]'))
- if(control&&entries.length)import('./atlas/AtlasDepartmentSearch.vue').then(({default:Search})=>createApp(Search,{entries}).mount(control))
+ if(control&&entries.length)import('./atlas/AtlasDepartmentSearch.vue').then(({default:Search})=>createApp(Search,{entries,compact:control.hasAttribute('data-cse-faculty-filter')}).mount(control))
 }
 // Close the compact department section menu after a jump.
 for(const menu of document.querySelectorAll<HTMLDetailsElement>('.dept-more-nav'))menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{menu.open=false}))

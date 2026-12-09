@@ -1759,28 +1759,38 @@
 .cse-reference .cse-dean-feature:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
 @media(max-width:767px){.cse-reference .cse-dean-feature .cse-leadership-entry{gap:1.1rem}.cse-reference .cse-dean-feature .cse-leadership-editorial .cse-leader-identity figure{width:148px}}
 
-/* CSE people: academic portrait cards for faculty; compact directory for staff.
-   Photos are real records only; no decorative placeholder portraits. */
-.cse-reference .cse-faculty-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2vw,1.65rem);border-top:0;align-items:stretch}
-.cse-reference .cse-faculty-cards .cse-person-card{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;padding:0;border:1px solid var(--line);border-radius:2px;background:var(--paper);overflow:hidden}
+/* CSE people: compact portrait-led academic cards, not full-width photo panels. */
+.cse-reference .cse-faculty-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:0;align-items:stretch}
+.cse-reference .cse-faculty-cards .cse-person-card{display:flex;flex-direction:row;align-items:flex-start;gap:12px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:4px;background:var(--paper);transition:border-color .15s ease}
 .cse-reference .cse-faculty-cards .cse-person-card[hidden]{display:none!important}
-.cse-reference .cse-person-card .cse-person-photo{flex:none;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:5/4;background:var(--soft);border-bottom:1px solid var(--line);padding:clamp(.8rem,1.4vw,1.15rem);box-sizing:border-box}
-.cse-reference .cse-person-card .cse-person-photo img{display:block;width:100%;height:100%;max-width:240px;object-fit:contain}
-.cse-reference .cse-person-card .cse-person-info{display:flex;flex-direction:column;flex:1;min-width:0;padding:clamp(.9rem,1.5vw,1.35rem)}
-.cse-reference .cse-person-card .cse-person-info h4{font-size:clamp(1.04rem,1.3vw,1.27rem);font-weight:750;line-height:1.35;letter-spacing:-.02em;margin:0 0 .4rem}
-.cse-reference .cse-person-card .cse-person-info p{font-size:.88rem;line-height:1.6;overflow-wrap:anywhere}
-.cse-reference .cse-person-card .cse-person-designation{font-weight:650;color:var(--ink)}
-.cse-reference .cse-person-card .cse-person-actions{margin-top:auto;padding-top:.65rem;gap:0 .9rem}
-.cse-reference .cse-person-card .cse-person-actions:before{content:"";flex:0 0 100%;border-top:1px solid var(--line)}
-.cse-reference .cse-person-card .cse-person-actions a{font-size:.8rem;gap:.3rem}
-.cse-reference .cse-person-card:not(.cse-person-has-photo) .cse-person-info{border-top:2px solid var(--accent)}
-.cse-reference .cse-person-card:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.cse-reference .cse-faculty-cards .cse-person-card:hover{border-color:var(--accent)}
+.cse-reference .cse-person-card .cse-person-photo{flex:0 0 78px;width:78px;aspect-ratio:4/5;align-self:start;background:var(--soft);overflow:hidden;border-radius:2px}
+.cse-reference .cse-person-card .cse-person-photo img{display:block;width:100%;height:100%;object-fit:contain}
+.cse-reference .cse-person-card .cse-person-info{display:flex;flex-direction:column;flex:1;min-width:0;align-self:stretch}
+.cse-reference .cse-person-card .cse-person-info h4{font-size:.98rem;font-weight:750;line-height:1.32;letter-spacing:-.015em;margin:0 0 .25rem}
+.cse-reference .cse-person-card .cse-person-info p{font-size:.79rem;line-height:1.5;overflow-wrap:anywhere;margin:.15rem 0}
+.cse-reference .cse-person-card .cse-person-designation{font-weight:650;color:var(--muted)}
+.cse-reference .cse-person-card .cse-person-actions{margin-top:auto;padding-top:.25rem;gap:0 .7rem}
+.cse-reference .cse-person-card .cse-person-actions a{font-size:.74rem;gap:.25rem;min-height:36px}
+.cse-reference .cse-person-card:not(.cse-person-has-photo){border-inline-start:2px solid var(--accent)}
 .cse-reference .cse-person-card a:hover,.cse-reference .cse-person-flat a:hover{text-decoration:underline;text-underline-offset:3px}
-.cse-reference .cse-person-card a:focus-visible,.cse-reference .cse-person-flat a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.cse-reference .cse-person-card a:focus-visible,.cse-reference .cse-person-flat a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cse-reference .cse-staff-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.65rem}
-.cse-reference .cse-staff-grid .cse-person-flat{padding:1.1rem 0;gap:.9rem;align-items:start}
-.cse-reference .cse-staff-grid .cse-person-photo{flex-basis:86px}
+.cse-reference .cse-staff-grid .cse-person-flat{padding:1rem 0;gap:.9rem;align-items:start}
+.cse-reference .cse-staff-grid .cse-person-photo{flex-basis:72px}
 .cse-reference .cse-staff-grid .cse-person-info h4{font-size:1.03rem}
 .cse-reference .cse-staff-grid .cse-person-info p{overflow-wrap:anywhere}
-@media(max-width:1000px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-person-card .cse-person-photo{aspect-ratio:5/3}.cse-reference .cse-person-card .cse-person-photo img{max-width:190px}.cse-reference .cse-staff-grid .cse-person-photo{flex-basis:80px}}
+.cse-reference .cse-filter-toolbar{margin-bottom:1rem;padding-bottom:.8rem;gap:.6rem;align-items:center;flex-wrap:wrap}
+.cse-reference .cse-filter-controls{flex:1}
+.cse-reference .cse-filter-toolbar .dept-directory-input{width:min(100%,300px);padding:0 .65rem;border-radius:4px}
+.cse-reference .cse-filter-toolbar .dept-directory-input input{min-height:40px;font-size:.83rem}
+.cse-reference .cse-role-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:42px;max-width:100%;padding:.5rem .75rem;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font-size:.8rem;font-weight:650;text-align:left}
+.cse-reference .cse-role-trigger span{min-width:0;overflow-wrap:anywhere}
+.cse-reference .cse-role-trigger svg{flex:none}
+.cse-reference .cse-role-menu{z-index:45;min-width:200px;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:4px;color:var(--ink);box-shadow:0 8px 24px #251b3014}
+.cse-reference .cse-role-option{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:42px;padding:.5rem .65rem;font-size:.82rem;cursor:pointer;outline:none}
+.cse-reference .cse-role-option[data-highlighted]{background:var(--soft);color:var(--accent)}
+.cse-reference .cse-filter-reset{font-size:.78rem;min-height:42px;color:var(--accent);padding-inline:.35rem;font-weight:650}
+@media(max-width:1150px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.cse-reference .cse-faculty-cards,.cse-reference .cse-staff-grid{grid-template-columns:minmax(0,1fr)}.cse-reference .cse-faculty-cards .cse-person-card{padding:12px;gap:12px}.cse-reference .cse-person-card .cse-person-photo{flex-basis:72px;width:72px}.cse-reference .cse-filter-toolbar{align-items:flex-start}.cse-reference .cse-filter-controls{width:100%}.cse-reference .cse-filter-toolbar .dept-directory-input{width:100%}.cse-reference .cse-person-card .cse-person-actions a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.cse-reference .cse-faculty-cards .cse-person-card{transition:none}}

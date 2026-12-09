@@ -34,6 +34,32 @@ const family=path=>path==='/'?'home':path.startsWith('/academics/')?'faculty-ove
     if(path!=='/'&&await page.locator('.atlas-cover-person .atlas-cover-photo').count())assert.ok(await page.locator('.atlas-cover-person .atlas-cover-photo img').count(),'Profile portrait missing');
     if(['/tuition-fees','/financial-aid'].includes(path)){const links=await page.locator('.atlas-fee-jump a').count();const sheets=await page.locator('.atlas-fee-sheet[id]').count();assert.equal(links,sheets,'Fee navigation parity');}
     if(path==='/academic-calendar')assert.equal(await page.locator('.atlas-calendar-events article').count(),await page.locator('.atlas-calendar-date').count(),'Calendar event parity');
+    if(path==='/departments/cse'){
+      const cards=page.locator('.cse-faculty-cards .cse-person-card');
+      if(await cards.count()){
+        assert.equal(await cards.first().evaluate(el=>getComputedStyle(el).flexDirection),'row','CSE faculty cards must remain compact horizontal cards');
+        const portraits=cards.locator('.cse-person-photo');
+        if(await portraits.count())assert.ok((await portraits.first().boundingBox()).width<=100,'CSE faculty portrait is oversized');
+        if(await cards.count()>1){
+          const field=page.getByRole('searchbox',{name:'Search faculty members'});
+          await field.waitFor({timeout:10000});
+          await field.fill('___no_matching_faculty___');
+          await page.getByText('No matching faculty members.',{exact:true}).waitFor();
+          assert.equal(await cards.filter({visible:true}).count(),0,'CSE search must hide nonmatching cards');
+          await field.fill('');
+          await cards.first().waitFor({state:'visible'});
+          const filter=page.getByRole('button',{name:'Filter by designation'});
+          if(await filter.count()){
+            await filter.click();
+            const choices=page.getByRole('menuitemradio');
+            assert.ok(await choices.count()>1,'CSE designation filter options missing');
+            await choices.nth(1).click();
+            assert.ok(await cards.filter({visible:true}).count()>0,'CSE designation filter hides all records');
+            await page.getByRole('button',{name:'Reset',exact:true}).click();
+          }
+        }
+      }
+    }
     for(const width of [1440,390]){
       await page.setViewportSize({width,height:900});
       await page.evaluate(()=>document.fonts.ready);
