@@ -2,6 +2,7 @@
 @php
         $accent = $department->accent();
         $hero = \App\Support\Picture::from($department, 'hero', 'hero');
+        $heroSrcset = \App\Support\Picture::srcset($department, 'hero', \App\Models\Department::HERO_WIDTHS);
         $safeIcons = \App\Support\IconChoices::names();
         $deptIcon = in_array($department->icon, $safeIcons, true) ? $department->icon : null;
         $dean = $dean ?? null;
@@ -55,7 +56,17 @@
             ['label' => 'Contact', 'id' => 'department-contact', 'show' => $department->contact_phone || $department->contact_email],
         ])->filter(fn ($link) => $link['show'])->values()->all();
     @endphp
-<div class="academic-suite" data-academic-page="department"><x-atlas.cover :title="$department->name" :label="$department->faculty?->name ?: 'Academics'" :intro="$department->summary ?: $department->tagline" :image="$hero" parent="Academics" :parent-url="route('academics.index')" :facts="collect([$department->established_year?'Established '.$department->established_year:null,$programs->count().' programmes',$head?'Head: '.$head->name:null])->filter()->all()">@if($programs->isNotEmpty())<a class="hero-cta" href="#programmes">Explore programmes ↗</a>@endif</x-atlas.cover>
+<div class="academic-suite academic-department" data-academic-page="department">
+@if($hero)
+    <section class="atlas-hero atlas-hero-cinematic department-cinematic-hero" aria-label="{{ $department->name }} featured image">
+        <div class="hero-photo-link">
+            <img class="hero-image" src="{{ $hero }}" @if($heroSrcset) srcset="{{ $heroSrcset }}" sizes="100vw" @endif alt="{{ $department->name }}" fetchpriority="high" decoding="async">
+        </div>
+    </section>
+@endif
+<x-atlas.academic-title :title="$department->name" :label="$department->faculty?->name ?: 'Academics'" :intro="$department->summary ?: $department->tagline" :facts="collect([$department->established_year ? 'Established '.$department->established_year : null, \App\Support\Masthead::count($programs->count(), 'Programme', 'Programmes'), $head?->is_active ? 'Head: '.$head->name : null])->filter()->all()">
+    @if($programs->isNotEmpty())<a class="hero-cta" href="#programmes">Explore programmes ↗</a>@endif
+</x-atlas.academic-title>
 <nav class="academic-content-nav" aria-label="Explore this department">@foreach($departmentLinks as $link)<a href="#{{ $link['id'] }}">{{ $link['label'] }}</a>@endforeach</nav>
 <section class="academic-full-reading">
 <div class="atlas-reading atlas-department-content">

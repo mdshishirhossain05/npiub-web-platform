@@ -1429,3 +1429,10 @@
 .academic-suite .academic-calendar-page .atlas-calendar-events article{grid-template-columns:minmax(120px,.5fr) minmax(0,1.5fr)}
 .academic-suite .academic-calendar-page .atlas-calendar-date{font-weight:750}
 @media(max-width:767px){.academic-suite{--academic-h2:clamp(1.3rem,5vw,1.65rem);--academic-gap:1.8rem}.academic-suite .academic-title-inner{align-items:flex-start;flex-direction:column;gap:.9rem}.academic-suite .academic-title .hero-cta{max-width:100%}.academic-suite .academic-resource-grid,.academic-suite .academic-leader-photo{grid-template-columns:minmax(0,1fr)}.academic-suite .academic-leader figure{max-width:190px}.atlas-interior .academic-suite .atlas-faculty-spread .atlas-dept-list article+article{border-left:0}.academic-suite .academic-calendar-page .atlas-calendar-events article{grid-template-columns:minmax(0,1fr)}}
+
+/* Department only: reuse the approved homepage photography-first hero.
+   A department has one CMS hero image; do not fabricate additional slides. */
+.academic-department .department-cinematic-hero{margin:0;width:100%;max-width:none;min-width:0}
+.academic-department .department-cinematic-hero .hero-image{object-position:center}
+.academic-department .academic-title-inner{align-items:center}
+@media(max-width:767px){.academic-department .academic-title-inner{align-items:flex-start}}
