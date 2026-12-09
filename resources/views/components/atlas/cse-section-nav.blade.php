@@ -1,7 +1,7 @@
 @props(['links'])
 @php
     $links=collect($links);
-    $primary=$links->whereIn('id',['department-overview','programmes','department-faculty','admission'])->values();
+    $primary=$links->whereIn('id',['department-overview','department-head','programmes','department-faculty','admission'])->values();
     $extra=$links->whereNotIn('id',$primary->pluck('id'))->values();
 @endphp
 @if($links->isNotEmpty())

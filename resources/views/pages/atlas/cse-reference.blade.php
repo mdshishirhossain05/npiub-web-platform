@@ -49,9 +49,9 @@
 
         $departmentLinks = collect([
             ['label' => 'Overview', 'id' => 'department-overview', 'show' => true],
-            ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
             ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead],
             ['label' => 'Programmes', 'id' => 'programmes', 'show' => $programs->isNotEmpty()],
+            ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
             ['label' => 'Faculty', 'id' => 'department-faculty', 'show' => $facultyMembers->isNotEmpty()],
             ['label' => 'Officers & staff', 'id' => 'department-staff', 'show' => $officers->isNotEmpty()],
             ['label' => 'Facilities', 'id' => 'department-facilities', 'show' => $facilities->isNotEmpty()],
@@ -75,16 +75,11 @@
 <x-atlas.cse-section-nav :links="$departmentLinks"/>
 <div class="dept-editorial cse-chapters">
 
-    @if($showDean||$showHead)
-    <section class="cse-chapter cse-leadership" aria-labelledby="cse-leadership-title">
-        <h2 id="cse-leadership-title">Academic leadership</h2>
+    @if($showHead)
+    <section class="cse-chapter cse-leadership cse-head-section" aria-labelledby="cse-head-title">
+        <h2 id="cse-head-title">{{ filled($department->head_message) ? 'Message from the Head' : 'Head of the Department' }}</h2>
         <div class="cse-leadership-list">
-            @if($showDean)
-                <x-atlas.cse-leader id="department-dean" :person="$dean" heading="Dean of the Faculty" :role="$department->faculty?->name ?: 'Faculty'" :message="$showDeanMessage ? $department->faculty?->dean_message : null" :quote="$showDeanMessage ? $department->faculty?->dean_quote : null"/>
-            @endif
-            @if($showHead)
-                <x-atlas.cse-leader id="department-head" :person="$head" heading="Head of the Department" :role="$department->name" :message="$department->head_message" :quote="$head->home_quote"/>
-            @endif
+            <x-atlas.cse-leader id="department-head" :person="$head" heading="Head of the Department" :role="$department->name" :message="$department->head_message" :quote="$head->home_quote" :hide-message-heading="true"/>
         </div>
     </section>
     @endif
@@ -124,9 +119,14 @@
     </section>
     @endif
 
-    @if($facultyMembers->isNotEmpty()||$officers->isNotEmpty())
+    @if($showDean||$facultyMembers->isNotEmpty()||$officers->isNotEmpty())
     <section class="cse-chapter cse-people" aria-labelledby="cse-people-title">
         <div class="cse-heading-line"><h2 id="cse-people-title">Our people</h2><a class="text-link" href="/faculty">University faculty directory ↗</a></div>
+        @if($showDean)
+        <div class="cse-dean-feature">
+            <x-atlas.cse-leader id="department-dean" :person="$dean" heading="Dean of the Faculty" :role="$department->faculty?->name ?: 'Faculty'" :message="$showDeanMessage ? $department->faculty?->dean_message : null" :quote="$showDeanMessage ? $dean->home_quote : null"/>
+        </div>
+        @endif
         @if($facultyMembers->isNotEmpty())
         <section id="department-faculty" class="cse-people-group">
             <h3 class="cse-group-title">Faculty members</h3>
