@@ -47,7 +47,7 @@
         $facilities = collect($department->facilities ?? [])->filter(fn($item)=>filled($item['title']??null))->values();
 
         $departmentLinks = collect([
-            ['label' => 'Overview', 'id' => 'department-overview', 'show' => filled($department->overview) || filled($department->summary) || ! empty($stats) || $department->established_year],
+            ['label' => 'Overview', 'id' => 'department-overview', 'show' => true],
             ['label' => 'Dean', 'id' => 'department-dean', 'show' => $showDean],
             ['label' => 'Head', 'id' => 'department-head', 'show' => $showHead && !$sameLeader],
             ['label' => 'Programmes', 'id' => 'programmes', 'show' => $programs->isNotEmpty()],
@@ -70,34 +70,9 @@
         </div>
     </section>
 @endif
-<x-atlas.academic-title :title="$department->name" :label="$department->faculty?->name ?: 'Academics'" :intro="$department->tagline">
-    @if($programs->isNotEmpty())<a class="hero-cta" href="#programmes">Explore programmes ↗</a>@endif
-</x-atlas.academic-title>
-<nav class="academic-content-nav dept-section-navigation" aria-label="Explore this department">
-    @php $primarySections=['department-overview','programmes','department-faculty','admission']; $moreSections=collect($departmentLinks)->reject(fn($link)=>in_array($link['id'],$primarySections,true)); @endphp
-    @foreach($departmentLinks as $link)@if(in_array($link['id'],$primarySections,true))<a href="#{{ $link['id'] }}">{{ $link['label'] }}</a>@endif @endforeach
-    @if($moreSections->isNotEmpty())<details class="dept-more-nav"><summary>More <span aria-hidden="true">+</span></summary><div>@foreach($moreSections as $link)<a href="#{{ $link['id'] }}">{{ $link['label'] }}</a>@endforeach</div></details>@endif
-</nav>
+<x-atlas.cse-intro :department="$department" :stats="$stats" :programs="$programs"/>
+<x-atlas.cse-section-nav :links="$departmentLinks"/>
 <div class="dept-editorial cse-chapters">
-    @if(filled($department->overview)||filled($department->summary)||!empty($stats)||$department->established_year)
-    <section class="cse-chapter cse-introduction" id="department-overview">
-        <div class="cse-intro-copy">
-            <h2>About the department</h2>
-            @if(filled($department->overview))<div class="atlas-rich cse-prose">{!! $department->overview !!}</div>@elseif(filled($department->summary))<div class="cse-prose"><p>{{ $department->summary }}</p></div>@endif
-        </div>
-        @php
-            $facts = collect($stats)->filter(fn($stat)=>filled($stat['label']??null)&&filled($stat['value']??null));
-            if($department->established_year && !$facts->contains(fn($stat)=>in_array(strtolower(trim($stat['label'])),['established','founded'],true))) {
-                $facts->prepend(['value'=>$department->established_year,'label'=>'Established']);
-            }
-        @endphp
-        @if($facts->isNotEmpty())
-        <dl class="cse-facts" aria-label="Department at a glance">
-            @foreach($facts as $fact)<div><dd>{{ $fact['value'] }}{{ $fact['suffix']??'' }}</dd><dt>{{ $fact['label'] }}</dt></div>@endforeach
-        </dl>
-        @endif
-    </section>
-    @endif
 
     @if($showDean||$showHead)
     <section class="cse-chapter cse-leadership" aria-labelledby="cse-leadership-title">
