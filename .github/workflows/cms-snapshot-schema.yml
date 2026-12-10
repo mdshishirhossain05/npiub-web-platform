@@ -1,0 +1,47 @@
+name: Isolated CMS snapshot schema
+on:
+  push:
+    branches: ['redesign/campus-atlas']
+    paths: ['database/migrations/**', '.github/workflows/cms-snapshot-schema.yml', 'deploy/staging/prepare_review_snapshot.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/review-template.sqlite
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: array
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Build migration-only schema
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch "$DB_DATABASE"
+          php artisan migrate --force
+          python3 - <<'PY'
+          import sqlite3,os
+          db=sqlite3.connect(os.environ['DB_DATABASE'])
+          assert db.execute('select count(*) from users').fetchone()[0]==0
+          assert db.execute('pragma integrity_check').fetchone()[0]=='ok'
+          print('Isolated migrated template: no user accounts.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cms-migrated-template
+          path: database/review-template.sqlite
+          retention-days: 3

@@ -2031,3 +2031,8 @@
 .atlas-interior .institution-review .institution-prose :is(img,video,iframe){max-width:100%;height:auto}
 .atlas-interior .institution-review .institution-prose table{display:block;max-width:100%;overflow-x:auto}
 @media(max-width:767px){.atlas-interior .institution-review .institution-rule{display:flex;flex-wrap:wrap;align-items:center}.atlas-interior .institution-review .institution-rule>span:nth-child(2){min-width:0;flex:1 1 1rem}.atlas-interior .institution-review .institution-rule a{white-space:normal;max-width:100%}.atlas-interior .institution-review .institution-spread-photo{width:100%;max-width:100%}.atlas-interior .institution-review .institution-spread-photo figcaption{flex-wrap:wrap;gap:.4rem}.atlas-interior .institution-review .institution-index{grid-template-columns:minmax(0,1fr)}}
+
+/* Grid items with a fixed aspect ratio must obey their track width at every breakpoint. */
+.atlas-interior .institution-review .institution-spread{min-width:0}
+.atlas-interior .institution-review .institution-spread-photo{width:100%;max-width:100%;min-width:0;min-height:0;aspect-ratio:auto;justify-self:stretch}
+@media(max-width:900px){.atlas-interior .institution-review .institution-spread{grid-template-columns:minmax(0,1fr);gap:0}.atlas-interior .institution-review .institution-spread-photo{aspect-ratio:16/10}.atlas-interior .institution-review .institution-spread-photo figcaption{flex-wrap:wrap;gap:.4rem}}
