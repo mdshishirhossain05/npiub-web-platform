@@ -6,7 +6,7 @@ name: Review release bundle
 #   - vendor-dev-<sha>: dev dependencies, for local QA only (short retention).
 on:
   push:
-    branches: [claude/tender-ptolemy-qneotz]
+    branches: [redesign/campus-atlas]
     paths-ignore: [ops/review/request.env, 'docs/**']
 
 concurrency:

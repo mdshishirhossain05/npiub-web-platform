@@ -13,7 +13,7 @@ on:
         required: true
         default: audit
   push:
-    branches: [claude/tender-ptolemy-qneotz]
+    branches: [redesign/campus-atlas]
     paths: [ops/review/request.env]
 
 concurrency:

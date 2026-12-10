@@ -15,7 +15,7 @@ Guarded remote operations for the isolated review deployment
   `~/npiub_private_backups/review/<UTC timestamp>/` with SHA-256 checksums and
   archive verification.
 
-Run through `.github/workflows/review-ops.yml` by editing `request.env` on the
-working branch or by manual dispatch. Requires repository secret
+Run through `.github/workflows/review-ops.yml` by editing `request.env` on
+`redesign/campus-atlas` or by manual dispatch. Requires repository secret
 `HOSTGATOR_SSH_KEY` (and `HOSTGATOR_SSH_PASSPHRASE` if the key has one).
 Results are kept as a 7-day workflow artifact. Secrets are never printed.
