@@ -112,10 +112,9 @@ it('offers the full profile, not the four fields a trustee gets', function () {
     }
 });
 
-it('keeps a trustee on the form a trustee should have', function () {
-    // The thin form was right for the Board. A board member's standing is the
-    // company they run and the honours they hold, and widening the two
-    // statutory bodies must not widen that as well.
+it('allows trustees to maintain a complete optional professional profile', function () {
+    // The university now requires complete editable profiles for all people,
+    // including trustees. Empty academic sections remain absent on the public page.
     $this->seed(RolesAndPermissionsSeeder::class);
 
     $admin = User::create([
@@ -130,8 +129,8 @@ it('keeps a trustee on the form a trustee should have', function () {
         ->get(TrusteeResource::getUrl('create'))
         ->assertOk()->getContent();
 
-    expect($html)->not->toContain('Academic qualifications')
-        ->and($html)->not->toContain('Research &amp; publications')
+    expect($html)->toContain('Academic qualifications')
+        ->and($html)->toContain('Research &amp; publications')
         ->and($html)->toContain('Awards &amp; memberships');
 });
 

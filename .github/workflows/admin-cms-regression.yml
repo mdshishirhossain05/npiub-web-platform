@@ -1,0 +1,38 @@
+name: Admin and CMS regression
+on:
+  push:
+    branches: ['redesign/campus-atlas']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: admin-cms-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci --no-audit --no-fund && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Admin and public CMS contract tests
+        run: ./vendor/bin/pest tests/Feature/AdminPanelAccessTest.php tests/Feature/AdminFiltersTest.php tests/Feature/AcademicLeadershipTest.php tests/Feature/SyndicateTest.php tests/Feature/AtlasPeopleIntegrityTest.php tests/Feature/AtlasGovernanceCmsTest.php tests/Feature/AtlasOfficeCmsTest.php tests/Feature/OneProfilePerPersonTest.php tests/Feature/AtlasAdminPeopleContractTest.php
