@@ -38,6 +38,28 @@ jobs:
             grep -q 'atlas-chrome-data' /tmp/staging-page
           done
           test "$(curl -sS -u "reviewer:$password" -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/admin)" = 403
+      - name: Verify opt-in demo administrator
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker rm -f npiub-review
+          password="$(openssl rand -hex 24)"
+          admin_password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "::add-mask::$admin_password"
+          docker run -d --name npiub-review -p 127.0.0.1:10000:10000 -e STAGING_REVIEW_PASSWORD="$password" -e STAGING_ADMIN_PASSWORD="$admin_password" npiub-review:ci
+          ready=0
+          for i in {1..90}; do
+            if curl -fsS http://127.0.0.1:10000/staging-health >/dev/null; then ready=1; break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' npiub-review)" != true ]; then docker logs npiub-review; exit 1; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/admin/login)" = 401
+          curl -fsS -u "reviewer:$password" http://127.0.0.1:10000/admin/login -o /tmp/staging-login
+          grep -qi 'sign in' /tmp/staging-login
+          test "$(curl -sS -u "reviewer:$password" -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/api)" = 403
+          test "$(curl -sS -u "reviewer:$password" -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/admin)" = 302
       - name: Diagnostics
         if: failure()
         run: docker logs npiub-review 2>/dev/null || true

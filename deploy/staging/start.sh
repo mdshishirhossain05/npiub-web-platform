@@ -59,10 +59,24 @@ if [ "${STAGING_CONTENT_MODE:-demo}" = demo ]; then
     APP_ENV=local php artisan db:seed --force
     APP_ENV=local php artisan db:seed --class=ShowcaseContentSeeder --force
 fi
+# Admin access is opt-in and ONLY for the disposable demo database.
+# A separate secret is required; Apache's outer review password stays in force.
+admin_review=0
+if [ -n "${STAGING_ADMIN_PASSWORD:-}" ]; then
+    test "${STAGING_CONTENT_MODE:-demo}" = demo || { echo "Demo administrator cannot be enabled on imported content" >&2; exit 1; }
+    test "${#STAGING_ADMIN_PASSWORD}" -ge 24 || { echo "Use a strong, unique review admin password" >&2; exit 1; }
+    php artisan db:seed --class=StagingReviewAdminSeeder --force
+    admin_review=1
+fi
+unset STAGING_ADMIN_PASSWORD
 if [ ! -L public/storage ]; then php artisan storage:link; fi
 printf 'ok\n' > public/staging-health
 chmod 644 public/staging-health
 chown -R www-data:www-data storage bootstrap/cache database
 chmod 664 "$DB_DATABASE"
+if [ "$admin_review" = 1 ]; then
+    apache2ctl configtest -D STAGING_ADMIN_REVIEW
+    exec apache2-foreground -D STAGING_ADMIN_REVIEW
+fi
 apache2ctl configtest
 exec apache2-foreground
