@@ -1,0 +1,92 @@
+name: Review environment operations
+
+# Guarded operations against the isolated review deployment only
+# (review.npiub.edu.bd). Every remote script sources ops/review/guard.sh, which
+# refuses to run unless the review hostname's real document root resolves
+# inside /home2/owdfyvte/npiub_review and outside the production and staging
+# document roots. Nothing here writes to production or staging.
+on:
+  workflow_dispatch:
+    inputs:
+      op:
+        description: audit | backup
+        required: true
+        default: audit
+  push:
+    branches: [claude/tender-ptolemy-qneotz]
+    paths: [ops/review/request.env]
+
+concurrency:
+  group: review-ops
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SSH_HOST: ${{ secrets.HOSTGATOR_SSH_HOST || '50.6.43.108' }}
+      SSH_PORT: ${{ secrets.HOSTGATOR_SSH_PORT || '2222' }}
+      SSH_USER: ${{ secrets.HOSTGATOR_SSH_USER || 'owdfyvte' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve operation
+        id: op
+        run: |
+          OP="${{ github.event.inputs.op }}"
+          if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
+          case "$OP" in audit|backup) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          echo "op=$OP" >> "$GITHUB_OUTPUT"
+          echo "Operation: $OP"
+
+      - name: Prepare SSH
+        env:
+          KEY: ${{ secrets.HOSTGATOR_SSH_KEY }}
+          PASSPHRASE: ${{ secrets.HOSTGATOR_SSH_PASSPHRASE }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Repository secret HOSTGATOR_SSH_KEY is not set"; exit 1; fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_review && chmod 600 ~/.ssh/id_review
+          if [ -n "$PASSPHRASE" ]; then ssh-keygen -p -P "$PASSPHRASE" -N '' -f ~/.ssh/id_review > /dev/null; fi
+          ssh-keyscan -p "$SSH_PORT" -T 20 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          echo "Server host key fingerprints (record these):"; ssh-keygen -lf ~/.ssh/known_hosts
+          printf 'Host review\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_review\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
+
+      - name: Upload scripts to a private temporary directory
+        run: |
+          RDIR=".npiub_ops/${{ github.run_id }}"
+          ssh review "umask 077 && mkdir -p ~/$RDIR"
+          scp -q ops/review/*.sh "review:~/$RDIR/"
+          echo "RDIR=$RDIR" >> "$GITHUB_ENV"
+
+      - name: Audit
+        if: steps.op.outputs.op == 'audit'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/audit.sh" > out/audit.txt 2>&1 || { cat out/audit.txt; exit 1; }
+          cat out/audit.txt
+          ssh review "bash ~/$RDIR/snapshot-code.sh" > out/review-code.tar.gz
+          ls -la out
+
+      - name: Backup
+        if: steps.op.outputs.op == 'backup'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/backup.sh" 2>&1 | tee out/backup.txt
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Remove temporary scripts
+        if: always()
+        run: ssh review "rm -rf ~/.npiub_ops/${{ github.run_id }}" || true
+
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-ops-${{ steps.op.outputs.op }}-${{ github.run_id }}
+          path: out/
+          retention-days: 7
