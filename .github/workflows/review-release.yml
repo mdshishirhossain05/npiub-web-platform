@@ -1,0 +1,82 @@
+name: Review release bundle
+
+# Builds and tests every push to the review working branch and produces:
+#   - release-<sha>: a deployable tree (no-dev vendor + compiled assets), with a
+#     RELEASE manifest naming the exact commit. HostGator has no Node runtime.
+#   - vendor-dev-<sha>: dev dependencies, for local QA only (short retention).
+on:
+  push:
+    branches: [claude/tender-ptolemy-qneotz]
+    paths-ignore: [ops/review/request.env, 'docs/**']
+
+concurrency:
+  group: review-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          npm ci
+
+      - name: Keep dev vendor for local QA
+        run: tar -czf vendor-dev.tar.gz vendor
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendor-dev-${{ github.sha }}
+          path: vendor-dev.tar.gz
+          retention-days: 3
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          ./vendor/bin/pest
+          php artisan view:cache
+
+      - name: Assemble deployable release
+        run: |
+          rm -rf vendor && composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+          REL="release-${GITHUB_SHA::12}"
+          mkdir -p "/tmp/$REL"
+          git archive HEAD | tar -x -C "/tmp/$REL"
+          cp -a vendor "/tmp/$REL/"
+          cp -a public/build "/tmp/$REL/public/"
+          rm -rf "/tmp/$REL/.github" "/tmp/$REL/tests" "/tmp/$REL/ops" "/tmp/$REL/build"
+          printf 'commit=%s\nbranch=%s\nbuilt_at=%s\nrelease=%s\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$(date -u +%FT%TZ)" "$REL" > "/tmp/$REL/RELEASE"
+          tar -czf "$REL.tar.gz" -C /tmp "$REL"
+          sha256sum "$REL.tar.gz" | tee "$REL.tar.gz.sha256"
+          echo "REL=$REL" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.REL }}
+          path: |
+            ${{ env.REL }}.tar.gz
+            ${{ env.REL }}.tar.gz.sha256
+          retention-days: 30
