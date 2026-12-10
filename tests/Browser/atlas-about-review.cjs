@@ -35,6 +35,10 @@ const fs=require('node:fs/promises');
     assert.ok(data.size>=(width<768?24:28)-.1&&data.size<=(width<768?32:44)+.1,path+' title '+data.size);
     const signature=[data.font,data.size,data.weight];
     if(standard)assert.deepEqual(signature,standard,path+' title consistency');else standard=signature;
+    if(data.overflow>2){
+      const offenders=await page.evaluate(()=>[...document.querySelectorAll('main *')].filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.right>innerWidth+2}).slice(0,12).map(el=>({tag:el.tagName,classes:String(el.className),right:Math.round(el.getBoundingClientRect().right)})));
+      console.error('Overflow details',width,path,JSON.stringify(offenders));
+    }
     assert.ok(data.overflow<=2,path+' overflow '+data.overflow);
     assert.equal(data.breadcrumbs,1,path+' breadcrumb');
     assert.equal(data.relatedCount,data.uniqueRelated,path+' repeated links');

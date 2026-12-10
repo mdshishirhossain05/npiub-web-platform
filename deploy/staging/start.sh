@@ -40,6 +40,9 @@ if [ "${STAGING_CONTENT_MODE:-demo}" = demo ]; then
 else
     # Preserve the attached snapshot and media on every restart/deployment.
     if [ -d storage/app/public ] && [ ! -L storage/app/public ]; then
+        # The repository contains only a tracked .gitignore placeholder.
+        # No real content may be removed to make space for the volume.
+        if [ -f storage/app/public/.gitignore ]; then rm storage/app/public/.gitignore; fi
         rmdir storage/app/public || { echo "Refusing to replace nonempty local media" >&2; exit 1; }
     fi
     mkdir -p storage/app

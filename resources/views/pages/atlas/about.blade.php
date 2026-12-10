@@ -1,4 +1,3 @@
-<x-atlas.layout :title="$page->seoTitle()" :description="$page->seoDescription()">
 @php
     $kind = match($page->slug) {
         'about' => 'overview',
@@ -28,7 +27,9 @@
         'overview'=>'The university', 'purpose'=>'Our purpose', 'message'=>'University leadership',
         'governance'=>'University governance', 'committees'=>'Institutional committees', 'convocation'=>'University ceremonies',
     };
+    $description = $page->meta_description ?: \Illuminate\Support\Str::limit(trim(strip_tags((string)($page->excerpt ?: $content))),155);
 @endphp
+<x-atlas.layout :title="$page->seoTitle()" :description="$description">
 @if($page->slug === 'about')
 <div data-about-page="{{ $page->slug }}" class="atlas-about-overview">@include('pages.atlas.partials.institution-overview')</div>
 @elseif($kind === 'governance')

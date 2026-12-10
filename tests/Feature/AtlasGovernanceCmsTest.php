@@ -25,6 +25,7 @@ it('uses the live governance roster instead of its historical rich text table', 
         'name' => 'Synthetic inactive member',
         'slug' => 'synthetic-inactive-member',
         'type' => Person::TYPE_TRUSTEE,
+        'position' => 'Member',
         'is_active' => false,
     ]);
 

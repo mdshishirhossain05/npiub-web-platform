@@ -2025,3 +2025,9 @@
 @media(prefers-reduced-motion:reduce){[data-academic-page="deans"] .dean-editorial-card{transition:none}}
 
 .atlas-profile-page .atlas-profile-facts a{overflow-wrap:anywhere}.atlas-profile-page .atlas-reading blockquote{border-inline-start:2px solid var(--accent);padding-inline-start:1rem;margin-block:1rem;color:var(--muted);line-height:1.7}
+
+/* Prevent min-content overflow in CMS reading and narrow institutional layouts. */
+.atlas-interior .institution-review :is(.institution-spread-title,.institution-spread-photo,.institution-story-rail,.institution-prose,.institution-explore,.institution-index>a,.institution-index>a>span,.board-heading-intro,.institution-rule){min-width:0;overflow-wrap:anywhere}
+.atlas-interior .institution-review .institution-prose :is(img,video,iframe){max-width:100%;height:auto}
+.atlas-interior .institution-review .institution-prose table{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:767px){.atlas-interior .institution-review .institution-rule{display:flex;flex-wrap:wrap;align-items:center}.atlas-interior .institution-review .institution-rule>span:nth-child(2){min-width:0;flex:1 1 1rem}.atlas-interior .institution-review .institution-rule a{white-space:normal;max-width:100%}.atlas-interior .institution-review .institution-spread-photo{width:100%;max-width:100%}.atlas-interior .institution-review .institution-spread-photo figcaption{flex-wrap:wrap;gap:.4rem}.atlas-interior .institution-review .institution-index{grid-template-columns:minmax(0,1fr)}}
