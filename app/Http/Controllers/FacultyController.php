@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faculty;
+use App\Models\Department;
 use App\Models\Page;
 use App\Models\Person;
 use Illuminate\Http\RedirectResponse;
@@ -69,16 +70,21 @@ class FacultyController extends Controller
         // his degrees and publications on one and an office on the other. One
         // of the records is now named as the person's page, and the other
         // address goes there rather than telling half the story.
-        $canonical = $person->canonical();
+        $canonical = $person->publicCanonical();
 
         if ($canonical->getKey() !== $person->getKey() && $canonical->is_active) {
             return redirect($canonical->profileUrl(), 301);
         }
 
         // If this person leads a faculty, surface the dean role and full message.
-        $deanOf = Faculty::query()->where('dean_person_id', $person->id)
-            ->where('is_active', true)->first();
+        $posts = $person->posts();
+        $personIds = $posts->pluck('id')->push($person->id)->unique()->values();
+        $deanFaculties = Faculty::query()->whereIn('dean_person_id', $personIds)
+            ->where('is_active', true)->orderBy('priority')->orderBy('name')->get();
+        $headDepartments = Department::query()->whereIn('head_person_id', $personIds)
+            ->where('is_active', true)->orderBy('priority')->orderBy('name')->get();
+        $deanOf = $deanFaculties->first();
 
-        return view(config('atlas.enabled') ? 'pages.atlas.faculty.show' : 'pages.faculty.show', compact('person', 'deanOf'));
+        return view(config('atlas.enabled') ? 'pages.atlas.faculty.show' : 'pages.faculty.show', compact('person', 'deanOf', 'posts', 'deanFaculties', 'headDepartments'));
     }
 }

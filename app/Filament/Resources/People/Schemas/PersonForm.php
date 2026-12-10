@@ -64,7 +64,7 @@ class PersonForm
         // Everything a scholar's profile needs. Not the office fields: a seat
         // on a body is not a post in an office, and the ones who do hold a
         // post have a record under it already.
-        $isAcademic = $isFaculty || $hasOffice || $isCouncil;
+        $isAcademic = $isFaculty || $hasOffice || $isCouncil || $isTrustee;
 
         // Is this somebody the site already has?
         //
@@ -486,6 +486,8 @@ class PersonForm
         $contact = [
             TextInput::make('email')->label('Email address')->email(),
             TextInput::make('contact')->label('Phone'),
+            TextInput::make('whatsapp')->label('WhatsApp number')
+                ->tel()->helperText('Optional public WhatsApp contact. Use international format where possible.'),
         ];
 
         if ($isAcademic) {
@@ -510,12 +512,11 @@ class PersonForm
                 ->helperText('Optional — a PDF, up to '.UploadLimit::label().'.');
         }
 
-        $contact[] = Toggle::make('is_active')
-            ->label('Published')
-            ->default(true)
-            ->helperText('Turn off to hide this person from the website without deleting them.');
-
         $sections[] = Section::make('Contact & visibility')->columns(2)->schema($contact);
+        $sections[] = Section::make('Publication status')->schema([
+            Toggle::make('is_active')->label('Published')->default(true)
+                ->helperText('Hide this particular membership or post without deleting it or changing the linked profile.'),
+        ]);
 
         // This person's profile page uses these for its browser/search title and
         // summary, so they belong here alongside every other resource's SEO box.
@@ -551,7 +552,11 @@ class PersonForm
         // Inside Profile, everything past the post.
         foreach ($profile as $i => $field) {
             if ($i >= $ownedByThisSeat) {
-                $profile[$i] = $field->visible($onlyWhenNotLinked);
+                // A linked seat can have its own department, office and rank.
+                // Only the shared personal biography/qualifications are inherited.
+                if (! in_array($field->getName(), ['department_id', 'departments', 'office_type', 'rank_override'], true)) {
+                    $profile[$i] = $field->visible($onlyWhenNotLinked);
+                }
             }
         }
 
@@ -561,7 +566,7 @@ class PersonForm
             // Profile survives, because the one thing this record does own is
             // in it: the post held in this list. Its other fields are hidden
             // individually where they are built, not here.
-            if ($i > 0) {
+            if ($i > 0 && ! in_array($section->getHeading(), ['Office assignment', 'Publication status'], true)) {
                 $sections[$i] = $section->visible($onlyWhenNotLinked);
             }
         }

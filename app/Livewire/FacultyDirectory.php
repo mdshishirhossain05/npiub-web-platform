@@ -66,6 +66,7 @@ class FacultyDirectory extends Component
         // Deans: the assigned dean of each faculty (a small, curated group).
         if ($role === 'deans') {
             $deans = Faculty::query()
+                ->where('is_active', true)
                 ->whereNotNull('dean_person_id')
                 ->with(['dean.department'])
                 ->whereHas('dean', fn ($q) => $q->where('is_active', true))

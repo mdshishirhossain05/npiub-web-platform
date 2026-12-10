@@ -2023,3 +2023,5 @@
 [data-academic-page="deans"] .dean-editorial-footer a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:767px){[data-academic-page="deans"] .academic-dean-grid{grid-template-columns:minmax(0,1fr)}[data-academic-page="deans"] .dean-editorial-header,[data-academic-page="deans"] .dean-editorial-identity{padding-inline:1rem}[data-academic-page="deans"] .dean-editorial-contact a{width:44px}}
 @media(prefers-reduced-motion:reduce){[data-academic-page="deans"] .dean-editorial-card{transition:none}}
+
+.atlas-profile-page .atlas-profile-facts a{overflow-wrap:anywhere}.atlas-profile-page .atlas-reading blockquote{border-inline-start:2px solid var(--accent);padding-inline-start:1rem;margin-block:1rem;color:var(--muted);line-height:1.7}

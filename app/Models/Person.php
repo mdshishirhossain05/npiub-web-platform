@@ -315,7 +315,7 @@ class Person extends Model implements HasMedia
      */
     public function posts(): Collection
     {
-        $root = $this->canonical();
+        $root = $this->publicCanonical();
 
         return self::query()
             ->where(fn ($q) => $q->whereKey($root->getKey())->orWhere('same_person_id', $root->getKey()))
@@ -348,6 +348,23 @@ class Person extends Model implements HasMedia
         return $this->rank_override ?? OfficeRank::of($this->position, $this->designation);
     }
 
+    /**
+     * Never send an active seat to an unpublished profile. Resolve reciprocal
+     * links deterministically without mutating either administrator's record.
+     */
+    public function publicCanonical(): self
+    {
+        $root = $this->canonical();
+        if (! $root->is_active) {
+            return $this;
+        }
+        if ($root->same_person_id === $this->getKey() && $root->getKey() < $this->getKey()) {
+            return $this;
+        }
+
+        return $root;
+    }
+
     public function profileUrl(): string
     {
         // Built from the canonical record here rather than by asking it for its
@@ -355,7 +372,7 @@ class Person extends Model implements HasMedia
         // and a mistake produces — sent that call back and forth until the
         // process ran out of stack, and a test that made the pair hung the
         // whole suite. One hop, one match, no second call.
-        $root = $this->canonical();
+        $root = $this->publicCanonical();
 
         return match ($root->type) {
             self::TYPE_OFFICER => url('/officers/'.$root->slug),
