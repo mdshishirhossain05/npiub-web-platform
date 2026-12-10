@@ -1,7 +1,6 @@
 name: Academic responsive consistency review
+# Manual only: automatic runs on every push used up the private repo's free Actions minutes.
 on:
-  push:
-    branches: ['redesign/campus-atlas']
   workflow_dispatch:
 permissions:
   contents: read

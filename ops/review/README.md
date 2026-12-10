@@ -19,3 +19,9 @@ Run through `.github/workflows/review-ops.yml` by editing `request.env` on
 `redesign/campus-atlas` or by manual dispatch. Requires repository secret
 `HOSTGATOR_SSH_KEY` (and `HOSTGATOR_SSH_PASSPHRASE` if the key has one).
 Results are kept as a 7-day workflow artifact. Secrets are never printed.
+
+## Actions minutes
+
+The repository is private, so every workflow run uses the account's free Actions minutes.
+Design-preview workflows run only when started by hand. A release tarball is built only
+when `ops/review/build.env` changes (or by manual dispatch), not on every push.

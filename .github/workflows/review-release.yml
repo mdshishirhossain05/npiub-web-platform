@@ -4,10 +4,12 @@ name: Review release bundle
 #   - release-<sha>: a deployable tree (no-dev vendor + compiled assets), with a
 #     RELEASE manifest naming the exact commit. HostGator has no Node runtime.
 #   - vendor-dev-<sha>: dev dependencies, for local QA only (short retention).
+# Builds a release only when asked: change ops/review/build.env or run it manually.
 on:
+  workflow_dispatch:
   push:
     branches: [redesign/campus-atlas]
-    paths-ignore: [ops/review/request.env, 'docs/**']
+    paths: [ops/review/build.env]
 
 concurrency:
   group: review-release-${{ github.ref }}
