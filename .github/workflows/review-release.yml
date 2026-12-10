@@ -44,6 +44,7 @@ jobs:
         run: tar -czf vendor-dev.tar.gz vendor
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: vendor-dev-${{ github.sha }}
           path: vendor-dev.tar.gz
@@ -74,6 +75,7 @@ jobs:
           echo "REL=$REL" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: ${{ env.REL }}
           path: |

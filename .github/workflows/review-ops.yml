@@ -33,6 +33,8 @@ jobs:
       SSH_USER: ${{ secrets.HOSTGATOR_SSH_USER || 'owdfyvte' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Resolve operation
         id: op
@@ -72,6 +74,22 @@ jobs:
           ssh review "bash ~/$RDIR/snapshot-code.sh" > out/review-code.tar.gz
           ls -la out
 
+      # Artifact storage can be full, so the reconciliation is written to the
+      # log. Lines that look like credentials are redacted before printing.
+      - name: Compare review code with Git
+        if: steps.op.outputs.op == 'audit'
+        run: |
+          BASE="${REVIEW_BASE_COMMIT:-c7dc53c9659b5cb7321a7c0b44b2e34836822d20}"
+          mkdir -p /tmp/review /tmp/base
+          tar -xzf out/review-code.tar.gz -C /tmp/review
+          git archive "$BASE" | tar -x -C /tmp/base
+          rm -rf /tmp/base/.github /tmp/base/tests /tmp/base/docs /tmp/base/ops /tmp/base/storage
+          redact() { sed -E 's/((PASS(WORD)?|SECRET|TOKEN|API_?KEY|APP_KEY|PRIVATE)[A-Za-z_]*["'"'"' ]*[=:>]+ *).*/\1[REDACTED]/Ig'; }
+          echo "=== files differing from $BASE (review vs git) ==="
+          diff -rq /tmp/base /tmp/review | sed 's#/tmp/base#git#g; s#/tmp/review#review#g' | sort | tee out/diff-summary.txt
+          echo "=== full diff of changed and review-only text files ==="
+          diff -ruN --exclude='*.png' --exclude='*.jpg' --exclude='*.jpeg' --exclude='*.webp' --exclude='*.ico' --exclude='*.woff*' --exclude='*.pdf' /tmp/base /tmp/review | redact | sed 's#/tmp/base#a#g; s#/tmp/review#b#g'
+
       - name: Backup
         if: steps.op.outputs.op == 'backup'
         run: |
@@ -85,6 +103,7 @@ jobs:
 
       - name: Keep results
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: review-ops-${{ steps.op.outputs.op }}-${{ github.run_id }}
