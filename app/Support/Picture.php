@@ -92,24 +92,154 @@ class Picture
             return null;
         }
 
+        // Descriptors are the generated files' real widths, read from their
+        // headers. Conversions only ever reduce, so a smaller original yields
+        // files narrower than their names; describing them by name told the
+        // browser it had pixels that were not there.
+        $sizes = self::conversionWidths($media, array_keys($widths));
         $set = [];
 
-        foreach ($widths as $conversion => $width) {
-            if (! $media->hasGeneratedConversion($conversion)) {
-                continue;
-            }
-
+        foreach ($sizes as $conversion => $width) {
             $url = $media->getUrl($conversion);
 
-            if ($url !== '') {
-                $set[] = $url.' '.$width.'w';
+            if ($url !== '' && ! isset($set[$width])) {
+                $set[$width] = $url.' '.$width.'w';
             }
         }
+
+        ksort($set);
 
         // One candidate is not a choice; the browser would take it whatever the
         // screen, which is what src already does. Saying so in a srcset only
         // adds a header's worth of bytes to every page that carries it.
         return count($set) > 1 ? implode(', ', $set) : null;
+    }
+
+    /**
+     * Width / height of a record's original, or null when unknown.
+     */
+    public static function ratio(?HasMedia $record, string $collection): ?float
+    {
+        $media = $record?->getMedia($collection)->first();
+        $size = $media instanceof Media ? self::fileSize($media, '') : null;
+
+        return $size && $size[1] > 0 ? round($size[0] / $size[1], 4) : null;
+    }
+
+    /**
+     * @param  array<int, string>  $conversions
+     * @return array<string, int> conversion => real pixel width
+     */
+    private static function conversionWidths(Media $media, array $conversions): array
+    {
+        $out = [];
+
+        foreach ($conversions as $conversion) {
+            if (! $media->hasGeneratedConversion($conversion)) {
+                continue;
+            }
+
+            $size = self::fileSize($media, $conversion);
+
+            if ($size) {
+                $out[$conversion] = $size[0];
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return array{0:int,1:int}|null */
+    private static function fileSize(Media $media, string $conversion): ?array
+    {
+        $key = 'media-size:'.$media->getKey().':'.$conversion.':'.optional($media->updated_at)->timestamp;
+
+        return cache()->remember($key, now()->addDays(30), function () use ($media, $conversion): ?array {
+            $path = $conversion === '' ? $media->getPath() : $media->getPath($conversion);
+            $info = is_file($path) ? @getimagesize($path) : false;
+
+            return $info ? [(int) $info[0], (int) $info[1]] : null;
+        });
+    }
+
+    /**
+     * A portrait with the facts a card needs to frame it well.
+     *
+     * Directory photographs arrive as passport crops, square studio shots,
+     * tall phone pictures and the odd landscape group photo, at anything from
+     * 300 to 3000 pixels. A card can only treat them consistently if it knows
+     * which of those it has, so this reads the real pixel size of the original
+     * and of the generated thumbnail (headers only, cached per file) and
+     * returns:
+     *
+     *  - src/srcset with true width descriptors, so the browser never picks a
+     *    file on the strength of a width it does not have;
+     *  - width/height of the original, so the frame can reserve space;
+     *  - shape: portrait | square | landscape, so a landscape photograph is
+     *    shown whole on a quiet ground instead of having its subject cropped.
+     *
+     * Same fallback as from(): a joined record's photograph stands in only
+     * when this record has none of its own.
+     *
+     * @return array{src:string,srcset:?string,width:?int,height:?int,shape:string}|null
+     */
+    public static function portrait(?HasMedia $record, string $collection = 'photo'): ?array
+    {
+        $media = $record?->getMedia($collection)->first();
+
+        if (! $media instanceof Media && $record instanceof Person) {
+            $canonical = $record->canonical();
+
+            if ($canonical->is_active && $canonical->getKey() !== $record->getKey()) {
+                $media = $canonical->getMedia($collection)->first();
+            }
+        }
+
+        if (! $media instanceof Media) {
+            return null;
+        }
+
+        $src = $media->getUrl();
+
+        if ($src === '') {
+            return null;
+        }
+
+        $key = 'portrait:'.$media->getKey().':'.optional($media->updated_at)->timestamp.':'.json_encode($media->generated_conversions);
+
+        $facts = cache()->remember($key, now()->addDays(30), function () use ($media): array {
+            $size = static function (string $path): ?array {
+                $info = is_file($path) ? @getimagesize($path) : false;
+
+                return $info ? [(int) $info[0], (int) $info[1]] : null;
+            };
+
+            $original = $size($media->getPath());
+            $thumb = $media->hasGeneratedConversion('thumb') ? $size($media->getPath('thumb')) : null;
+
+            return ['original' => $original, 'thumb' => $thumb];
+        });
+
+        [$w, $h] = $facts['original'] ?? [null, null];
+        $set = [];
+
+        if ($facts['thumb'] && (! $w || $facts['thumb'][0] < $w)) {
+            $set[] = $media->getUrl('thumb').' '.$facts['thumb'][0].'w';
+        }
+
+        if ($w) {
+            $set[] = $src.' '.$w.'w';
+        }
+
+        $ratio = ($w && $h) ? $w / $h : 0.8;
+
+        return [
+            'src' => $src,
+            'srcset' => count($set) > 1 ? implode(', ', $set) : null,
+            'width' => $w,
+            'height' => $h,
+            'shape' => $ratio > 1.15 ? 'landscape' : ($ratio >= 0.9 ? 'square' : 'portrait'),
+        ];
     }
 
     /**

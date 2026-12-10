@@ -1,0 +1,212 @@
+/*
+ * Directory profile card (resources/views/components/atlas/profile-card.blade.php).
+ *
+ * One component for the six people directories. Image-led: a fixed 4:5
+ * portrait frame, details underneath, one card-wide profile link, secondary
+ * contact icons. Uses the Atlas tokens (--paper --ink --muted --line --soft
+ * --accent), so dark mode follows .atlas-dark without extra rules.
+ * Selectors are scoped under .profile-card so the older interior rules for
+ * generic h3/p elements do not reach into the card.
+ */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  align-items: stretch;
+}
+.profile-grid > * { display: flex; min-width: 0; }
+.profile-grid > * > .profile-card { flex: 1; }
+
+.profile-card {
+  --pc-radius: 14px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--pc-radius);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.profile-card[hidden] { display: none !important; }
+
+/* Portrait */
+.profile-card .profile-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--soft);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.profile-card .profile-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  display: block;
+}
+/* Square studio shots: keep the head and shoulders, trim the sides. */
+.profile-card .profile-card__media[data-shape="square"] img { object-position: 50% 30%; }
+/* Landscape originals are shown whole on the quiet ground rather than
+   having their subject cropped away. */
+.profile-card .profile-card__media[data-shape="landscape"] img { object-fit: contain; object-position: 50% 50%; }
+.profile-card .profile-card__initials {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 750;
+  letter-spacing: -.04em;
+  color: var(--accent);
+  opacity: .75;
+}
+
+/* Details */
+.profile-card .profile-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  padding: 1rem 1.1rem 1.05rem;
+  min-width: 0;
+}
+.profile-card .profile-card__eyebrow {
+  margin: 0;
+  font-size: .68rem;
+  line-height: 1.45;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.profile-card .profile-card__name {
+  margin: 0;
+  font-size: clamp(1.02rem, .95rem + .3vw, 1.2rem);
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.profile-card .profile-card__link { color: inherit; text-decoration: none; }
+/* The whole card opens the profile. */
+.profile-card .profile-card__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.profile-card .profile-card__link:focus-visible { outline: none; }
+.profile-card:has(.profile-card__link:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.profile-card .profile-card__title {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+  color: var(--ink);
+  opacity: .86;
+  overflow-wrap: anywhere;
+}
+.profile-card .profile-card__meta {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.profile-card .profile-card__quote {
+  margin: .35rem 0 0;
+  padding-left: .8rem;
+  border-left: 2px solid var(--accent);
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Actions */
+.profile-card .profile-card__actions {
+  margin-top: auto;
+  padding-top: .8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.profile-card .profile-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  font-size: .82rem;
+  font-weight: 750;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.profile-card .profile-card__cta svg { transition: transform .18s ease; }
+.profile-card .profile-card__contact {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: .15rem;
+  margin: 0 -.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-card .profile-card__contact a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: background-color .15s ease, color .15s ease;
+}
+.profile-card .profile-card__contact a:hover { background: var(--soft); color: var(--ink); }
+.profile-card .profile-card__contact a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+@media (hover: hover) {
+  .profile-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 14px 32px -22px rgb(36 29 43 / .45); }
+  .profile-card:hover .profile-card__name { color: var(--accent); }
+  .profile-card:hover .profile-card__cta svg { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-card, .profile-card .profile-card__cta svg { transition: none; }
+}
+
+/* Leadership: the same card, given more room. */
+.profile-card--featured { max-width: 56rem; }
+@media (min-width: 760px) {
+  .profile-card--featured { flex-direction: row; }
+  .profile-card--featured .profile-card__media { flex: 0 0 min(40%, 22rem); aspect-ratio: 4 / 5; }
+  .profile-card--featured .profile-card__body { padding: clamp(1.4rem, 3vw, 2.4rem); gap: .55rem; justify-content: center; }
+  .profile-card.profile-card--featured .profile-card__name { font-size: clamp(1.5rem, 2.4vw, 2.2rem); letter-spacing: -.035em; }
+  .profile-card--featured .profile-card__title { font-size: 1rem; }
+  .profile-card--featured .profile-card__actions { margin-top: 1.2rem; }
+}
+
+/* Phones: two portraits per row, compact details. */
+@media (max-width: 559px) {
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .profile-card { --pc-radius: 12px; }
+  .profile-card .profile-card__body { padding: .75rem .75rem .5rem; gap: .25rem; }
+  .profile-card .profile-card__eyebrow { font-size: .6rem; letter-spacing: .07em; }
+  .profile-card .profile-card__name { font-size: .95rem; }
+  .profile-card .profile-card__title { font-size: .8rem; }
+  .profile-card .profile-card__meta { display: none; }
+  /* One row: contact icons on the left, the profile arrow on the right. */
+  .profile-card .profile-card__actions { padding-top: .4rem; gap: 0; flex-wrap: nowrap; flex-direction: row-reverse; }
+  .profile-card .profile-card__cta { font-size: 0; gap: 0; min-height: 0; width: 36px; height: 36px; justify-content: center; border-radius: 50%; background: var(--accent); color: var(--paper); flex-shrink: 0; }
+  .profile-card .profile-card__cta svg { width: 18px; height: 18px; }
+  .profile-card .profile-card__contact { margin: 0 0 0 -.45rem; gap: 0; }
+  .profile-card .profile-card__contact a { width: 36px; height: 44px; border-radius: 10px; }
+  .profile-grid .profile-card--featured { grid-column: 1 / -1; }
+}
+
+/* Roster lead (e.g. the Chief Advisor) uses the featured card at full width. */
+.atlas-roster-lead.profile-roster-lead { max-width: none; }

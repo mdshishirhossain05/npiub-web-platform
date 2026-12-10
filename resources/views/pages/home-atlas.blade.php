@@ -6,6 +6,8 @@
         'kicker' => $s->kicker, 'label' => $s->cta_label, 'url' => $s->cta_url,
         'focal' => \App\Support\Masthead::focus($s->focal),
         'srcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::WIDTHS),
+        'portraitSrcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::PORTRAIT_WIDTHS),
+        'ratio' => \App\Support\Picture::ratio($s, 'image'),
     ])->filter(fn ($s) => filled($s['image']))->values();
     if ($slides->isEmpty()) {
         $slides = collect([['image' => asset('images/convocation/graduates.webp'), 'title' => 'The first convocation', 'subtitle' => 'NPI University of Bangladesh, 2025', 'kicker' => 'Campus life', 'label' => 'Explore the gallery', 'url' => url('/galleries'), 'focal' => 'center', 'srcset' => '']]);

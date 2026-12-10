@@ -14,7 +14,7 @@ import {DialogRoot,DialogTrigger,DialogPortal,DialogOverlay,DialogContent,Dialog
 import {ArrowUpRight,ArrowRight,ArrowLeft,Menu,Search,X,Pause,Play,ShieldCheck,Sun,Moon,MapPin,GraduationCap,Wallet,CalendarDays,FileDown,ChevronDown} from 'lucide-vue-next'
 type Link={label?:string;heading?:string;url?:string;target?:string;divider?:boolean;items?:Link[]}
 type Story={title:string;url:string;date?:string;image?:string;excerpt?:string;category?:string;important?:boolean}
-type Slide={image:string;title:string;subtitle?:string;kicker?:string;label?:string;url?:string;focal?:string;srcset?:string}
+type Slide={image:string;title:string;subtitle?:string;kicker?:string;label?:string;url?:string;focal?:string;srcset?:string;portraitSrcset?:string;ratio?:number}
 type Dept={name:string;url:string;image?:string;programmes:{name:string;url:string}[]}
 type Data={crest:string;slides:Slide[];groups:Link[];utilities:Link[];approval:string;faculties:{name:string;url:string;departments:Dept[]}[];stats:{value:string|number;suffix?:string;label:string;count?:boolean}[];features:{title:string;description:string}[];welcome:Record<string,string>;leaders:{name:string;position:string;message:string;photo?:string;link:string}[];news:Story[];notices:Story[];events:Story[];research:Story[];alumni:{name:string;role?:string;photo?:string;quote?:string;url:string;batch?:string;department?:string;featured?:boolean}[];gallery:Story[];exhibitionPreview?:boolean;lensPreview?:boolean;titles:Record<string,string>;contact:Record<string,string>;directory:{loc:string;title:string;group:string}[];credentials:{title:string;note:string}[];credentialsLabel:string;footerLinks:Record<string,Link[]>;footerAbout:string;credit:Record<string,string>;year:number}
 const {data:d}=defineProps<{data:Data}>()
@@ -39,6 +39,10 @@ onUnmounted(()=>{if(timer)clearInterval(timer)})
 function toggleTheme(){dark.value=!dark.value;localStorage.setItem('npiub-theme',dark.value?'dark':'light')}
 function safeLink(url?:string){if(!url)return '#';try{const u=new URL(url,location.origin);return ['http:','https:','mailto:','tel:'].includes(u.protocol)?url:'#'}catch{return '#'}}
 const shortDate=(date?:string)=>date||''
+// A cover-fitted hero is drawn wider than the viewport whenever the photo is
+// wider than the frame, so the width it needs is the larger of the viewport
+// and the photo's ratio times the frame height (~the viewport height).
+const heroSizes=(s:Slide)=>s.ratio&&s.ratio>0?`max(100vw, calc((100svh - 128px) * ${s.ratio}))`:'100vw'
 const heading=(value?:string)=>String(value||'').trim().replace(/[.]+$/,'')
 </script>
 <template>
@@ -48,7 +52,7 @@ const heading=(value?:string)=>String(value||'').trim().replace(/[.]+$/,'')
 <main id="main">
 <section class="atlas-hero atlas-hero-cinematic" aria-label="Featured university photographs" aria-roledescription="carousel">
 <h1 class="sr-only">NPI University of Bangladesh</h1>
-<Transition name="atlas-photo-fade"><a v-if="current.url" :key="index" class="hero-photo-link" :href="safeLink(current.url)" :aria-label="[current.title,current.subtitle,current.label].filter(Boolean).join(' — ')"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></a><div v-else :key="'photo-'+index" class="hero-photo-link"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" sizes="100vw" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></div></Transition>
+<Transition name="atlas-photo-fade"><a v-if="current.url" :key="index" class="hero-photo-link" :href="safeLink(current.url)" :aria-label="[current.title,current.subtitle,current.label].filter(Boolean).join(' — ')"><picture><source v-if="current.portraitSrcset" media="(max-aspect-ratio: 3/4)" :srcset="current.portraitSrcset" sizes="max(100vw, 60svh)"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" :sizes="heroSizes(current)" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></picture></a><div v-else :key="'photo-'+index" class="hero-photo-link"><picture><source v-if="current.portraitSrcset" media="(max-aspect-ratio: 3/4)" :srcset="current.portraitSrcset" sizes="max(100vw, 60svh)"><img class="hero-image" :src="current.image" :srcset="current.srcset||undefined" :sizes="heroSizes(current)" :style="{objectPosition:current.focal||'center'}" :alt="current.title" fetchpriority="high"></picture></div></Transition>
 <span class="sr-only" :aria-live="playing?'off':'polite'">{{index+1}} of {{d.slides.length}}: {{current.title}} {{current.subtitle}}</span>
 <div class="hero-controls" v-if="d.slides.length>1"><button aria-label="Previous featured slide" @click="turn(-1)"><ArrowLeft :size="19"/></button><button :aria-label="playing?'Pause slides':'Play slides'" @click="playing=!playing"><Pause v-if="playing" :size="19"/><Play v-else :size="19"/></button><button aria-label="Next featured slide" @click="turn(1)"><ArrowRight :size="19"/></button></div>
 <div class="hero-dots" v-if="d.slides.length>1"><button v-for="(s,i) in d.slides" :key="i" :aria-label="'View '+s.title" :aria-pressed="i===index" @click="index=i;playing=false"><span></span></button></div>

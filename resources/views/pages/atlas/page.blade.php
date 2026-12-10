@@ -19,7 +19,7 @@ $body=filled(trim(strip_tags((string)$bodyContent)))?$bodyContent:(filled($page-
 <section class="atlas-message-layout"><x-atlas.person :person="$person"/><div class="atlas-rich">{!! $words !!}</div></section>
 @else
 @if($holder)<section>@if($together)<h2>{{ $carried->eyebrow ?: $carried->title }}</h2><div class="atlas-message-layout"><x-atlas.person :person="$holder" role="Office holder"/><div class="atlas-rich">{!! filled($holder->home_message)?$holder->home_message:$carried->content !!}</div></div>@else<h2>Office holder</h2><div class="atlas-roster-lead"><x-atlas.person :person="$holder"/></div>@endif</section>@endif
-@if($staff->isNotEmpty())<section><h2>Others in this office</h2><div class="atlas-person-grid">@foreach($staff as $member)<x-atlas.person :person="$member"/>@endforeach</div></section>@endif
+@if($staff->isNotEmpty())<section><h2>Others in this office</h2><div class="profile-grid">@foreach($staff as $member)<x-atlas.person :person="$member"/>@endforeach</div></section>@endif
 @if($carried&&!$together)<section><h2>{{ $carried->eyebrow ?: $carried->title }}</h2><div class="atlas-rich">{!! filled($carried->featurePerson?->home_message)?$carried->featurePerson->home_message:$carried->content !!}</div>@if($carried->featurePerson)<p>{{ $carried->featurePerson->name }} · {{ $carried->featurePerson->designation ?: $carried->featurePerson->position }}</p>@endif</section>@endif
 @if(filled($body))<section>@if($together)<h2>About the office</h2>@endif<div class="atlas-rich">{!! $body !!}</div></section>@endif
 @if($roster->isNotEmpty())<section><h2>{{ $page->title }}</h2><x-atlas.roster :people="$roster"/></section>@endif

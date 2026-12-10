@@ -44,7 +44,25 @@ class Slider extends Model implements HasMedia
      *
      * @var array<string, int>
      */
-    public const WIDTHS = ['phone' => 960, 'tab' => 1440, 'web' => 1920, 'wide' => 2560];
+    public const WIDTHS = ['phone' => 960, 'tab' => 1440, 'web' => 1920, 'wide' => 2560, 'xl' => 3200, 'uhd' => 3840];
+
+    /**
+     * Phone crops of the same photograph, cut at the photograph's own
+     * resolution.
+     *
+     * A 2.1:1 landscape filling a 390x756 phone hero has to be drawn about
+     * 1,600 CSS pixels wide to cover the frame, so at 3x the screen wants
+     * ~4,800 device pixels across, and the browser, told only "100vw", was
+     * picking the 1440px file and stretching it about 3.4 times. A 3:5 crop
+     * taken from the full height of the original carries 3-4 device pixels
+     * per CSS pixel on the same phone at a fraction of the bytes.
+     *
+     * @var array<string, int>
+     */
+    public const PORTRAIT_WIDTHS = ['portrait_sm' => 720, 'portrait' => 1080, 'portrait_lg' => 1440];
+
+    /** Width:height of the phone crop. */
+    public const PORTRAIT_RATIO = 0.6;
 
     /**
      * What an upload has to be for any of this to help.
@@ -75,6 +93,37 @@ class Slider extends Model implements HasMedia
                 ->quality(82)
                 ->nonQueued();
         }
+
+        // The phone crops are only cut where the original is tall enough to
+        // supply them without enlargement; a crop wider than the original's
+        // own 3:5 window would be an upscale passed off as a sharper file.
+        [$w, $h] = self::originalSize($media);
+
+        foreach (self::PORTRAIT_WIDTHS as $name => $width) {
+            $window = $h ? (int) floor(min($w, $h * self::PORTRAIT_RATIO)) : $width;
+
+            if ($w && $h && $w <= $h) {
+                continue; // already upright: the landscape set serves phones well
+            }
+
+            $target = min($width, $window);
+            $this->addMediaConversion($name)
+                // Centre given explicitly: spatie/image's GD driver forwards a
+                // null centre as 0%, which cut every crop from the left edge.
+                ->focalCropAndResize($target, (int) round($target / self::PORTRAIT_RATIO), 50, 50)
+                ->format('webp')
+                ->quality(82)
+                ->nonQueued();
+        }
+    }
+
+    /** @return array{0:int,1:int} */
+    private static function originalSize(?Media $media): array
+    {
+        $path = $media?->getPath();
+        $info = $path && is_file($path) ? @getimagesize($path) : false;
+
+        return $info ? [(int) $info[0], (int) $info[1]] : [0, 0];
     }
 
     public function registerMediaCollections(): void
