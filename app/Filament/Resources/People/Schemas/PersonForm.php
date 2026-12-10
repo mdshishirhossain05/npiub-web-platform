@@ -153,8 +153,8 @@ class PersonForm
                     return new HtmlString(
                         '<span style="color:#047857"><strong>'.e($other->name).'</strong> — '.$post.'</span><br>'
                         .'<span style="color:#6b7280">Their photograph, degrees, biography and the rest come from that '
-                        .'record, so they are not asked for here. Web address for this one: <code>'.$address.'</code>.<br>'
-                        .'Write only the post they hold in this list.</span>'
+                        .'record by default. Web address for this one: <code>'.$address.'</code>.<br>'
+                        .'Keep shared details on the original profile. Existing or additional details specific to this post can be edited below.</span>'
                     );
                 }),
 
@@ -210,7 +210,7 @@ class PersonForm
         // the record it points at, so none of it is asked for twice. What is
         // above — the question, its answer in words, the name, the web address
         // and the post — is the whole of what a linked record owns.
-        $ownedByThisSeat = count($profile);
+        // The following fields remain editable for linked and independent records.
 
         // The profile page shows "designation, or position if there is none",
         // and the specialisation line under it, for every kind of person. Both
@@ -300,11 +300,11 @@ class PersonForm
             ->image()
             ->imageEditor()
             ->columnSpanFull();
-        if ($hasOffice) {
+        if ($isAcademic) {
             $profile[] = RichEditor::make('responsibilities')
                 ->label('Role & responsibilities')
                 ->fileAttachmentsDisk(MediaDisk::name())
-                ->helperText('What this person is responsible for in their office. Shown near the top of their profile.')
+                ->helperText('Responsibilities specific to this role, office or membership. Displayed on the public profile.')
                 ->columnSpanFull();
         }
         $profile[] = RichEditor::make('biography')
@@ -532,42 +532,11 @@ class PersonForm
                     ->helperText('Optional — a short summary for search engines.'),
             ]);
 
-        // A record linked to another one owns almost nothing on this form.
-        // Its photograph, degrees, publications, honours and biography all
-        // come from the record it points at — profileUrl() sends every visitor
-        // there, and posts() lists both seats on that one page. Asking for
-        // them again gets them typed twice or, more often, left empty while
-        // the admin wonders which copy the site will use.
-        //
-        // So every section but the first disappears while a person is chosen,
-        // and comes straight back when the box is cleared. Nothing is deleted
-        // and no field is removed from the form: an external member — a
-        // principal from another college, a UGC nominee — leaves the box blank
-        // and still gets the whole of it.
-        //
-        // Profile itself stays, because the one thing this record does own is
-        // in it: the post held in this list.
-        $onlyWhenNotLinked = fn (Get $get): bool => blank($get('same_person_id'));
-
-        // Inside Profile, everything past the post.
-        foreach ($profile as $i => $field) {
-            if ($i >= $ownedByThisSeat) {
-                // A linked seat can have its own department, office and rank.
-                // Only the shared personal biography/qualifications are inherited.
-                if (! in_array($field->getName(), ['department_id', 'departments', 'office_type', 'rank_override'], true)) {
-                    $profile[$i] = $field->visible($onlyWhenNotLinked);
-                }
-            }
-        }
-
-        $sections[0] = Section::make('Profile')->columns(2)->schema($profile);
-
+        // Shared details are inherited on the public profile, but existing
+        // seat-specific records must remain editable. Never hide saved data.
         foreach ($sections as $i => $section) {
-            // Profile survives, because the one thing this record does own is
-            // in it: the post held in this list. Its other fields are hidden
-            // individually where they are built, not here.
             if ($i > 0 && ! in_array($section->getHeading(), ['Office assignment', 'Publication status'], true)) {
-                $sections[$i] = $section->visible($onlyWhenNotLinked);
+                $sections[$i] = $section->collapsed(fn (Get $get): bool => filled($get('same_person_id')));
             }
         }
 

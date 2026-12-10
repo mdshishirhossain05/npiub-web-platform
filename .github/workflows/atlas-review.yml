@@ -38,6 +38,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck && npm run build
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify people and admin-managed content contracts
+        env:
+          APP_ENV: testing
+          DB_DATABASE: ':memory:'
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          ./vendor/bin/pest tests/Feature/AtlasPeopleIntegrityTest.php tests/Feature/AtlasGovernanceCmsTest.php tests/Feature/AtlasOfficeCmsTest.php tests/Feature/OneProfilePerPersonTest.php
       - name: Seed demo records in disposable database
         run: |
           cp .env.example .env

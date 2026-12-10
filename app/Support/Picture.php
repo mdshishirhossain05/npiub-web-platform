@@ -59,7 +59,7 @@ class Picture
         if ($record instanceof Person) {
             $canonical = $record->canonical();
 
-            if ($canonical->getKey() !== $record->getKey()) {
+            if ($canonical->is_active && $canonical->getKey() !== $record->getKey()) {
                 return self::of($canonical, $collection, ...$conversions);
             }
         }

@@ -1,4 +1,4 @@
-<x-atlas.layout :title="$person->name" :description="$person->seoDescription()">
+<x-atlas.layout :title="$person->seoTitle()" :description="$person->seoDescription()">
 @php
         $isOfficer = $person->type === \App\Models\Person::TYPE_OFFICER;
         $isTrustee = $person->type === \App\Models\Person::TYPE_TRUSTEE;
@@ -105,12 +105,6 @@
 @if(!empty($memberships))<section><h2>Professional memberships</h2><div class="atlas-tags">@foreach($memberships as $membership)<span>{{ $membership }}</span>@endforeach</div></section>@endif
 @if($showBio)<section><h2>Biography</h2><div class="atlas-rich">{!! $person->biography !!}</div></section>@endif
 @foreach($posts->reject(fn($post)=>$post->id===$person->id) as $post)
-@if(filled($post->responsibilities)||filled($post->home_message)||filled($post->home_quote))
-<section><h2>{{ $post->designation ?: $post->position }}</h2>
-@if(filled($post->responsibilities))<div class="atlas-rich">{!! $post->responsibilities !!}</div>@endif
-@if(filled($post->home_message))<div class="atlas-rich">{!! $post->home_message !!}</div>@endif
-@if(filled($post->home_quote))<blockquote>{{ $post->home_quote }}</blockquote>@endif
-</section>
-@endif
+<x-atlas.profile-seat-details :post="$post" :primary="$person"/>
 @endforeach
 </div></section></x-atlas.layout>

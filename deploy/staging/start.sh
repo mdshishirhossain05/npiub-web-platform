@@ -12,21 +12,50 @@ export APP_ENV=production APP_DEBUG=false ATLAS_EXPERIENCE=true
 export APP_NAME="NPIUB Design Review"
 export APP_URL="https://${RENDER_EXTERNAL_HOSTNAME:-${STAGING_HOST:-review.example.test}}"
 export ASSET_URL="$APP_URL"
-export APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')"
 unset DB_URL DATABASE_URL
-export DB_CONNECTION=sqlite DB_DATABASE=/var/www/html/database/staging.sqlite
+export DB_CONNECTION=sqlite
+case "${STAGING_CONTENT_MODE:-demo}" in
+  demo)
+    export APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')"
+    export DB_DATABASE=/var/www/html/database/staging.sqlite
+    ;;
+  imported)
+    # An explicitly provisioned, isolated snapshot only. Never point staging
+    # at the production database or accept a production application key.
+    : "${STAGING_APP_KEY:?Set a separate staging-only APP_KEY}"
+    export APP_KEY="$STAGING_APP_KEY"
+    export DB_DATABASE=/var/data/npiub-review/database.sqlite
+    test -s "$DB_DATABASE" || { echo "Imported staging database is missing" >&2; exit 1; }
+    test -d /var/data/npiub-review/public || { echo "Imported staging media is missing" >&2; exit 1; }
+    ;;
+  *) echo "Unknown staging content mode" >&2; exit 1;;
+esac
 export SESSION_DRIVER=file SESSION_SECURE_COOKIE=true CACHE_STORE=file QUEUE_CONNECTION=sync MAIL_MAILER=array
 export ADMIN_PASSWORD= NPIUB_ADMIN_PASSWORD=
 export LOG_CHANNEL=stderr
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
-rm -f "$DB_DATABASE" "$DB_DATABASE-wal" "$DB_DATABASE-shm"
-touch "$DB_DATABASE"
+if [ "${STAGING_CONTENT_MODE:-demo}" = demo ]; then
+    rm -f "$DB_DATABASE" "$DB_DATABASE-wal" "$DB_DATABASE-shm"
+    touch "$DB_DATABASE"
+else
+    # Preserve the attached snapshot and media on every restart/deployment.
+    if [ -d storage/app/public ] && [ ! -L storage/app/public ]; then
+        rmdir storage/app/public || { echo "Refusing to replace nonempty local media" >&2; exit 1; }
+    fi
+    mkdir -p storage/app
+    if [ ! -L storage/app/public ]; then ln -s /var/data/npiub-review/public storage/app/public; fi
+    test "$(readlink storage/app/public)" = /var/data/npiub-review/public
+    chown www-data:www-data /var/data/npiub-review "$DB_DATABASE"
+    chown -R www-data:www-data /var/data/npiub-review/public
+fi
 php -r 'if (!function_exists("imagecreatefromwebp")) exit(1);'
 php artisan optimize:clear
 php artisan migrate --force
-APP_ENV=local php artisan db:seed --class=ReviewDepartmentSeeder --force
-APP_ENV=local php artisan db:seed --force
-APP_ENV=local php artisan db:seed --class=ShowcaseContentSeeder --force
+if [ "${STAGING_CONTENT_MODE:-demo}" = demo ]; then
+    APP_ENV=local php artisan db:seed --class=ReviewDepartmentSeeder --force
+    APP_ENV=local php artisan db:seed --force
+    APP_ENV=local php artisan db:seed --class=ShowcaseContentSeeder --force
+fi
 if [ ! -L public/storage ]; then php artisan storage:link; fi
 printf 'ok\n' > public/staging-health
 chmod 644 public/staging-health
