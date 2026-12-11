@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -225,6 +225,23 @@ jobs:
           mkdir -p out
           ssh review "bash ~/$RDIR/oldsite.sh" > out/oldsite.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "oldsite: $(cat out/status)"
+
+      - name: Launch on npiub.edu.bd (owner-approved 2026-12-11)
+        if: steps.op.outputs.op == 'golive'
+        run: |
+          mkdir -p out
+          scp -q public/.htaccess "review:~/$RDIR/prod.htaccess"
+          ssh review "bash ~/$RDIR/golive.sh" > out/golive.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "golive: $(cat out/status)"
+
+      - name: Put the previous site back on npiub.edu.bd
+        if: steps.op.outputs.op == 'prodrollback'
+        run: |
+          mkdir -p out
+          ID="${{ steps.op.outputs.rollback_id }}"
+          case "$ID" in ''|*[!0-9TZ]*) echo "::error::ROLLBACK_ID missing or invalid"; exit 1;; esac
+          ssh review "bash ~/$RDIR/prodrollback.sh $ID" > out/prodrollback.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodrollback: $(cat out/status)"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
