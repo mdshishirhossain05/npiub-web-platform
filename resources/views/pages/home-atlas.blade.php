@@ -2,11 +2,15 @@
     $ht = fn ($key, $default) => \App\Models\SiteSetting::get('home', $key, $default);
     $picture = fn ($model, $collection, $size) => \App\Support\Picture::from($model, $collection, $size);
     $slides = $sliders->map(fn ($s) => [
-        'image' => $picture($s, 'image', 'web'), 'title' => $s->title, 'subtitle' => $s->subtitle,
+        // The uploaded photograph itself, as the old site showed it. The WebP
+        // conversions (GD, quality 82) visibly softened faces and fine detail
+        // next to the original JPEG, so every screen gets the original and
+        // the cover crop frames it, as on the old site.
+        'image' => $s->getFirstMediaUrl('image') ?: $picture($s, 'image', 'web'), 'title' => $s->title, 'subtitle' => $s->subtitle,
         'kicker' => $s->kicker, 'label' => $s->cta_label, 'url' => $s->cta_url,
         'focal' => \App\Support\Masthead::focus($s->focal),
-        'srcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::WIDTHS),
-        'portraitSrcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::PORTRAIT_WIDTHS, false),
+        'srcset' => null,
+        'portraitSrcset' => null,
         'ratio' => \App\Support\Picture::ratio($s, 'image'),
     ])->filter(fn ($s) => filled($s['image']))->values();
     if ($slides->isEmpty()) {
