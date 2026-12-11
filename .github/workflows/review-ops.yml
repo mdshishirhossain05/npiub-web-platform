@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback|prodmail) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -242,6 +242,15 @@ jobs:
           case "$ID" in ''|*[!0-9TZ]*) echo "::error::ROLLBACK_ID missing or invalid"; exit 1;; esac
           ssh review "bash ~/$RDIR/prodrollback.sh $ID" > out/prodrollback.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "prodrollback: $(cat out/status)"
+
+      - name: Production mail sender (no-reply@npiub.edu.bd)
+        if: steps.op.outputs.op == 'prodmail'
+        env:
+          NOREPLY: ${{ secrets.NOREPLY_MAIL_PASSWORD }}
+        run: |
+          mkdir -p out
+          printf '%s' "$NOREPLY" | ssh review "bash ~/$RDIR/prodmail.sh" > out/prodmail.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodmail: $(cat out/status)"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
