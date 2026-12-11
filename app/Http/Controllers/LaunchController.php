@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SiteSetting;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class LaunchController extends Controller
+{
+    /** Called by the countdown when it ends: the owner's browser closes the ceremony for everyone. */
+    public function complete(Request $request): JsonResponse
+    {
+        if (! $request->user()?->is_owner) {
+            return response()->json(['closed' => false]);
+        }
+
+        SiteSetting::updateOrCreate(['group' => 'launch', 'key' => 'ceremony'], ['value' => '0']);
+        activity()->causedBy($request->user())->log('Website inaugurated: launch ceremony completed');
+
+        return response()->json(['closed' => true]);
+    }
+}

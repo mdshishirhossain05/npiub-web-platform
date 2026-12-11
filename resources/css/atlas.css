@@ -1299,8 +1299,8 @@
 .institution-office .office-message-signature span{color:var(--muted);font-size:.82rem}
 .institution-office .office-reading-tabs{border:1px solid var(--line);background:var(--paper)}
 .institution-office .office-tab-list{display:flex;gap:.35rem;flex-wrap:wrap;padding:.55rem;background:var(--soft);border-bottom:1px solid var(--line)}
-.institution-office .office-tab-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;flex:1;min-height:44px;min-width:0;padding:.65rem .8rem;border:1px solid transparent;border-radius:3px;color:var(--muted);font-size:.86rem;font-weight:720;cursor:pointer}
-.institution-office .office-tab-trigger[data-state=active]{background:var(--paper);border-color:var(--line);color:var(--accent);box-shadow:0 1px 3px #1d14251a}
+:is(.institution-office,.message-reading) .office-tab-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;flex:1;min-height:44px;min-width:0;padding:.65rem .8rem;border:1px solid transparent;border-radius:3px;color:var(--muted);font-size:.86rem;font-weight:720;cursor:pointer}
+:is(.institution-office,.message-reading) .office-tab-trigger[data-state=active]{background:var(--paper);border-color:var(--line);color:var(--accent);box-shadow:0 1px 3px #1d14251a}
 .institution-office .office-tab-panel{padding:clamp(1.3rem,2.3vw,2.4rem);min-width:0}
 .institution-office .office-tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .institution-office .office-tab-panel h2{font-size:var(--about-section-title);font-weight:760;line-height:1.25;letter-spacing:-.035em;margin:0 0 1.1rem}
@@ -1367,8 +1367,8 @@
 .institution-office .office-leadership-contact .office-contact{margin:0}
 .institution-office .office-dossier{grid-template-columns:minmax(0,1fr)}
 .institution-office .office-primary-content{width:100%}
-.institution-office .office-tab-list{justify-content:flex-start}
-.institution-office .office-tab-trigger{flex:0 1 auto;min-width:140px}
+:is(.institution-office,.message-reading) .office-tab-list{justify-content:flex-start}
+:is(.institution-office,.message-reading) .office-tab-trigger{flex:0 1 auto;min-width:140px}
 .institution-office .office-tab-panel .institution-prose,.institution-office .office-document .institution-prose{max-width:86ch}
 @media(max-width:1000px){.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(130px,.6fr) minmax(0,1.4fr)}.institution-office .office-leadership-with-photo .office-leadership-contact{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:1.2rem 0 0}}
 @media(max-width:767px){.institution-office .office-leadership-composition,.institution-office .office-leadership-with-photo,.institution-office .office-leadership-with-contact,.institution-office .office-leadership-with-photo.office-leadership-with-contact{grid-template-columns:minmax(0,1fr);gap:1.15rem}.institution-office .office-leadership-portrait{max-width:190px}.institution-office .office-leadership-contact{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0}.institution-office .office-tab-trigger{flex:1;min-width:0}.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.35rem,5.5vw,1.75rem)}}
@@ -2037,3 +2037,25 @@
 .atlas-interior .institution-review .institution-spread{min-width:0}
 .atlas-interior .institution-review .institution-spread-photo{width:100%;max-width:100%;min-width:0;min-height:0;aspect-ratio:auto;justify-self:stretch}
 @media(max-width:900px){.atlas-interior .institution-review .institution-spread{grid-template-columns:minmax(0,1fr);gap:0}.atlas-interior .institution-review .institution-spread-photo{aspect-ratio:16/10}.atlas-interior .institution-review .institution-spread-photo figcaption{flex-wrap:wrap;gap:.4rem}}
+
+/* Leadership message pages (e.g. the Chairman's message) read in the same
+   labelled panel as the Vice-Chancellor's office: the office rules, scoped to
+   .message-reading instead of .institution-office. */
+.message-reading{min-width:0}
+.message-reading .office-document{padding:clamp(1.3rem,2.3vw,2.4rem);border:1px solid var(--line);background:var(--paper);min-width:0}
+.message-reading .office-document+.office-document{margin-top:1rem}
+.message-reading .office-document-label{font-size:.7rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:.65rem}
+.atlas-interior .message-reading :is(.office-document,.office-tab-panel) h2{font-size:var(--about-section-title);font-weight:760;letter-spacing:-.035em;line-height:1.25;margin:0 0 1.1rem}
+.message-reading :is(.office-document,.office-tab-panel) .institution-prose{max-width:76ch;font-size:1rem;line-height:1.85}
+.message-reading :is(.office-document,.office-tab-panel) .institution-prose>p:first-child{margin-top:0}
+.message-reading .office-message-signature{display:grid;gap:.35rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.92rem}
+.message-reading .office-message-signature span{color:var(--muted);font-size:.82rem}
+.message-reading .office-message-signature+.text-link,.message-reading .office-document>.text-link{margin-top:1rem;display:inline-flex}
+.message-reading .office-reading-tabs{border:1px solid var(--line);background:var(--paper)}
+.message-reading .office-tab-list{display:flex;gap:.35rem;flex-wrap:wrap;padding:.55rem;background:var(--soft);border-bottom:1px solid var(--line)}
+.message-reading .office-tab-panel{padding:clamp(1.3rem,2.3vw,2.4rem);min-width:0}
+.message-reading .office-tab-panel:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.institution-message-reading>.message-reading:only-child{grid-column:1/-1;width:100%}
+.atlas-interior .institution-message-reading .message-reading .institution-prose>p:first-child{font-size:inherit;line-height:inherit;font-weight:inherit}
+.institution-message-person .board-member-photo{position:relative;overflow:hidden}
+.institution-message-person .board-member-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}

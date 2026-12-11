@@ -9,7 +9,9 @@ use App\Models\Notice;
 use App\Models\Person;
 use App\Models\Program;
 use App\Models\User;
+use App\Notifications\ResetPasswordNow;
 use App\Policies\UserPolicy;
+use Filament\Auth\Notifications\ResetPassword;
 use Filament\Forms\Components\RichEditor;
 use Filament\Schemas\Components\Section;
 use Illuminate\Auth\Events\Login;
@@ -40,7 +42,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The panel's password-reset email goes out during the request; no
+        // queue worker runs on this hosting. See ResetPasswordNow.
+        $this->app->bind(
+            ResetPassword::class,
+            fn ($app, array $parameters) => new ResetPasswordNow($parameters['token']),
+        );
     }
 
     /**

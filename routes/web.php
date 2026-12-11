@@ -10,6 +10,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\FacultyController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LaunchController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PageController;
@@ -119,6 +120,7 @@ Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads.
 
 // Contact
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+Route::post('/launch/complete', [LaunchController::class, 'complete'])->middleware('throttle:10,1')->name('launch.complete');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 
 // Search
