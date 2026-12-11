@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -211,6 +211,13 @@ jobs:
           case "$ARGS" in check|redirect|"verify QA-"*) ;; *) ARGS=check;; esac
           ssh review "bash ~/$RDIR/formcheck.sh $ARGS" > out/formcheck.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "formcheck: $(cat out/status)"
+
+      - name: Production audit (read-only)
+        if: steps.op.outputs.op == 'prodaudit'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/prodaudit.sh" > out/prodaudit.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodaudit: $(cat out/status); $(wc -l < out/prodaudit.txt) lines"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
