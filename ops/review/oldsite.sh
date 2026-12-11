@@ -28,6 +28,17 @@ existing="$(docroot_of "$SUB.$ROOT_DOMAIN" || true)"
 [ -z "$existing" ] || die "$SUB.$ROOT_DOMAIN already exists (serves $existing)"
 [ ! -e "$OLD" ] || die "$OLD already exists"
 
+echo "== take the public backup archive off the live site (moved, not deleted; approved 2026-12-11)"
+if [ -f "$SRC_PUB/npiub.zip" ]; then
+  ZIPDIR="$HOME/npiub_private_backups/prod-public-archive"
+  mkdir -p "$ZIPDIR" && chmod 700 "$ZIPDIR"
+  mv -n "$SRC_PUB/npiub.zip" "$ZIPDIR/npiub.zip"
+  chmod 600 "$ZIPDIR/npiub.zip"
+  echo "moved to $ZIPDIR/npiub.zip ($(du -h "$ZIPDIR/npiub.zip" | cut -f1)); still in public_html: $([ -e "$SRC_PUB/npiub.zip" ] && echo yes || echo no)"
+  echo "archive holds a .env: $(unzip -l "$ZIPDIR/npiub.zip" 2>/dev/null | grep -cE '(^|/)\.env$' || true) (count only; contents not read)"
+fi
+echo "public URL now: $(curl -s -o /dev/null -w '%{http_code}' https://npiub.edu.bd/npiub.zip)"
+
 echo "== copy application (no archives, logs or env backups)"
 mkdir -p "$OLD/app"
 tar -C "$SRC_APP" \
