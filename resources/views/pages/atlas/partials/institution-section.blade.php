@@ -27,5 +27,24 @@
         </aside>
         <article class="institution-prose atlas-rich {{ $kind === 'committees' ? 'institution-committee-list' : '' }}">{!! $content !!}</article>
     </section>
+    {{-- Convocation photographs managed in the panel (Pages > Convocation >
+         Photos), shown like an album: a wall that opens each one full-screen. --}}
+    @php $photos = $kind === 'convocation' ? $page->getMedia('photos') : collect(); @endphp
+    @if($photos->isNotEmpty())
+        <section class="atlas-pad atlas-album-page institution-photos" aria-labelledby="convocation-photos">
+            <h2 id="convocation-photos">Convocation photographs</h2>
+            <div class="atlas-photo-wall atlas-gallery-wall" data-atlas-gallery>
+            @foreach($photos as $photo)
+                @php
+                    $full = $photo->hasGeneratedConversion('large') ? $photo->getUrl('large') : $photo->getUrl();
+                    $thumb = $photo->hasGeneratedConversion('thumb') ? $photo->getUrl('thumb') : $full;
+                    $caption = filled($photo->getCustomProperty('caption')) ? $photo->getCustomProperty('caption') : $page->title.' · photograph '.$loop->iteration;
+                    $set = \App\Support\Picture::mediaSrcset($photo, ['thumb', 'large']);
+                @endphp
+                <a href="{{ $full }}" data-photo-caption="{{ $caption }}"><img src="{{ $thumb }}" @if($set) srcset="{{ $set }}" sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw" @endif alt="{{ $caption }}" loading="lazy" decoding="async"><span>{{ $caption }}</span></a>
+            @endforeach
+            </div>
+        </section>
+    @endif
     @include('pages.atlas.partials.institution-related')
 </div>

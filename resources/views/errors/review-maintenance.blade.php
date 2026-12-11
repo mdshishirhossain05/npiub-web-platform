@@ -1,0 +1,1 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Website maintenance | NPIUB</title><main style="max-width:40rem;margin:15vh auto;padding:2rem;font:1.15rem/1.6 system-ui"><p>NPI University of Bangladesh</p><h1>Website under maintenance</h1><p>Please check back shortly.</p></main></html>

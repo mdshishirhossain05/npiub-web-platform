@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 @foreach ($urls as $u)
     <url>
-        <loc>{{ $u['loc'] }}</loc>
+        <loc>{{ trim($u['loc']) }}</loc>
         @if ($u['lastmod'])<lastmod>{{ $u['lastmod'] }}</lastmod>@endif
         <changefreq>{{ $u['freq'] }}</changefreq>
         <priority>{{ $u['priority'] }}</priority>

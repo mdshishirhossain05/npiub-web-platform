@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Page extends Model implements HasMedia
 {
@@ -181,5 +183,22 @@ class Page extends Model implements HasMedia
     {
         $this->addMediaCollection('og')->singleFile();
         $this->addMediaCollection('banner')->singleFile();
+        // Files an editor attaches to the page — forms, circulars, the
+        // office's own documents — listed for download under the content.
+        $this->addMediaCollection('attachments');
+        // Photographs shown on the page as a grid that opens full-screen:
+        // the convocation's, a lab's, an event's. Asked for by the owner for
+        // the convocation page; any page can carry them.
+        $this->addMediaCollection('photos');
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        // Only for the photographs. The attachments are documents, and the
+        // banner and sharing image are served as uploaded.
+        $this->addMediaConversion('thumb')->fit(Fit::Max, 800, 800)->format('webp')->quality(82)
+            ->performOnCollections('photos')->nonQueued();
+        $this->addMediaConversion('large')->fit(Fit::Max, 2048, 2048)->format('webp')->quality(85)
+            ->performOnCollections('photos')->nonQueued();
     }
 }

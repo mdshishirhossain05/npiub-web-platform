@@ -102,6 +102,58 @@
                     <x-site.people-roster :people="$roster" :body="$page->title" />
                 @endif
 
+                
+
+                {{-- Photographs uploaded to the page, in the panel's order, as
+                     the gallery shows them: a grid of squares, each opening
+                     full-screen in the shared viewer. --}}
+                @php
+                    $photos = $page->getMedia('photos');
+                @endphp
+                @if ($photos->isNotEmpty())
+                    <section class="pphotos not-prose" aria-labelledby="pphotos-head">
+                        <h2 id="pphotos-head" class="pfiles-head">Photos</h2>
+                        <div class="gal-grid pphotos-grid">
+                            @foreach ($photos as $photo)
+                                @php
+                                    $full = $photo->hasGeneratedConversion('large') ? $photo->getUrl('large') : $photo->getUrl();
+                                    $thumb = $photo->hasGeneratedConversion('thumb') ? $photo->getUrl('thumb') : $full;
+                                @endphp
+                                <button type="button" class="gal-cell" data-lb-open data-full="{{ $full }}" data-cap="{{ $page->title }}" aria-label="View photograph {{ $loop->iteration }} of {{ $photos->count() }}">
+                                    <x-ui.image-frame :src="$thumb" :alt="$page->title" ratio="aspect-square" />
+                                    <span class="gal-zoom" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+                                    </span>
+                                </button>
+                            @endforeach
+                        </div>
+                        <x-ui.lightbox />
+                    </section>
+                @endif
+
+                {{-- Files attached to the page in the panel, in the order the
+                     editor dragged them into. The type and size are printed
+                     because they decide whether to open a file on a phone. --}}
+                @php
+                    $files = $page->getMedia('attachments');
+                @endphp
+                @if ($files->isNotEmpty())
+                    <section class="pfiles not-prose" aria-labelledby="pfiles-head">
+                        <h2 id="pfiles-head" class="pfiles-head">Downloads</h2>
+                        <ul class="pfiles-list">
+                            @foreach ($files as $file)
+                                <li>
+                                    <a class="pfiles-item" href="{{ $file->getUrl() }}" target="_blank" rel="noopener">
+                                        <span class="pfiles-ext">{{ \Illuminate\Support\Str::upper(pathinfo($file->file_name, PATHINFO_EXTENSION)) ?: 'FILE' }}</span>
+                                        <span class="pfiles-name">{{ filled($file->name) ? $file->name : pathinfo($file->file_name, PATHINFO_FILENAME) }}</span>
+                                        <span class="pfiles-size">{{ $file->humanReadableSize }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 @if ($page->children->isNotEmpty())
                     {{-- Named for anyone navigating by heading: these cards were
                          the first headings after the page title, two levels down. --}}

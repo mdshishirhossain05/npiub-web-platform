@@ -86,7 +86,7 @@ class AlumnusForm
                         Textarea::make('testimonial')
                             ->label('Homepage quote')
                             ->rows(3)
-                            ->maxLength(160)
+                            ->maxLength(fn (?Alumnus $record): int => max(160, mb_strlen((string) $record?->testimonial)))
                             ->helperText('A short quote shown on the Alumni Spotlight card. Keep it under 160 characters so the whole quote fits neatly.'),
                         RichEditor::make('bio')
                             ->fileAttachmentsDisk(MediaDisk::name())

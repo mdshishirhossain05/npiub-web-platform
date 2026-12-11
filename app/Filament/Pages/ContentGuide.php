@@ -47,7 +47,7 @@ class ContentGuide extends Page
             ['title' => 'View', 'note' => 'The View link on a row opens that item on the live website in a new tab, so you can check your change.'],
             ['title' => 'Search', 'note' => 'The search box at the top searches across the whole panel — news, people, programmes, pages and more.'],
             ['title' => 'Filters', 'note' => 'The funnel icon above each list narrows it down, for example by department, category or published state.'],
-            ['title' => 'Images', 'note' => 'Each image field says the shape and size that works best. Leave one blank and the university crest is shown instead.'],
+            ['title' => 'Images', 'note' => 'Each image field says the shape and size that works best. People without a portrait display their initials in the directory.'],
             ['title' => 'Your own account', 'note' => 'Click your name in the top-right corner to change your password. If you forget it, use “Forgot password” on the sign-in page.'],
         ];
     }

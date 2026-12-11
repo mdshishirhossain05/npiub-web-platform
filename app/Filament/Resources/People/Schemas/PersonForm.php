@@ -202,6 +202,12 @@ class PersonForm
                     default => 'Title, e.g. Assistant Professor, Registrar.',
                 }),
 
+            Select::make('roster_row')
+                ->label('Row on the page')
+                ->options(Person::ROSTER_ROWS)
+                ->placeholder('Automatic')
+                ->visible($isTrustee || $isAdviser || $isCouncil)
+                ->helperText('Automatic: the Chairman or Chief Advisor in the top card (on the Board of Trustees, Vice Chairman, Secretary and Treasurer in the second row), everyone else in the order set with Reorder. Choose a row to place this person yourself, e.g. "Last row" for the Member Secretary.'),
         ];
 
         // Everything appended to $profile from here on belongs to the person,

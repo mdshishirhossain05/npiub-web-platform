@@ -115,6 +115,13 @@ class Person extends Model implements HasMedia
 
     protected $table = 'people';
 
+    public const ROSTER_ROWS = [
+        'head' => 'Top card, alone and centred',
+        'second' => 'Second row, under the top card',
+        'members' => 'Members',
+        'last' => 'Last row, alone and centred',
+    ];
+
     protected $guarded = ['id'];
 
     protected $casts = [

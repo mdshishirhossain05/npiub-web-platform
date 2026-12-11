@@ -25,13 +25,16 @@ function heroPolishCss(): string
 }
 
 it('offers the banner at the widths a screen actually asks for', function () {
-    expect(Slider::WIDTHS)->toBe(['phone' => 960, 'tab' => 1440, 'web' => 1920, 'wide' => 2560]);
+    // The banner is drawn with object-fit: cover, so on a tall phone or a
+    // 2x desktop the frame asks for more than the viewport's width: 3200 and
+    // 3840 cover a 1920px laptop at 2x without falling back to the original.
+    expect(Slider::WIDTHS)->toBe(['phone' => 960, 'tab' => 1440, 'web' => 1920, 'wide' => 2560, 'xl' => 3200, 'uhd' => 3840]);
 
     // 'hero' keeps its old name at its old width. Renaming it would orphan
     // every conversion already generated and empty the banner on every
     // department page — a steep price for a tidier key.
     expect(Department::HERO_WIDTHS)->toBe(['hero_phone' => 960, 'hero_tab' => 1440, 'hero' => 1920, 'hero_wide' => 2560])
-        ->and(array_values(Department::HERO_WIDTHS))->toBe(array_values(Slider::WIDTHS));
+        ->and(array_values(Department::HERO_WIDTHS))->toBe(array_slice(array_values(Slider::WIDTHS), 0, 4));
 });
 
 it('never blows a small photograph up and serves it as though it were sharp', function () {

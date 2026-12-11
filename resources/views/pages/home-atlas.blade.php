@@ -6,7 +6,7 @@
         'kicker' => $s->kicker, 'label' => $s->cta_label, 'url' => $s->cta_url,
         'focal' => \App\Support\Masthead::focus($s->focal),
         'srcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::WIDTHS),
-        'portraitSrcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::PORTRAIT_WIDTHS),
+        'portraitSrcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::PORTRAIT_WIDTHS, false),
         'ratio' => \App\Support\Picture::ratio($s, 'image'),
     ])->filter(fn ($s) => filled($s['image']))->values();
     if ($slides->isEmpty()) {

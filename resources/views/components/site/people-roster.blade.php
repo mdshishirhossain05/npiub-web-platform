@@ -36,23 +36,49 @@
 
     $initials = fn ($name) => \App\Support\Initials::of($name);
 
-    $sorted = $people->sortBy(fn ($m) => $rank($m->position))->values();
-    $chair = $sorted->first(fn ($m) => $rank($m->position) === 0);
-    $exec = $sorted->filter(fn ($m) => $rank($m->position) >= 1 && $rank($m->position) < 4)->values();
-    $members = $sorted->filter(fn ($m) => $rank($m->position) >= 4)->values();
-    // Pages with no distinct chairman (e.g. Academic Council) just list everyone.
-    if (! $chair) {
-        $members = $sorted;
-        $exec = collect();
+    // Every row keeps the panel's order inside it: $people arrives sorted by
+    // priority, then name (Page::rosterPeople).
+    $people = $people->values();
+
+    // A row chosen in the panel is final. Only people left on Automatic
+    // (roster_row null) are placed by the rules below.
+    $chosen = fn (string $row) => $people->filter(fn ($m) => $m->roster_row === $row)->values();
+    $auto = $people->filter(fn ($m) => blank($m->roster_row))->values();
+
+    // Only the Board of Trustees has an executive tier by rule. On the
+    // Academic Council and the Syndicate the Secretary is the Member
+    // Secretary, listed last by convention, and the rule lifted him into the
+    // row under the chairman over the panel's order.
+    $isBoard = $people->first()?->type === \App\Models\Person::TYPE_TRUSTEE;
+
+    // The top card: whoever the panel put there, else the first person on
+    // Automatic whose post ranks as the head.
+    $heads = $chosen('head');
+    if ($heads->isEmpty()) {
+        $auto_head = $auto->first(fn ($m) => $rank($m->position) === 0);
+        $heads = $auto_head ? collect([$auto_head]) : collect();
+        $auto = $auto->reject(fn ($m) => $auto_head && $m->is($auto_head))->values();
     }
+    $chair = $heads->first();
+
+    $exec = $chosen('second');
+    if ($isBoard) {
+        $ruled = $auto->filter(fn ($m) => $rank($m->position) >= 1 && $rank($m->position) < 4);
+        $exec = $people->filter(fn ($m) => $exec->contains($m) || $ruled->contains($m))->values();
+        $auto = $auto->reject(fn ($m) => $ruled->contains($m))->values();
+    }
+
+    $last = $chosen('last');
+    $members = $people->filter(fn ($m) => $m->roster_row === 'members' || $auto->contains($m))->values();
 @endphp
 
 @if ($people->isNotEmpty())
     <div class="not-prose roster">
         {{-- The head of the body, alone and centred above everyone else — the
              same card the department page gives its dean above the faculty,
-             at the owner's request, so the two read as one hand. --}}
-        @if ($chair)
+             at the owner's request, so the two read as one hand. More than one
+             only if the panel puts more than one there. --}}
+        @foreach ($heads as $chair)
             @php $cp = \App\Support\Picture::from($chair, 'photo', 'thumb'); @endphp
             <div class="tchair group">
                 <img loading="lazy" decoding="async" class="tchair-crest" src="{{ \App\Support\Crest::at(150) }}" alt="" aria-hidden="true">
@@ -71,7 +97,7 @@
                     <x-cards.contact-icons :person="$chair" align="center" />
                 </div>
             </div>
-        @endif
+        @endforeach
 
         {{-- Executive committee --}}
         @if ($exec->isNotEmpty())
@@ -84,12 +110,12 @@
 
         {{-- Members --}}
         @if ($members->isNotEmpty())
-            @if ($chair || $exec->isNotEmpty())
+            @if ($heads->isNotEmpty() || $exec->isNotEmpty())
                 {{-- "Members" is right for a board and wrong for the Advisory
                      Body, where the people under the Chief Advisor are
                      advisers rather than members of anything. --}}
                 @php
-                    $membersLabel = $sorted->first()?->type === \App\Models\Person::TYPE_ADVISER
+                    $membersLabel = $people->first()?->type === \App\Models\Person::TYPE_ADVISER
                         ? 'Advisors'
                         : 'Members';
                 @endphp
@@ -97,6 +123,17 @@
             @endif
             <div class="roster-grid roster-members">
                 @foreach ($members as $m)
+                    <x-cards.roster-card :person="$m" :initials="$initials" />
+                @endforeach
+            </div>
+        @endif
+
+        {{-- The last row, alone and centred under everyone else: where the
+             panel puts the Member Secretary, who closes the list by
+             convention, as the head opens it. --}}
+        @if ($last->isNotEmpty())
+            <div class="roster-last">
+                @foreach ($last as $m)
                     <x-cards.roster-card :person="$m" :initials="$initials" />
                 @endforeach
             </div>

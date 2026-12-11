@@ -84,7 +84,7 @@ class Picture
      *
      * @param  array<string, int>  $widths  conversion name => its pixel width
      */
-    public static function srcset(?HasMedia $record, string $collection, array $widths): ?string
+    public static function srcset(?HasMedia $record, string $collection, array $widths, bool $withOriginal = true): ?string
     {
         $media = $record?->getMedia($collection)->first();
 
@@ -92,11 +92,22 @@ class Picture
             return null;
         }
 
+        return self::mediaSrcset($media, array_keys($widths), $withOriginal);
+    }
+
+    /**
+     * srcset for one media item from the named conversions, described by the
+     * files' real widths. Null when there is no choice to offer.
+     *
+     * @param  array<int, string>  $conversions
+     */
+    public static function mediaSrcset(Media $media, array $conversions, bool $withOriginal = true): ?string
+    {
         // Descriptors are the generated files' real widths, read from their
         // headers. Conversions only ever reduce, so a smaller original yields
         // files narrower than their names; describing them by name told the
         // browser it had pixels that were not there.
-        $sizes = self::conversionWidths($media, array_keys($widths));
+        $sizes = self::conversionWidths($media, $conversions);
         $set = [];
 
         foreach ($sizes as $conversion => $width) {
@@ -105,6 +116,16 @@ class Picture
             if ($url !== '' && ! isset($set[$width])) {
                 $set[$width] = $url.' '.$width.'w';
             }
+        }
+
+        // The original joins the set when it is wider than every conversion:
+        // a 4000px gallery photograph capped at a 1280px "large" left 2x and
+        // 3x screens upscaling. The review server carried this change. Not for
+        // art-directed crops, whose original has a different shape.
+        $original = $withOriginal ? self::fileSize($media, '') : null;
+
+        if ($set && $original && $original[0] > max(array_keys($set))) {
+            $set[$original[0]] = $media->getUrl().' '.$original[0].'w';
         }
 
         ksort($set);

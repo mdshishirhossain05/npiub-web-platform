@@ -8,6 +8,7 @@ use App\Rules\WebAddressIsFree;
 use App\Support\IconChoices;
 use App\Support\ImageGuidance;
 use App\Support\MediaDisk;
+use App\Support\UploadLimit;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -66,6 +67,49 @@ class PageForm
                             ->collection('banner')
                             ->image()
                             ->columnSpanFull(),
+                    ]),
+
+                Section::make('Files to download')
+                    ->description('Listed under the page content, each with its type and size. The file name is shown as its title, so name files clearly before uploading, e.g. "Leave application form.pdf".')
+                    ->collapsible()
+                    ->schema([
+                        SpatieMediaLibraryFileUpload::make('attachments')
+                            ->label('Files')
+                            ->disk(MediaDisk::name())
+                            ->collection('attachments')
+                            ->multiple()
+                            ->reorderable()
+                            ->downloadable()
+                            ->openable()
+                            ->maxSize(UploadLimit::kilobytes())
+                            ->acceptedFileTypes([
+                                'application/pdf',
+                                'application/msword',
+                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                'application/vnd.ms-excel',
+                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                'application/vnd.ms-powerpoint',
+                                'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+                                'image/jpeg',
+                                'image/png',
+                            ])
+                            ->helperText('PDF, Word, Excel, PowerPoint, JPG or PNG. Drag to change the order they are listed in.'),
+                    ]),
+
+                Section::make('Photos')
+                    ->description('Shown as a grid under the page content; a click opens each one full-screen. Upload the original, not a resized copy: the site makes the smaller versions itself.')
+                    ->collapsible()
+                    ->schema([
+                        SpatieMediaLibraryFileUpload::make('photos')
+                            ->label('Photographs')
+                            ->disk(MediaDisk::name())
+                            ->collection('photos')
+                            ->multiple()
+                            ->reorderable()
+                            ->image()
+                            ->panelLayout('grid')
+                            ->maxSize(UploadLimit::kilobytes())
+                            ->helperText('JPG or PNG. Drag to change the order they are shown in.'),
                     ]),
 
                 Section::make('Navigation & hierarchy')
