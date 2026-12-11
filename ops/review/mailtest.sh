@@ -22,9 +22,9 @@ try {
 MB="$HOME/mail/review.npiub.edu.bd/notifications"
 if [ -d "$MB" ]; then
   echo "## bounce-like messages in the sender mailbox (newest 10, subject and date only)"
-  grep -rlis -E '^Subject:.*(undeliver|delivery status|failure|returned|rejected)' "$MB"/{new,cur} 2>/dev/null | xargs -r ls -t 2>/dev/null | head -10 | while read -r f; do
+  { grep -rlis -E '^Subject:.*(undeliver|delivery status|failure|returned|rejected)' "$MB"/{new,cur} 2>/dev/null | xargs -r ls -t 2>/dev/null | head -10 | while read -r f; do
     printf '%s | %s\n' "$(grep -m1 -i '^Date:' "$f" | cut -c1-60)" "$(grep -m1 -i '^Subject:' "$f" | cut -c1-120)"
-  done
+  done; } || true
 else
   echo "sender mailbox folder not found at the usual cPanel path"
 fi

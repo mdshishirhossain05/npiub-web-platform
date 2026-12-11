@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -136,7 +136,7 @@ jobs:
         run: |
           RDIR=".npiub_ops/${{ github.run_id }}"
           ssh review "umask 077 && mkdir -p ~/$RDIR"
-          scp -q ops/review/*.sh "review:~/$RDIR/"
+          scp -q ops/review/*.sh ops/review/*.php "review:~/$RDIR/"
           echo "RDIR=$RDIR" >> "$GITHUB_ENV"
 
       # The repository is public, so logs and artifacts are readable by anyone.
@@ -195,6 +195,13 @@ jobs:
           mkdir -p out
           ssh review "bash ~/$RDIR/mailtest.sh" > out/mailtest.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "mailtest: $(cat out/status)"
+
+      - name: Admin panel check (read-only)
+        if: steps.op.outputs.op == 'admincheck'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/admincheck.sh" > out/admincheck.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "admincheck: $(cat out/status); $(tail -1 out/admincheck.txt | grep -o 'problems: [0-9]*' || true)"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
