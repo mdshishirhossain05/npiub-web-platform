@@ -91,3 +91,31 @@ it('closes the ceremony for everyone only when the owner finishes it', function 
     $this->actingAs(launchUser(true))->postJson(route('launch.complete'))->assertJson(['closed' => true]);
     expect(WebsiteLaunch::isOn())->toBeFalse();
 });
+
+it('lets the one browser with the private ceremony link inaugurate without signing in', function () {
+    ceremony(true);
+    $key = 'test-ceremony-key-1234567890';
+    SiteSetting::updateOrCreate(['group' => 'launch', 'key' => 'device_key_hash'], ['value' => hash('sha256', $key)]);
+
+    $this->get(route('launch.device', ['key' => 'wrong-key']))->assertNotFound();
+    $this->get(route('launch.device', ['key' => $key]))->assertRedirect('/')->assertCookie(WebsiteLaunch::DEVICE_COOKIE);
+
+    $this->withCookie(WebsiteLaunch::DEVICE_COOKIE, 'wrong-key')->get('/')->assertStatus(503);
+    $this->withCookie(WebsiteLaunch::DEVICE_COOKIE, $key)->get('/')->assertOk()
+        ->assertSee('data-launch-start', false);
+
+    $this->withCredentials()->withCookie(WebsiteLaunch::DEVICE_COOKIE, 'wrong-key')->postJson(route('launch.complete'))->assertJson(['closed' => false]);
+    $this->withCredentials()->withCookie(WebsiteLaunch::DEVICE_COOKIE, $key)->postJson(route('launch.complete'))->assertJson(['closed' => true]);
+    expect(WebsiteLaunch::isOn())->toBeFalse()
+        ->and(WebsiteLaunch::keyMatches($key))->toBeFalse();
+});
+
+it('gives the owner a fresh ceremony link from the admin page', function () {
+    $this->actingAs(launchUser(true));
+    $this->get('/admin/website-launch')->assertOk()->assertSee('Make a ceremony link');
+
+    $page = Livewire\Livewire::test(WebsiteLaunch::class)->call('makeCeremonyLink');
+    $link = $page->get('ceremonyLink');
+    expect($link)->toStartWith(url('/launch/device/'));
+    expect(WebsiteLaunch::keyMatches(basename($link)))->toBeTrue();
+});

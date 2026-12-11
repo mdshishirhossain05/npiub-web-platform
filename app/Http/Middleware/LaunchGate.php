@@ -19,7 +19,7 @@ class LaunchGate
     {
         if ($request->is('admin', 'admin/*', 'livewire/*', 'launch/*', 'filament/*')
             || ! WebsiteLaunch::isOn()
-            || $request->user()?->is_owner) {
+            || WebsiteLaunch::mayInaugurate($request)) {
             return $next($request);
         }
 

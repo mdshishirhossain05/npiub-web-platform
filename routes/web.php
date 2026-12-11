@@ -121,6 +121,7 @@ Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads.
 // Contact
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::get('/launch/status', [LaunchController::class, 'status'])->name('launch.status');
+Route::get('/launch/device/{key}', [LaunchController::class, 'device'])->middleware('throttle:10,1')->name('launch.device');
 Route::post('/launch/complete', [LaunchController::class, 'complete'])->middleware('throttle:10,1')->name('launch.complete');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:10,1')->name('contact.store');
 
