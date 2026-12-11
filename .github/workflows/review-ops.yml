@@ -208,7 +208,7 @@ jobs:
         run: |
           mkdir -p out
           ARGS="$(grep -E '^FORMCHECK=' ops/review/request.env | cut -d= -f2)"
-          case "$ARGS" in check|"verify QA-"*) ;; *) ARGS=check;; esac
+          case "$ARGS" in check|redirect|"verify QA-"*) ;; *) ARGS=check;; esac
           ssh review "bash ~/$RDIR/formcheck.sh $ARGS" > out/formcheck.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "formcheck: $(cat out/status)"
 
