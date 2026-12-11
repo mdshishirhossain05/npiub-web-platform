@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\LaunchGate;
 use App\Http\Middleware\PublicAvailability;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SecurityHeaders::class,
             PublicAvailability::class,
+            LaunchGate::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

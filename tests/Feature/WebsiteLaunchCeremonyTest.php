@@ -46,17 +46,37 @@ it('lets only the owner reach the launch switch', function () {
     expect(WebsiteLaunch::canAccess())->toBeTrue();
 });
 
-it('shows the inauguration screen on the home page only while the ceremony is on', function () {
+it('shows the Inaugurate button only to the owner while the ceremony is on', function () {
     $this->get('/')->assertOk()->assertDontSee('id="launch-ceremony"', false);
 
     ceremony(true);
-    $this->get('/')->assertOk()
+    $this->actingAs(launchUser(true))->get('/')->assertOk()
         ->assertSee('id="launch-ceremony"', false)
         ->assertSee('Inaugurate')
         ->assertSee(route('launch.complete'), false);
 
     ceremony(false);
     $this->get('/')->assertOk()->assertDontSee('id="launch-ceremony"', false);
+});
+
+it('keeps every other visitor on a waiting screen until the inauguration, without a button', function () {
+    ceremony(true);
+
+    foreach (['/', '/faculty', '/contact'] as $path) {
+        $this->get($path)->assertStatus(503)
+            ->assertSee('The new website opens shortly')
+            ->assertDontSee('data-launch-start', false)
+            ->assertHeader('Cache-Control', 'no-store, private');
+    }
+    $this->get('/admin/login')->assertOk();
+    $this->getJson(route('launch.status'))->assertOk()->assertJson(['on' => true]);
+
+    $this->actingAs(launchUser(false))->get('/')->assertStatus(503);
+
+    ceremony(false);
+    auth()->logout();
+    $this->getJson(route('launch.status'))->assertJson(['on' => false]);
+    $this->get('/')->assertOk()->assertDontSee('The new website opens shortly');
 });
 
 it('closes the ceremony for everyone only when the owner finishes it', function () {

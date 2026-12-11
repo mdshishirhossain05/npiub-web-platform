@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback|prodmail) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback|prodmail|prodpatch) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -251,6 +251,18 @@ jobs:
           mkdir -p out
           printf '%s' "$NOREPLY" | ssh review "bash ~/$RDIR/prodmail.sh" > out/prodmail.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "prodmail: $(cat out/status)"
+
+      - name: Patch source files on review and production
+        if: steps.op.outputs.op == 'prodpatch'
+        run: |
+          mkdir -p out patch
+          for f in $(grep -E '^PATCH_FILES=' ops/review/request.env | cut -d= -f2 | tr ',' ' '); do
+            case "$f" in app/*|bootstrap/app.php|routes/*|resources/views/*|config/*) ;; *) echo "::error::refusing $f"; exit 1;; esac
+            mkdir -p "patch/$(dirname "$f")"; cp "$f" "patch/$f"
+          done
+          scp -q -r patch "review:~/$RDIR/"
+          ssh review "bash ~/$RDIR/prodpatch.sh" > out/prodpatch.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodpatch: $(cat out/status)"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
