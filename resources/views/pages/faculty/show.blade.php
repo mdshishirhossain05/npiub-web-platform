@@ -35,8 +35,8 @@
         // Don't repeat the leadership message as a "Biography" when the two hold
         // the same text (common when one was seeded from the other).
         $norm = fn ($html) => \Illuminate\Support\Str::of(strip_tags((string) $html))->squish()->lower()->toString();
-        $showBio = filled($person->biography)
-            && ! ($isGov && filled($person->home_message)
+        $showBio = \App\Support\RichText::hasText($person->biography)
+            && ! ($isGov && \App\Support\RichText::hasText($person->home_message)
                 && str_contains($norm($person->home_message), \Illuminate\Support\Str::limit($norm($person->biography), 120, '')));
 
         // "At a glance" metrics, derived from the real record.
@@ -202,7 +202,7 @@
 
                     {{-- Main content --}}
                     <div class="fprof-main">
-                        @if ($isGov && filled($person->home_message))
+                        @if ($isGov && \App\Support\RichText::hasText($person->home_message))
                             <section data-reveal class="fprof-deanmsg" style="order:-2">
                                 <span class="fprof-deanmsg-kicker">{{ $person->position ?: 'Board of Trustees' }}</span>
                                 <h2 class="fprof-h">Message from the {{ $person->position ?: 'Chairman' }}</h2>
@@ -210,7 +210,7 @@
                             </section>
                         @endif
 
-                        @if (($deanOf ?? null) && filled($deanOf->dean_message))
+                        @if (($deanOf ?? null) && \App\Support\RichText::hasText($deanOf->dean_message))
                             <section data-reveal class="fprof-deanmsg" style="order:-1">
                                 <span class="fprof-deanmsg-kicker">As Dean of {{ $deanOf->name }}</span>
                                 <h2 class="fprof-h">Message from the Dean</h2>
@@ -225,7 +225,7 @@
                              likely to be looking for — were the only office
                              holders whose profiles would not show them, however
                              fully the field was written. --}}
-                        @if (($isOfficer || $isLeadership) && filled($person->responsibilities))
+                        @if (($isOfficer || $isLeadership) && \App\Support\RichText::hasText($person->responsibilities))
                             <section data-reveal style="{{ $oOrder(1) }}">
                                 <h2 class="fprof-h">Role &amp; Responsibilities</h2>
                                 <div class="prose prose-academic max-w-none mt-6">

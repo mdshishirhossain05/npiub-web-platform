@@ -22,7 +22,7 @@
                     <div class="institution-prose atlas-rich">{!! $content !!}</div>
                     @if($person)<div class="office-message-signature"><strong>{{ $person->name }}</strong><span>{{ $person->designation && $person->designation !== $person->position ? $person->position.' · '.$person->designation : ($person->position ?: $person->designation) }}</span></div>@endif
                 </section>
-                @if($person && filled(strip_tags((string) $person->biography)))
+                @if($person && \App\Support\RichText::hasText($person->biography))
                     <section class="office-document" data-office-tab="profile" data-office-label="Profile">
                         <div class="office-document-label">Profile</div>
                         <h2>{{ $person->name }}</h2>
