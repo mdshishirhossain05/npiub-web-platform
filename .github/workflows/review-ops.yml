@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       op:
-        description: audit | backup
+        description: audit | backup | deploy | rollback
         required: true
         default: audit
   push:
@@ -26,7 +26,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       SSH_HOST: ${{ secrets.HOSTGATOR_SSH_HOST || '50.6.43.108' }}
       SSH_PORT: ${{ secrets.HOSTGATOR_SSH_PORT || '2222' }}
@@ -41,9 +41,43 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
+          echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
+
+      # deploy: build one commit into a release tarball (production
+      # dependencies and compiled assets), the same way for review and,
+      # later, for production.
+      - uses: shivammathur/setup-php@v2
+        if: steps.op.outputs.op == 'deploy'
+        with:
+          php-version: '8.3'
+          extensions: gd, intl, zip, bcmath, exif, pdo_mysql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        if: steps.op.outputs.op == 'deploy'
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build release
+        if: steps.op.outputs.op == 'deploy'
+        run: |
+          set -euo pipefail
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts
+          npm ci --no-audit --no-fund
+          npm run build
+          mkdir -p /tmp/rel
+          git archive HEAD app bootstrap config database lang public resources routes artisan composer.json composer.lock package.json | tar -x -C /tmp/rel
+          cp -a vendor /tmp/rel/vendor
+          cp -a public/build /tmp/rel/public/build
+          printf 'commit=%s\nbuilt=%s\nrun=%s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "$GITHUB_RUN_ID" > /tmp/rel/RELEASE
+          tar -czf release.tar.gz -C /tmp/rel .
+          sha256sum release.tar.gz | tee release.sha256
+          du -h release.tar.gz
 
       - name: Prepare SSH
         env:
@@ -146,6 +180,28 @@ jobs:
           unset K; rm -rf out /tmp/review /tmp/base
           ls -la enc
           exit $FAILED
+
+      - name: Deploy (backup first)
+        if: steps.op.outputs.op == 'deploy'
+        run: |
+          mkdir -p out
+          scp -q release.tar.gz "review:~/$RDIR/release.tar.gz"
+          ssh review "cd ~/$RDIR && echo '$(cut -d' ' -f1 release.sha256)  release.tar.gz' | sha256sum -c -" > /dev/null
+          if ! ssh review "bash ~/$RDIR/backup.sh" > out/backup.txt 2>&1; then echo failed > out/status; echo "::error::pre-deploy backup failed; nothing was deployed"; exit 0; fi
+          if ssh review "bash ~/$RDIR/deploy.sh ~/$RDIR/release.tar.gz $GITHUB_SHA" > out/deploy.txt 2>&1; then
+            echo ok > out/status; grep -E '^(release id|deployed)' out/deploy.txt || true
+          else
+            echo failed > out/status; echo "::error::deploy failed and was rolled back (details in the encrypted bundle)"
+          fi
+
+      - name: Roll back
+        if: steps.op.outputs.op == 'rollback'
+        run: |
+          mkdir -p out
+          ID="${{ steps.op.outputs.rollback_id }}"
+          case "$ID" in ''|*[!A-Za-z0-9-]*) echo "::error::ROLLBACK_ID missing or invalid"; exit 1;; esac
+          ssh review "bash ~/$RDIR/rollback.sh $ID" > out/rollback.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "rollback: $(cat out/status)"
 
       - name: Remove temporary scripts
         if: always()
