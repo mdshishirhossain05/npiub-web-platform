@@ -25,3 +25,15 @@ Results are kept as a 7-day workflow artifact. Secrets are never printed.
 The repository is private, so every workflow run uses the account's free Actions minutes.
 Design-preview workflows run only when started by hand. A release tarball is built only
 when `ops/review/build.env` changes (or by manual dispatch), not on every push.
+
+## Public repository
+
+While the repository is public, workflow logs and artifacts are readable by anyone.
+`review-ops.yml` prints no server output: each run's results are encrypted with a random
+AES key, which is itself encrypted to `ops-recipient.pub.pem`. Only the holder of the
+matching private key (kept off GitHub) can read them:
+
+    openssl pkeyutl -decrypt -inkey ops-recipient.key -pkeyopt rsa_padding_mode:oaep \
+      -pkeyopt rsa_oaep_md:sha256 -in key.bin.enc -out key.txt
+    openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:key.txt \
+      -in results.tar.gz.enc | tar -xz

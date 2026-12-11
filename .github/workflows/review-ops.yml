@@ -105,17 +105,17 @@ jobs:
           scp -q ops/review/*.sh "review:~/$RDIR/"
           echo "RDIR=$RDIR" >> "$GITHUB_ENV"
 
+      # The repository is public, so logs and artifacts are readable by anyone.
+      # Nothing from the server is printed: results are encrypted to the
+      # operator's key (ops/review/ops-recipient.pub.pem) before upload.
       - name: Audit
         if: steps.op.outputs.op == 'audit'
         run: |
           mkdir -p out
-          ssh review "bash ~/$RDIR/audit.sh" > out/audit.txt 2>&1 || { cat out/audit.txt; exit 1; }
-          cat out/audit.txt
+          ssh review "bash ~/$RDIR/audit.sh" > out/audit.txt 2>&1 || { echo "::error::audit.sh failed (output is in the encrypted bundle)"; echo failed > out/status; }
           ssh review "bash ~/$RDIR/snapshot-code.sh" > out/review-code.tar.gz
-          ls -la out
+          echo "audit: $(wc -l < out/audit.txt) lines; code snapshot: $(du -h out/review-code.tar.gz | cut -f1)"
 
-      # Artifact storage can be full, so the reconciliation is written to the
-      # log. Lines that look like credentials are redacted before printing.
       - name: Compare review code with Git
         if: steps.op.outputs.op == 'audit'
         run: |
@@ -124,18 +124,28 @@ jobs:
           tar -xzf out/review-code.tar.gz -C /tmp/review
           git archive "$BASE" | tar -x -C /tmp/base
           rm -rf /tmp/base/.github /tmp/base/tests /tmp/base/docs /tmp/base/ops /tmp/base/storage
-          redact() { sed -E 's/((PASS(WORD)?|SECRET|TOKEN|API_?KEY|APP_KEY|PRIVATE)[A-Za-z_]*["'"'"' ]*[=:>]+ *).*/\1[REDACTED]/Ig'; }
-          echo "=== files differing from $BASE (review vs git) ==="
-          diff -rq /tmp/base /tmp/review | sed 's#/tmp/base#git#g; s#/tmp/review#review#g' | sort | tee out/diff-summary.txt
-          echo "=== full diff of changed and review-only text files ==="
-          diff -ruN --exclude='*.png' --exclude='*.jpg' --exclude='*.jpeg' --exclude='*.webp' --exclude='*.ico' --exclude='*.woff*' --exclude='*.pdf' /tmp/base /tmp/review | redact | sed 's#/tmp/base#a#g; s#/tmp/review#b#g'
+          diff -rq /tmp/base /tmp/review | sed 's#/tmp/base#git#g; s#/tmp/review#review#g' | sort > out/diff-summary.txt || true
+          diff -ruN --exclude='*.png' --exclude='*.jpg' --exclude='*.jpeg' --exclude='*.webp' --exclude='*.ico' --exclude='*.woff*' --exclude='*.pdf' /tmp/base /tmp/review | sed 's#/tmp/base#a#g; s#/tmp/review#b#g' > out/review-vs-git.patch || true
+          echo "files differing from git: $(wc -l < out/diff-summary.txt)"
 
       - name: Backup
         if: steps.op.outputs.op == 'backup'
         run: |
           mkdir -p out
-          ssh review "bash ~/$RDIR/backup.sh" 2>&1 | tee out/backup.txt
-          test "${PIPESTATUS[0]}" -eq 0
+          ssh review "bash ~/$RDIR/backup.sh" > out/backup.txt 2>&1 && echo ok > out/status || { echo failed > out/status; echo "::error::backup.sh failed (output is in the encrypted bundle)"; }
+          echo "backup: $(cat out/status)"
+
+      - name: Encrypt results
+        if: always()
+        run: |
+          mkdir -p out enc
+          FAILED=0; grep -qs failed out/status && FAILED=1
+          K="$(openssl rand -hex 32)"; echo "::add-mask::$K"
+          tar -czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "pass:$K" -out enc/results.tar.gz.enc
+          printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey ops/review/ops-recipient.pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out enc/key.bin.enc
+          unset K; rm -rf out /tmp/review /tmp/base
+          ls -la enc
+          exit $FAILED
 
       - name: Remove temporary scripts
         if: always()
@@ -147,5 +157,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: review-ops-${{ steps.op.outputs.op }}-${{ github.run_id }}
-          path: out/
+          path: enc/
           retention-days: 7
