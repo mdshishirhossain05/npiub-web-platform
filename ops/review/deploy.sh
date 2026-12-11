@@ -72,6 +72,9 @@ for item in "$STAGE"/public/* "$STAGE"/public/.[!.]*; do
   swap_in "public/$name"
 done
 
+# Extracted under umask 077; make code and public files web-readable.
+bash "$(dirname "$0")/perms.sh"
+
 # The review's bootstrap/cache held compiled package lists; rebuild them.
 mkdir -p "$REVIEW_ROOT/bootstrap/cache"
 ART package:discover

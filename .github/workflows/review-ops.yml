@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -169,18 +169,6 @@ jobs:
           ssh review "bash ~/$RDIR/backup.sh" > out/backup.txt 2>&1 && echo ok > out/status || { echo failed > out/status; echo "::error::backup.sh failed (output is in the encrypted bundle)"; }
           echo "backup: $(cat out/status)"
 
-      - name: Encrypt results
-        if: always()
-        run: |
-          mkdir -p out enc
-          FAILED=0; grep -qs failed out/status && FAILED=1
-          K="$(openssl rand -hex 32)"; echo "::add-mask::$K"
-          tar -czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "pass:$K" -out enc/results.tar.gz.enc
-          printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey ops/review/ops-recipient.pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out enc/key.bin.enc
-          unset K; rm -rf out /tmp/review /tmp/base
-          ls -la enc
-          exit $FAILED
-
       - name: Deploy (backup first)
         if: steps.op.outputs.op == 'deploy'
         run: |
@@ -194,6 +182,13 @@ jobs:
             echo failed > out/status; echo "::error::deploy failed and was rolled back (details in the encrypted bundle)"
           fi
 
+      - name: Fix file permissions
+        if: steps.op.outputs.op == 'perms'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/perms.sh" > out/perms.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "perms: $(cat out/status)"
+
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
         run: |
@@ -202,6 +197,18 @@ jobs:
           case "$ID" in ''|*[!A-Za-z0-9-]*) echo "::error::ROLLBACK_ID missing or invalid"; exit 1;; esac
           ssh review "bash ~/$RDIR/rollback.sh $ID" > out/rollback.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "rollback: $(cat out/status)"
+
+      - name: Encrypt results
+        if: always()
+        run: |
+          mkdir -p out enc
+          FAILED=0; grep -qs failed out/status && FAILED=1
+          K="$(openssl rand -hex 32)"; echo "::add-mask::$K"
+          tar -czf - out | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass "pass:$K" -out enc/results.tar.gz.enc
+          printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey ops/review/ops-recipient.pub.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out enc/key.bin.enc
+          unset K; rm -rf out /tmp/review /tmp/base
+          ls -la enc
+          exit $FAILED
 
       - name: Remove temporary scripts
         if: always()
