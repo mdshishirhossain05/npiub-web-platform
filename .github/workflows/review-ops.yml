@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -202,6 +202,15 @@ jobs:
           mkdir -p out
           ssh review "bash ~/$RDIR/admincheck.sh" > out/admincheck.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "admincheck: $(cat out/status); $(tail -1 out/admincheck.txt | grep -o 'problems: [0-9]*' || true)"
+
+      - name: Form check
+        if: steps.op.outputs.op == 'formcheck'
+        run: |
+          mkdir -p out
+          ARGS="$(grep -E '^FORMCHECK=' ops/review/request.env | cut -d= -f2)"
+          case "$ARGS" in check|"verify QA-"*) ;; *) ARGS=check;; esac
+          ssh review "bash ~/$RDIR/formcheck.sh $ARGS" > out/formcheck.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "formcheck: $(cat out/status)"
 
       - name: Roll back
         if: steps.op.outputs.op == 'rollback'
