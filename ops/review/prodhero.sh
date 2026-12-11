@@ -1,44 +1,34 @@
 #!/usr/bin/env bash
-# Hero slide resolution on production.
-#   inspect            read-only: slide media sizes and conversions; small previews
-#   fix <old-file>     replace the slide's picture with the full-size original from
-#                      the old site's storage (old file kept; previous media backed up)
-set -euo pipefail
+# Hero slide resolution on production (read-only): what the home page sends
+# for the hero, and 1:1 crops of the same photograph from the old site's
+# original and the new site's conversions, for comparison.
+set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/guard.sh"
-MODE="${1:-inspect}"; SRC="${2:-}"
 APP="$HOME/npiub_app"; OLDST="$HOME/laravel_app/storage/app/public"
 OUTD="$HERE/previews"; mkdir -p "$OUTD"
 cd "$APP"
 "$PHP_BIN" artisan tinker --execute='
-$mode = "'"$MODE"'"; $src = "'"$SRC"'"; $outd = "'"$OUTD"'"; $old = "'"$OLDST"'";
-foreach (\App\Models\Slider::query()->get() as $s) {
-  foreach ($s->getMedia("image") as $m) {
-    $p = $m->getPath(); [$w,$h] = @getimagesize($p) ?: [0,0];
-    echo "slider {$s->id} active=".(int)($s->is_active ?? 1)." media {$m->id} file={$m->file_name} original={$w}x{$h} bytes=".filesize($p)." updated={$m->updated_at}\n";
-    foreach ($m->getGeneratedConversions() as $c => $done) { if ($done) { $cp = $m->getPath($c); [$cw,$ch] = @getimagesize($cp) ?: [0,0]; echo "   $c {$cw}x{$ch}\n"; } }
-    @copy($m->getPath("phone") ?: $p, "$outd/new-slider-{$s->id}.jpg");
-  }
+$outd = "'"$OUTD"'"; $old = "'"$OLDST"'";
+$owner = \App\Models\User::where("is_owner", 1)->first();
+\Illuminate\Support\Facades\Auth::setUser($owner);
+$req = \Illuminate\Http\Request::create("https://npiub.edu.bd/", "GET", [], [], [], ["HTTP_USER_AGENT" => "Mozilla/5.0 Chrome/130"]);
+$res = app(\Illuminate\Contracts\Http\Kernel::class)->handle($req);
+echo "home status ".$res->getStatusCode()."\n";
+if (preg_match("#<script id=\"atlas-data\" type=\"application/json\">(.*?)</script>#s", $res->getContent(), $m)) {
+  $d = json_decode(html_entity_decode($m[1]), true);
+  foreach ($d["slides"] ?? [] as $i => $s) { echo "slide $i image=".basename($s["image"])." ratio=".($s["ratio"] ?? "-")."\n  srcset=".preg_replace("#https://npiub.edu.bd/storage/#", "", (string)($s["srcset"] ?? "NULL"))."\n"; }
 }
-if ($mode === "inspect") {
-  $files = glob("$old/gallery_images/*") ?: []; usort($files, fn($a,$b) => filemtime($b) <=> filemtime($a));
-  foreach (array_slice($files, 0, 6) as $f) { [$w,$h] = @getimagesize($f) ?: [0,0]; echo "old gallery ".basename($f)." {$w}x{$h} ".date("Y-m-d H:i", filemtime($f))."\n"; }
-}
-if ($mode === "fix") {
-  $file = "$old/gallery_images/".basename($src);
-  if (!is_file($file)) { echo "no such old file\n"; exit(1); }
-  $s = \App\Models\Slider::query()->orderBy("id")->first();
-  $prev = $s->getFirstMedia("image");
-  $bk = getenv("HOME")."/npiub_private_backups/prod/slider-media-".date("Ymd\THis");
-  if ($prev) { @mkdir($bk, 0700, true); copy($prev->getPath(), "$bk/".$prev->file_name); file_put_contents("$bk/media.json", json_encode($prev->toArray())); }
-  $s->addMedia($file)->preservingOriginal()->usingName($prev?->name ?: "Hero")->toMediaCollection("image");
-  $m = $s->fresh()->getFirstMedia("image"); [$w,$h] = getimagesize($m->getPath());
-  echo "new media {$m->id} original={$w}x{$h}; previous backed up to $bk\n";
-  foreach ($m->getGeneratedConversions() as $c => $done) { echo "   $c ".($done ? implode("x", array_slice(getimagesize($m->getPath($c)),0,2)) : "pending")."\n"; }
-}
+foreach (\App\Models\Slider::query()->get() as $s) { $mm = $s->getFirstMedia("image"); if (!$mm) continue;
+  foreach (["", "web", "wide", "uhd"] as $c) { $p = $c ? $mm->getPath($c) : $mm->getPath(); echo "slider {$s->id} ".($c ?: "original")." ".implode("x", array_slice(getimagesize($p),0,2))." ".round(filesize($p)/1024)."KB\n"; } }
+$s = \App\Models\Slider::query()->orderBy("sort_order")->first(); $mm = $s->getFirstMedia("image");
+$oldf = "$old/gallery_images/yB806Zt6EcdjREu2c1ml8PmZ6mx6O8OGNoHRYGH1.jpg";
+echo "old original ".round(filesize($oldf)/1024)."KB; new original ".round(filesize($mm->getPath())/1024)."KB; same bytes: ".(md5_file($oldf) === md5_file($mm->getPath()) ? "yes" : "no")."\n";
+$crop = function ($srcImg, $w, $out) { $i = imagescale($srcImg, $w); $c = imagecrop($i, ["x" => (int)($w*0.35), "y" => (int)(imagesy($i)*0.35), "width" => 900, "height" => 560]); imagepng($c, $out); };
+ini_set("memory_limit", "1024M");
+$crop(imagecreatefromjpeg($oldf), 1920, "$outd/old-at1920.png");
+$crop(imagecreatefromwebp($mm->getPath("web")), 1920, "$outd/new-web1920.png");
+$crop(imagecreatefromjpeg($mm->getPath()), 1920, "$outd/new-original-at1920.png");
+echo "crops done\n";
 '
-if [ "$MODE" = "inspect" ]; then
-  f="$(ls -t "$OLDST"/gallery_images/* | head -1)"
-  "$PHP_BIN" -r '$i=imagecreatefromjpeg($argv[1]); $t=imagescale($i,960); imagejpeg($t,$argv[2],80);' "$f" "$OUTD/old-newest.jpg" 2>/dev/null || true
-fi
-cd "$OUTD" && tar -czf - . | base64 -w0 > "$HERE/previews.b64"; echo; echo "previews: $(ls "$OUTD" | tr '\n' ' ')"
+cd "$OUTD" && tar -czf - . | base64 -w0 > "$HERE/previews.b64"; echo "previews: $(ls "$OUTD" | tr '\n' ' ')"
