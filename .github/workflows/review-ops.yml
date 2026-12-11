@@ -52,8 +52,38 @@ jobs:
         run: |
           if [ -z "$KEY" ]; then echo "::error::Repository secret HOSTGATOR_SSH_KEY is not set"; exit 1; fi
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/id_review && chmod 600 ~/.ssh/id_review
-          if [ -n "$PASSPHRASE" ]; then ssh-keygen -p -P "$PASSPHRASE" -N '' -f ~/.ssh/id_review > /dev/null; fi
+          # Normalise the pasted key: drop CRs and blank edges; rebuild newlines if it was pasted as one line.
+          python3 - "$HOME/.ssh/id_review" <<'PY'
+          import os, re, sys
+          k = os.environ['KEY'].replace('\r', '').strip()
+          m = re.match(r'^(-----BEGIN [A-Z ]+-----)(.*?)(-----END [A-Z ]+-----)$', k, re.S)
+          if m and '\n' not in m.group(2).strip():
+              head, body, tail = m.groups()
+              hdrs, rest = [], body.strip()
+              for h in ('Proc-Type: 4,ENCRYPTED', ):
+                  if rest.startswith(h):
+                      hdrs.append(h); rest = rest[len(h):].strip()
+              d = re.match(r'^(DEK-Info: \S+)\s+(.*)$', rest, re.S)
+              if d:
+                  hdrs.append(d.group(1)); rest = d.group(2)
+              b64 = re.sub(r'\s+', '', rest)
+              lines = [head] + hdrs + ([''] if hdrs else []) + [b64[i:i+64] for i in range(0, len(b64), 64)] + [tail]
+              k = '\n'.join(lines)
+          open(sys.argv[1], 'w').write(k + '\n')
+          PY
+          chmod 600 ~/.ssh/id_review
+          # Non-secret shape report (no key material, no passphrase).
+          echo "Key header: $(head -1 ~/.ssh/id_review)"; echo "Key lines: $(wc -l < ~/.ssh/id_review)"
+          grep -q '^Proc-Type: 4,ENCRYPTED' ~/.ssh/id_review && echo "Key format: legacy PEM, encrypted ($(grep '^DEK-Info' ~/.ssh/id_review | cut -d, -f1))"
+          PASSPHRASE="$(printf '%s' "$PASSPHRASE" | tr -d '\r\n')"
+          echo "Passphrase provided: $([ -n "$PASSPHRASE" ] && echo "yes, ${#PASSPHRASE} chars" || echo no)"
+          if [ -n "$PASSPHRASE" ]; then
+            if ! ssh-keygen -y -P "$PASSPHRASE" -f ~/.ssh/id_review > /dev/null 2>/tmp/kerr; then
+              echo "::error::Could not open the key with HOSTGATOR_SSH_PASSPHRASE: $(cat /tmp/kerr). Check that the passphrase secret matches the key password and that the full private key was pasted."; exit 1
+            fi
+            ssh-keygen -p -P "$PASSPHRASE" -N '' -f ~/.ssh/id_review > /dev/null
+          fi
+          echo "Public key fingerprint: $(ssh-keygen -lf ~/.ssh/id_review)"
           ssh-keyscan -p "$SSH_PORT" -T 20 "$SSH_HOST" > ~/.ssh/known_hosts 2>/dev/null
           echo "Server host key fingerprints (record these):"; ssh-keygen -lf ~/.ssh/known_hosts
           printf 'Host review\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/id_review\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
