@@ -86,11 +86,19 @@ class Slider extends Model implements HasMedia
         // a library's opinion and it changes between versions; this is the one
         // photograph on the site that fills a screen, so the number it is
         // compressed at belongs in the repository where it can be argued with.
+        //
+        // 90 with sharpen(2), measured 2026-12-12 on the convocation slide at
+        // 1920px against a Lanczos downscale of the original: quality 82 lost
+        // visible detail (edge energy 16.5 vs 18.6) and the hero was switched to
+        // the 1 MB original; GD's resample alone stays soft (17.0 at q90);
+        // sharpen(2) lands on the reference (18.6, PSNR 39.3) at 440 KB.
+        // sharpen(5) already over-sharpens (20.7) and grows the file.
         foreach (self::WIDTHS as $name => $width) {
             $this->addMediaConversion($name)
                 ->fit(Fit::Max, $width, $width)
+                ->sharpen(2)
                 ->format('webp')
-                ->quality(82)
+                ->quality(90)
                 ->nonQueued();
         }
 
@@ -111,8 +119,9 @@ class Slider extends Model implements HasMedia
                 // Centre given explicitly: spatie/image's GD driver forwards a
                 // null centre as 0%, which cut every crop from the left edge.
                 ->focalCropAndResize($target, (int) round($target / self::PORTRAIT_RATIO), 50, 50)
+                ->sharpen(2)
                 ->format('webp')
-                ->quality(82)
+                ->quality(90)
                 ->nonQueued();
         }
     }

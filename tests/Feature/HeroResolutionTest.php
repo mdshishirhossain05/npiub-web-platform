@@ -52,7 +52,11 @@ it('never blows a small photograph up and serves it as though it were sharp', fu
 
     // And the compression is written down rather than left to whatever the
     // library's default happens to be in the version that is installed.
-    expect($slider)->toContain('->quality(82)')
+    // The slider is re-encoded at 90 with a light sharpen (82 visibly softened
+    // the front-page photograph); department banners stay at 82.
+    expect($slider)->toContain('->quality(90)')
+        ->and($slider)->toContain('->sharpen(2)')
+        ->and($slider)->not->toContain('->quality(82)')
         ->and($department)->toContain('->quality(82)');
 });
 

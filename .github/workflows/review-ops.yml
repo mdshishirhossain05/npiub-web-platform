@@ -41,7 +41,7 @@ jobs:
         run: |
           OP="${{ github.event.inputs.op }}"
           if [ -z "$OP" ]; then OP="$(grep -E '^OP=' ops/review/request.env | cut -d= -f2)"; fi
-          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback|prodmail|prodpatch|prodhero) ;; *) echo "Unknown op: $OP"; exit 1;; esac
+          case "$OP" in audit|backup|deploy|rollback|perms|mailtest|admincheck|formcheck|prodaudit|oldsite|golive|prodrollback|prodmail|prodpatch|prodhero|prodmedia|prodcache) ;; *) echo "Unknown op: $OP"; exit 1;; esac
           echo "op=$OP" >> "$GITHUB_OUTPUT"
           echo "rollback_id=$(grep -E '^ROLLBACK_ID=' ops/review/request.env | cut -d= -f2)" >> "$GITHUB_OUTPUT"
           echo "Operation: $OP"
@@ -269,6 +269,20 @@ jobs:
           fi
           ssh review "bash ~/$RDIR/prodpatch.sh" > out/prodpatch.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "prodpatch: $(cat out/status)"
+
+      - name: Re-encode slider conversions (review and production)
+        if: steps.op.outputs.op == 'prodmedia'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/prodmedia.sh" > out/prodmedia.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodmedia: $(cat out/status)"
+
+      - name: Browser caching block (production .htaccess)
+        if: steps.op.outputs.op == 'prodcache'
+        run: |
+          mkdir -p out
+          ssh review "bash ~/$RDIR/prodcache.sh" > out/prodcache.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          echo "prodcache: $(cat out/status)"
 
       - name: Hero slide resolution (production)
         if: steps.op.outputs.op == 'prodhero'

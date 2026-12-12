@@ -2,15 +2,14 @@
     $ht = fn ($key, $default) => \App\Models\SiteSetting::get('home', $key, $default);
     $picture = fn ($model, $collection, $size) => \App\Support\Picture::from($model, $collection, $size);
     $slides = $sliders->map(fn ($s) => [
-        // The uploaded photograph itself, as the old site showed it. The WebP
-        // conversions (GD, quality 82) visibly softened faces and fine detail
-        // next to the original JPEG, so every screen gets the original and
-        // the cover crop frames it, as on the old site.
-        'image' => $s->getFirstMediaUrl('image') ?: $picture($s, 'image', 'web'), 'title' => $s->title, 'subtitle' => $s->subtitle,
+        // Sized WebP conversions (quality 90, light sharpen: see Slider), so a
+        // phone downloads a phone-sized photograph and a large screen a sharp
+        // one; the 1 MB original stays the largest srcset candidate.
+        'image' => $picture($s, 'image', 'web') ?: $s->getFirstMediaUrl('image'), 'title' => $s->title, 'subtitle' => $s->subtitle,
         'kicker' => $s->kicker, 'label' => $s->cta_label, 'url' => $s->cta_url,
         'focal' => \App\Support\Masthead::focus($s->focal),
-        'srcset' => null,
-        'portraitSrcset' => null,
+        'srcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::WIDTHS),
+        'portraitSrcset' => \App\Support\Picture::srcset($s, 'image', \App\Models\Slider::PORTRAIT_WIDTHS, false),
         'ratio' => \App\Support\Picture::ratio($s, 'image'),
     ])->filter(fn ($s) => filled($s['image']))->values();
     if ($slides->isEmpty()) {
@@ -20,12 +19,12 @@
     $utilities = \App\Models\MenuItem::tree('topbar');
     $vc = collect($leaders)->first(fn ($l) => str_contains(strtolower($l['position']), 'vice') && str_contains(strtolower($l['position']), 'chancellor') && !str_contains(strtolower($l['position']), 'pro')) ?? ($leaders[0] ?? null);
     $data = [
-        'crest' => \App\Support\Crest::at(150),
+        'crest' => \App\Support\Crest::at(80),
         'slides' => $slides->all(),
         'groups' => $groups,
         'utilities' => $utilities,
         'approval' => \App\Models\SiteSetting::get('site', 'topbar_text', 'UGC & Govt. Approved'),
-        'faculties' => $faculties->map(fn ($f) => ['name' => $f->name, 'url' => url('/academics/'.$f->slug), 'departments' => $f->departments->map(fn ($d) => ['name' => $d->name, 'url' => url('/departments/'.$d->slug), 'image' => $picture($d, 'hero', 'hero') ?: $picture($d, 'image', 'thumb'), 'programmes' => $d->programs->map(fn ($p) => ['name' => $p->name, 'url' => url('/programmes/'.$p->slug)])->values()->all()])->values()->all()])->values()->all(),
+        'faculties' => $faculties->map(fn ($f) => ['name' => $f->name, 'url' => url('/academics/'.$f->slug), 'departments' => $f->departments->map(fn ($d) => ['name' => $d->name, 'url' => url('/departments/'.$d->slug), 'image' => $picture($d, 'hero', 'hero_phone') ?: $picture($d, 'image', 'thumb'), 'programmes' => $d->programs->map(fn ($p) => ['name' => $p->name, 'url' => url('/programmes/'.$p->slug)])->values()->all()])->values()->all()])->values()->all(),
         'stats' => $stats, 'features' => $features, 'welcome' => array_map(fn ($s) => is_string($s) ? trim(strip_tags($s)) : $s, $welcome),
         'leaders' => collect([$chairman, $vc])->filter()->filter(fn ($l) => filled($l['message'] ?? null))->unique('link')->values()->all(),
         'news' => $news->map(fn ($n) => ['title' => $n->title, 'date' => $n->published_at?->format('d M Y'), 'category' => $n->category, 'image' => $picture($n,'cover','large'), 'excerpt' => $n->excerpt, 'url' => url('/news/'.$n->slug)])->values()->all(),
@@ -67,7 +66,10 @@
 <div id="atlas">
 <main id="main" class="atlas-fallback">
 <h1>NPI University of Bangladesh</h1>
-<img src="{{ $data['slides'][0]['image'] }}" alt="{{ $data['slides'][0]['title'] }}" fetchpriority="high" width="1600" height="900">
+@php($first = $data['slides'][0])
+@php($firstSizes = ($first['ratio'] ?? 0) > 0 ? 'max(100vw, calc((100svh - 128px) * '.$first['ratio'].'))' : '100vw')
+{{-- Same sources and sizes as the hero the script renders, so the browser fetches this photograph once. --}}
+<picture>@if(!empty($first['portraitSrcset']))<source media="(max-aspect-ratio: 3/4)" srcset="{{ $first['portraitSrcset'] }}" sizes="max(100vw, 60svh)">@endif<img src="{{ $first['image'] }}" @if(!empty($first['srcset'])) srcset="{{ $first['srcset'] }}" sizes="{{ $firstSizes }}" @endif alt="{{ $first['title'] ?? '' }}" fetchpriority="high" width="1600" height="900"></picture>
 <p>{{ $welcome['lead'] ?? '' }}</p>
 @foreach (collect($data['directory'])->groupBy('group') as $group=>$entries)
 <h2>{{ $group }}</h2>
