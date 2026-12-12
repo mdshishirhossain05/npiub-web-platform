@@ -59,7 +59,7 @@ class Slider extends Model implements HasMedia
      *
      * @var array<string, int>
      */
-    public const PORTRAIT_WIDTHS = ['portrait_sm' => 720, 'portrait' => 1080, 'portrait_lg' => 1440];
+    public const PORTRAIT_WIDTHS = ['portrait_sm' => 720, 'portrait_md' => 900, 'portrait' => 1080, 'portrait_lg' => 1440];
 
     /** Width:height of the phone crop. */
     public const PORTRAIT_RATIO = 0.6;
