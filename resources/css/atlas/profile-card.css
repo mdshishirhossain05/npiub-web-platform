@@ -2,8 +2,8 @@
  * Directory profile card (resources/views/components/atlas/profile-card.blade.php).
  *
  * One component for the six people directories. Image-led: a fixed 4:5
- * portrait frame, details underneath, one card-wide profile link, secondary
- * contact icons. Uses the Atlas tokens (--paper --ink --muted --line --soft
+ * portrait frame, three detail lines (name, designation, department), one
+ * card-wide profile link and a three-dot contact menu. Uses the Atlas tokens (--paper --ink --muted --line --soft
  * --accent), so dark mode follows .atlas-dark without extra rules.
  * Selectors are scoped under .profile-card so the older interior rules for
  * generic h3/p elements do not reach into the card.
@@ -73,19 +73,6 @@
   padding: 1rem 1.1rem 1.05rem;
   min-width: 0;
 }
-.profile-card .profile-card__eyebrow {
-  margin: 0;
-  font-size: .68rem;
-  line-height: 1.45;
-  font-weight: 750;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--accent);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .profile-card .profile-card__name {
   margin: 0;
   font-size: clamp(1.02rem, .95rem + .3vw, 1.2rem);
@@ -108,23 +95,18 @@
   opacity: .86;
   overflow-wrap: anywhere;
 }
-.profile-card .profile-card__meta {
+
+.profile-card .profile-card__unit {
   margin: 0;
   font-size: .8rem;
-  line-height: 1.5;
-  color: var(--muted);
+  line-height: 1.45;
+  font-weight: 650;
+  color: var(--accent);
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-.profile-card .profile-card__quote {
-  margin: .35rem 0 0;
-  padding-left: .8rem;
-  border-left: 2px solid var(--accent);
-  font-size: .86rem;
-  line-height: 1.6;
-  color: var(--muted);
 }
 
 /* Actions */
@@ -149,26 +131,56 @@
   white-space: nowrap;
 }
 .profile-card .profile-card__cta svg { transition: transform .18s ease; }
-.profile-card .profile-card__contact {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  gap: .15rem;
-  margin: 0 -.5rem 0 0;
-  padding: 0;
+
+/* Three-dot contact menu: a native <details>, so it needs no script. It
+   opens upwards over the card so the card's rounded clip never cuts it. */
+.profile-card .profile-card__more { position: relative; z-index: 2; margin-right: -.55rem; }
+.profile-card .profile-card__more > summary {
   list-style: none;
-}
-.profile-card .profile-card__contact a {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   color: var(--muted);
+  cursor: pointer;
   transition: background-color .15s ease, color .15s ease;
 }
-.profile-card .profile-card__contact a:hover { background: var(--soft); color: var(--ink); }
-.profile-card .profile-card__contact a:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.profile-card .profile-card__more > summary::-webkit-details-marker { display: none; }
+.profile-card .profile-card__more > summary:hover,
+.profile-card .profile-card__more[open] > summary { background: var(--soft); color: var(--ink); }
+.profile-card .profile-card__more > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.profile-card .profile-card__contact {
+  position: absolute;
+  right: .35rem;
+  bottom: calc(100% + 4px);
+  min-width: 150px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px -12px rgb(36 29 43 / .4);
+}
+.profile-card .profile-card__contact a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 42px;
+  padding: .45rem .65rem;
+  border-radius: 6px;
+  font-size: .84rem;
+  font-weight: 650;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.profile-card .profile-card__contact a svg { flex-shrink: 0; color: var(--accent); }
+.profile-card .profile-card__contact a:hover { background: var(--soft); color: var(--accent); }
+.profile-card .profile-card__contact a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+/* Keep the open menu above the whole card when it is taller than the details. */
+.profile-card:has(.profile-card__more[open]) { overflow: visible; z-index: 3; }
+.profile-card:has(.profile-card__more[open]) .profile-card__media { border-radius: var(--pc-radius) var(--pc-radius) 0 0; }
 
 @media (hover: hover) {
   .profile-card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 14px 32px -22px rgb(36 29 43 / .45); }
@@ -195,16 +207,15 @@
   .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .profile-card { --pc-radius: 12px; }
   .profile-card .profile-card__body { padding: .75rem .75rem .5rem; gap: .25rem; }
-  .profile-card .profile-card__eyebrow { font-size: .6rem; letter-spacing: .07em; }
   .profile-card .profile-card__name { font-size: .95rem; }
   .profile-card .profile-card__title { font-size: .8rem; }
-  .profile-card .profile-card__meta { display: none; }
-  /* One row: contact icons on the left, the profile arrow on the right. */
-  .profile-card .profile-card__actions { padding-top: .4rem; gap: 0; flex-wrap: nowrap; flex-direction: row-reverse; }
-  .profile-card .profile-card__cta { font-size: 0; gap: 0; min-height: 0; width: 36px; height: 36px; justify-content: center; border-radius: 50%; background: var(--accent); color: var(--paper); flex-shrink: 0; }
-  .profile-card .profile-card__cta svg { width: 18px; height: 18px; }
-  .profile-card .profile-card__contact { margin: 0 0 0 -.45rem; gap: 0; }
-  .profile-card .profile-card__contact a { width: 36px; height: 44px; border-radius: 10px; }
+  .profile-card .profile-card__unit { font-size: .74rem; }
+  .profile-card .profile-card__actions { padding-top: .3rem; gap: 0; flex-wrap: nowrap; }
+  .profile-card .profile-card__cta { font-size: .76rem; gap: .3rem; min-height: 40px; }
+  .profile-card .profile-card__cta svg { width: 14px; height: 14px; }
+  .profile-card .profile-card__more { margin-right: -.45rem; }
+  .profile-card .profile-card__more > summary { width: 40px; height: 40px; }
+  .profile-card .profile-card__contact { right: 0; min-width: 140px; }
   .profile-grid .profile-card--featured { grid-column: 1 / -1; }
 }
 

@@ -58,7 +58,7 @@ jobs:
           coverage: none
 
       - uses: actions/setup-node@v4
-        if: steps.op.outputs.op == 'deploy'
+        if: steps.op.outputs.op == 'deploy' || steps.op.outputs.op == 'prodpatch'
         with:
           node-version: '22'
           cache: npm
@@ -261,6 +261,12 @@ jobs:
             mkdir -p "patch/$(dirname "$f")"; cp "$f" "patch/$f"
           done
           scp -q -r patch "review:~/$RDIR/"
+          if grep -qx 'BUILD=1' ops/review/request.env; then
+            npm ci --no-audit --no-fund > /dev/null
+            npm run build > /dev/null
+            tar -czf build.tar.gz -C public build
+            scp -q build.tar.gz "review:~/$RDIR/build.tar.gz"
+          fi
           ssh review "bash ~/$RDIR/prodpatch.sh" > out/prodpatch.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "prodpatch: $(cat out/status)"
 

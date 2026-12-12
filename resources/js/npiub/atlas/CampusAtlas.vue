@@ -24,7 +24,7 @@ const gatewayLinks=[
  {title:'Academic Calendar',description:'Academic schedules & important dates.',action:'View calendar',href:'/academic-calendar',icon:CalendarDays},
  {title:'Forms & Downloads',description:'University documents & resources.',action:'View resources',href:'/downloads',icon:FileDown},
 ]
-const index=ref(0),playing=ref(false),open=ref(false),query=ref(''),category=ref(0),dark=ref(false),tab=ref('news')
+const index=ref(0),playing=ref(true),open=ref(false),query=ref(''),category=ref(0),dark=ref(false),tab=ref('news')
 const reduced=useReducedMotion()
 const current=computed(()=>d.slides[index.value])
 const selected=computed(()=>d.groups[category.value])
@@ -34,7 +34,7 @@ const groupHref=(g:Link,i:number)=>g.url==='#'?'/navigation/directory#menu-'+(i+
 function show(i=0){category.value=i;query.value='';open.value=true;playing.value=false}
 function turn(step:number){index.value=(index.value+step+d.slides.length)%d.slides.length}
 let timer:ReturnType<typeof setInterval>|undefined
-onMounted(()=>{dark.value=localStorage.getItem('npiub-theme')==='dark';timer=setInterval(()=>{if(playing.value&&!reduced.value&&!document.hidden&&!open.value)turn(1)},9000)})
+onMounted(()=>{dark.value=localStorage.getItem('npiub-theme')==='dark';if(reduced.value)playing.value=false;timer=setInterval(()=>{if(playing.value&&!reduced.value&&!document.hidden&&!open.value)turn(1)},9000)})
 onUnmounted(()=>{if(timer)clearInterval(timer)})
 function toggleTheme(){dark.value=!dark.value;localStorage.setItem('npiub-theme',dark.value?'dark':'light')}
 function safeLink(url?:string){if(!url)return '#';try{const u=new URL(url,location.origin);return ['http:','https:','mailto:','tel:'].includes(u.protocol)?url:'#'}catch{return '#'}}

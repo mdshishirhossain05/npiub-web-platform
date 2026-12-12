@@ -22,6 +22,17 @@ function fitWordmark(){
   const width=measure(title),size=parseFloat(getComputedStyle(title).fontSize)
   if(available>0&&width>available)title.style.setProperty('--atlas-title-fit',(size*available/width*.995).toFixed(3)+'px')
  }
+ if(!compact){
+  // Desktop: the expansion is a small tracked line under the name. Its size is a
+  // fixed share of the name's; letter-spacing alone stretches it to the same width.
+  const target=measure(title),titleSize=parseFloat(getComputedStyle(title).fontSize)
+  if(!(target>0&&titleSize>0))return
+  subtitle.style.setProperty('--atlas-subtitle-fit',Math.max(11,titleSize*.36).toFixed(3)+'px')
+  const natural=measure(subtitle),count=(subtitle.textContent||'').length
+  if(natural>target)subtitle.style.setProperty('--atlas-subtitle-fit',(Math.max(11,titleSize*.36)*target/natural*.99).toFixed(3)+'px')
+  else if(count>1)subtitle.style.setProperty('--atlas-subtitle-spacing',((target-natural)/(count-1)).toFixed(3)+'px')
+  return
+ }
  const target=measure(title),natural=measure(subtitle),size=parseFloat(getComputedStyle(subtitle).fontSize)
  if(target>0&&natural>0&&size>0){
   subtitle.style.setProperty('--atlas-subtitle-fit',(size*target/natural*(compact?.97:.89)).toFixed(3)+'px')
@@ -63,7 +74,7 @@ onUnmounted(()=>{mobileMedia?.removeEventListener('change',syncMobile);observer?
 <template>
 <header class="atlas-header atlas-header-refined">
 <div class="atlas-utility-strip"><span class="atlas-approval">{{d.approval}}</span><nav class="atlas-utilities" aria-label="Utility navigation"><a v-for="l in utilities" :key="l.url" :href="safeLink(l.url)" :target="l.target||undefined" rel="noopener" :aria-current="current(l.url)?'page':undefined">{{l.label}}</a></nav></div>
-<a class="atlas-brand atlas-brand-full" :href="d.homeUrl||'/campus-design'" aria-label="NPI University of Bangladesh — home"><img :src="d.crest" alt="University crest" width="64" height="64"><div><strong ref="wordmarkTitle">NPI University of Bangladesh (NPIUB)</strong><span ref="wordmarkSubtitle" class="atlas-brand-expansion">North Pacific International University of Bangladesh</span></div></a>
+<a class="atlas-brand atlas-brand-full" :href="d.homeUrl||'/campus-design'" aria-label="NPI University of Bangladesh — home"><img :src="d.crest" alt="University crest" width="80" height="80"><div><strong ref="wordmarkTitle">NPI University of Bangladesh (NPIUB)</strong><span ref="wordmarkSubtitle" class="atlas-brand-expansion">North Pacific International University of Bangladesh</span></div></a>
 <div class="atlas-header-right"><div class="atlas-actions"><button class="icon-button atlas-search-button" aria-label="Search university" @click="show(0,true)"><Search :size="22"/></button><button class="icon-button theme-button" aria-label="Toggle colour theme" :aria-pressed="dark" @click="toggleTheme"><Sun v-if="dark" :size="21"/><Moon v-else :size="21"/></button><a class="apply-button" href="/admissions">Apply <ArrowUpRight :size="20"/></a>
 <DialogRoot v-model:open="open" @update:open="value=>{if(value){closeDropdown();mobileExpanded=null;emit('menuOpen')}}"><DialogTrigger as-child><button class="menu-button" aria-label="Open university menu"><Menu :size="24"/><span>Menu</span></button></DialogTrigger><DialogPortal><DialogOverlay class="atlas-overlay"/><DialogContent class="atlas-dialog" :class="{'atlas-dark':dark,'atlas-mobile-dialog':mobile}">
 <div class="dialog-top"><div><span class="small-tag">UNIVERSITY DIRECTORY</span><DialogTitle>Explore NPIUB.</DialogTitle><DialogDescription>Find a place, programme, person or service.</DialogDescription></div><DialogClose class="icon-button" aria-label="Close menu"><X :size="26"/></DialogClose></div>

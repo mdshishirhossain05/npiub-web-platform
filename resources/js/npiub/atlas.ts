@@ -78,6 +78,13 @@ const cseSectionMenu=document.getElementById('cse-section-menu')
 const cseSectionData=document.getElementById('cse-section-menu-data')?.textContent
 if(cseSectionMenu&&cseSectionData)import('./atlas/AtlasCseSectionMenu.vue').then(({default:Menu})=>createApp(Menu,{items:JSON.parse(cseSectionData)}).mount(cseSectionMenu))
 
+// Directory cards: the three-dot contact menu is a native <details>; close it on an
+// outside click or Escape. Delegated on document, so Livewire re-renders need nothing.
+const openCardMenus=()=>Array.from(document.querySelectorAll<HTMLDetailsElement>('details.profile-card__more[open]'))
+document.addEventListener('pointerdown',e=>{for(const d of openCardMenus())if(!d.contains(e.target as Node))d.open=false})
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const d of openCardMenus()){d.open=false;d.querySelector('summary')?.focus()}})
+document.addEventListener('toggle',e=>{const t=e.target as HTMLElement;if(t instanceof HTMLDetailsElement&&t.open&&t.matches('.profile-card__more'))for(const d of openCardMenus())if(d!==t)d.open=false},true)
+
 // Contact actions are enhanced only on CSE academic cards; native links remain without JS.
 const cseContacts=Array.from(document.querySelectorAll<HTMLElement>('[data-cse-contact]'))
 if(cseContacts.length)import('./atlas/AtlasCseContactMenu.vue').then(({default:ContactMenu})=>{

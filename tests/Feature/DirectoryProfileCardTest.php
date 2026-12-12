@@ -27,3 +27,23 @@ it('renders one profile link, one arrow and contact actions only when present', 
         // The eyebrow is not repeated as the title line.
         ->and(substr_count($bare, 'Member<'))->toBe(1);
 });
+
+it('shows only name, designation and department, with contacts behind a three-dot menu', function () {
+    $p = Person::create(['name' => 'Ada Rahman', 'slug' => 'ada-rahman', 'type' => Person::TYPE_FACULTY, 'position' => 'Lecturer',
+        'designation' => 'Assistant Professor', 'specialization' => 'Machine learning', 'email' => 'ada@example.test', 'is_active' => true]);
+
+    $html = Blade::render('<x-atlas.profile-card :person="$p" eyebrow="Computer Science" :meta="$p->specialization" quote="Teach well" />', ['p' => $p]);
+
+    $name = strpos($html, 'Ada Rahman</a>');
+    $title = strpos($html, 'Assistant Professor');
+    $unit = strpos($html, 'Computer Science');
+    $cta = strpos($html, 'View profile');
+
+    expect($name)->toBeLessThan($title)
+        ->and($title)->toBeLessThan($unit)
+        ->and($unit)->toBeLessThan($cta)
+        ->and($html)->toContain('<details class="profile-card__more">')
+        ->and($html)->toContain('Contact options for Ada Rahman')
+        ->and($html)->not->toContain('Machine learning')
+        ->and($html)->not->toContain('Teach well');
+});
