@@ -2083,7 +2083,7 @@
 /* Page titles (every interior page, offices included) and their section titles. */
 .atlas-interior{--interior-title-size:clamp(1.5rem,2.2vw,2.2rem)}
 .atlas-interior .institution-review{--about-section-title:clamp(1.3rem,1.75vw,1.7rem)}
-.institution-office .office-leadership-identity h2{font-size:clamp(1.35rem,1.9vw,1.9rem)}
+.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.35rem,1.9vw,1.9rem)}
 .atlas-interior #main .atlas-archive h2{font-size:clamp(1.4rem,2vw,1.9rem)}
 /* Homepage and department-home section titles. */
 .atlas-home,.academic-department .dept-home-components{--home-heading:clamp(1.9rem,2.9vw,3rem)}
@@ -2092,6 +2092,6 @@
 @media(max-width:767px){
 .atlas-interior{--interior-title-size:clamp(1.35rem,5.4vw,1.75rem)}
 .atlas-interior .institution-review{--about-section-title:clamp(1.2rem,4.6vw,1.5rem)}
-.institution-office .office-leadership-identity h2{font-size:clamp(1.25rem,5vw,1.55rem)}
+.atlas-interior .institution-office .office-leadership-identity h2{font-size:clamp(1.15rem,4.6vw,1.4rem)}
 .atlas-home,.academic-department .dept-home-components{--home-heading:clamp(1.65rem,6.4vw,2.3rem)}
 }
