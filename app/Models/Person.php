@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
+use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -435,6 +436,18 @@ class Person extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')->width(400)->height(400)->format('webp')->nonQueued();
+
+        // A sharp, sized portrait for cards and the home leadership panel, so
+        // they stop downloading multi-megabyte originals. Same encoding as the
+        // slider (WebP 90, sharpen 2), measured there to match the original.
+        // Fit::Max only ever reduces.
+        $this->addMediaConversion('portrait')
+            ->fit(Fit::Max, 800, 1000)
+            ->sharpen(2)
+            ->format('webp')
+            ->quality(90)
+            ->nonQueued()
+            ->performOnCollections('photo');
     }
 
     public function registerMediaCollections(): void

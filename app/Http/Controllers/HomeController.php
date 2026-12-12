@@ -146,7 +146,9 @@ class HomeController extends Controller
                 : Str::limit(trim(strip_tags((string) $p->biography)), 220),
             'message' => $teaser !== '' ? $teaser : null,
             'link' => $messagePage ? url('/'.$messagePage->slug) : url('/offices/'.$p->slug),
-            'photo' => $p->getFirstMediaUrl('photo') ?: null,
+            // The sized portrait, not the upload: originals run to megabytes.
+            'photo' => ($portrait = \App\Support\Picture::portrait($p))['src'] ?? null,
+            'photoSrcset' => $portrait['srcset'] ?? null,
         ];
     }
 

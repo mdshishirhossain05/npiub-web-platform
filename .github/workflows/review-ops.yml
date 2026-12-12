@@ -274,7 +274,8 @@ jobs:
         if: steps.op.outputs.op == 'prodmedia'
         run: |
           mkdir -p out
-          ssh review "bash ~/$RDIR/prodmedia.sh" > out/prodmedia.txt 2>&1 && echo ok > out/status || echo failed > out/status
+          v() { grep -E "^$1=" ops/review/request.env | cut -d= -f2 | grep -xE '[A-Za-z_0-9]*' || true; }
+          ssh review "MEDIA_MODEL='$(v MEDIA_MODEL)' MEDIA_ONLY='$(v MEDIA_ONLY)' MEDIA_MISSING='$(v MEDIA_MISSING)' bash ~/$RDIR/prodmedia.sh" > out/prodmedia.txt 2>&1 && echo ok > out/status || echo failed > out/status
           echo "prodmedia: $(cat out/status)"
 
       - name: Browser caching block (production .htaccess)

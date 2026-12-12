@@ -45,7 +45,7 @@ apply() { # app_root backup_dir
     if [ -f "$root/$f" ]; then mkdir -p "$bk/$(dirname "$f")"; cp -p "$root/$f" "$bk/$f"; else echo "$f" >> "$bk/NEW_FILES"; fi
     mkdir -p "$root/$(dirname "$f")"; cp "$HERE/patch/$f" "$root/$f"; chmod 644 "$root/$f"
   done
-  (cd "$root" && "$PHP_BIN" artisan optimize:clear >/dev/null && "$PHP_BIN" artisan view:cache >/dev/null && "$PHP_BIN" artisan route:list --path=launch 2>&1 | grep -E 'launch' | sed 's/^/  /')
+  (cd "$root" && "$PHP_BIN" artisan optimize:clear >/dev/null && "$PHP_BIN" artisan optimize >/dev/null && "$PHP_BIN" artisan route:list --path=launch 2>&1 | grep -E 'launch' | sed 's/^/  /')
 }
 restore() { # app_root backup_dir
   local root="$1" bk="$2"

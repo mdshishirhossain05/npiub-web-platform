@@ -237,8 +237,9 @@ class Picture
 
             $original = $size($media->getPath());
             $thumb = $media->hasGeneratedConversion('thumb') ? $size($media->getPath('thumb')) : null;
+            $portrait = $media->hasGeneratedConversion('portrait') ? $size($media->getPath('portrait')) : null;
 
-            return ['original' => $original, 'thumb' => $thumb];
+            return ['original' => $original, 'thumb' => $thumb, 'portrait' => $portrait];
         });
 
         [$w, $h] = $facts['original'] ?? [null, null];
@@ -248,7 +249,14 @@ class Picture
             $set[] = $media->getUrl('thumb').' '.$facts['thumb'][0].'w';
         }
 
-        if ($w) {
+        // The sized portrait stands in for a larger original: the original is
+        // offered only when no portrait exists or it is barely bigger.
+        $portrait = $facts['portrait'] ?? null;
+
+        if ($portrait && (! $w || $portrait[0] < $w)) {
+            $set[] = $media->getUrl('portrait').' '.$portrait[0].'w';
+            $src = $media->getUrl('portrait');
+        } elseif ($w) {
             $set[] = $src.' '.$w.'w';
         }
 
